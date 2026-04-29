@@ -14,16 +14,447 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      activity_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          company_id: string
+          created_at: string
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          metadata: Json | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          company_id: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          metadata?: Json | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          company_id?: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          metadata?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          address: string | null
+          contact_email: string | null
+          created_at: string
+          ein: string | null
+          entity_type: Database["public"]["Enums"]["entity_type"]
+          focus_categories: string[] | null
+          founder_name: string | null
+          funding_needs: string | null
+          id: string
+          mission: string | null
+          name: string
+          owner_id: string
+          phone: string | null
+          programs: string | null
+          target_population: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          contact_email?: string | null
+          created_at?: string
+          ein?: string | null
+          entity_type?: Database["public"]["Enums"]["entity_type"]
+          focus_categories?: string[] | null
+          founder_name?: string | null
+          funding_needs?: string | null
+          id?: string
+          mission?: string | null
+          name: string
+          owner_id: string
+          phone?: string | null
+          programs?: string | null
+          target_population?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          contact_email?: string | null
+          created_at?: string
+          ein?: string | null
+          entity_type?: Database["public"]["Enums"]["entity_type"]
+          focus_categories?: string[] | null
+          founder_name?: string | null
+          funding_needs?: string | null
+          id?: string
+          mission?: string | null
+          name?: string
+          owner_id?: string
+          phone?: string | null
+          programs?: string | null
+          target_population?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      company_members: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          invited_email: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          invited_email?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          invited_email?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_members_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documents: {
+        Row: {
+          access_level: Database["public"]["Enums"]["doc_access"]
+          category: Database["public"]["Enums"]["doc_category"]
+          company_id: string
+          created_at: string
+          file_name: string
+          file_size: number | null
+          id: string
+          is_locked: boolean
+          mime_type: string | null
+          notes: string | null
+          storage_path: string
+          uploaded_by: string
+        }
+        Insert: {
+          access_level?: Database["public"]["Enums"]["doc_access"]
+          category?: Database["public"]["Enums"]["doc_category"]
+          company_id: string
+          created_at?: string
+          file_name: string
+          file_size?: number | null
+          id?: string
+          is_locked?: boolean
+          mime_type?: string | null
+          notes?: string | null
+          storage_path: string
+          uploaded_by: string
+        }
+        Update: {
+          access_level?: Database["public"]["Enums"]["doc_access"]
+          category?: Database["public"]["Enums"]["doc_category"]
+          company_id?: string
+          created_at?: string
+          file_name?: string
+          file_size?: number | null
+          id?: string
+          is_locked?: boolean
+          mime_type?: string | null
+          notes?: string | null
+          storage_path?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grants: {
+        Row: {
+          amount: number | null
+          application_url: string | null
+          assigned_to: string | null
+          award_amount: number | null
+          company_id: string
+          created_at: string
+          created_by: string
+          deadline: string | null
+          decision_notes: string | null
+          description: string | null
+          draft_content: Json | null
+          eligibility: string | null
+          fit_explanation: string | null
+          fit_label: string | null
+          fit_score: number | null
+          focus_area: string | null
+          follow_up_date: string | null
+          funder: string | null
+          id: string
+          name: string
+          notes: string | null
+          required_documents: string[] | null
+          stage: Database["public"]["Enums"]["grant_stage"]
+          submission_date: string | null
+          tags: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          amount?: number | null
+          application_url?: string | null
+          assigned_to?: string | null
+          award_amount?: number | null
+          company_id: string
+          created_at?: string
+          created_by: string
+          deadline?: string | null
+          decision_notes?: string | null
+          description?: string | null
+          draft_content?: Json | null
+          eligibility?: string | null
+          fit_explanation?: string | null
+          fit_label?: string | null
+          fit_score?: number | null
+          focus_area?: string | null
+          follow_up_date?: string | null
+          funder?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          required_documents?: string[] | null
+          stage?: Database["public"]["Enums"]["grant_stage"]
+          submission_date?: string | null
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number | null
+          application_url?: string | null
+          assigned_to?: string | null
+          award_amount?: number | null
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          deadline?: string | null
+          decision_notes?: string | null
+          description?: string | null
+          draft_content?: Json | null
+          eligibility?: string | null
+          fit_explanation?: string | null
+          fit_label?: string | null
+          fit_score?: number | null
+          focus_area?: string | null
+          follow_up_date?: string | null
+          funder?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          required_documents?: string[] | null
+          stage?: Database["public"]["Enums"]["grant_stage"]
+          submission_date?: string | null
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grants_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tasks: {
+        Row: {
+          assigned_to: string | null
+          company_id: string
+          created_at: string
+          created_by: string
+          description: string | null
+          due_date: string | null
+          grant_id: string | null
+          id: string
+          priority: Database["public"]["Enums"]["task_priority"]
+          status: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          company_id: string
+          created_at?: string
+          created_by: string
+          description?: string | null
+          due_date?: string | null
+          grant_id?: string | null
+          id?: string
+          priority?: Database["public"]["Enums"]["task_priority"]
+          status?: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_date?: string | null
+          grant_id?: string | null
+          id?: string
+          priority?: Database["public"]["Enums"]["task_priority"]
+          status?: Database["public"]["Enums"]["task_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_grant_id_fkey"
+            columns: ["grant_id"]
+            isOneToOne: false
+            referencedRelation: "grants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_access_document: {
+        Args: { _doc_id: string; _user_id: string }
+        Returns: boolean
+      }
+      company_role: {
+        Args: { _company_id: string; _user_id: string }
+        Returns: Database["public"]["Enums"]["app_role"]
+      }
+      is_company_admin: {
+        Args: { _company_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_company_member: {
+        Args: { _company_id: string; _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role:
+        | "owner"
+        | "admin"
+        | "grant_manager"
+        | "grant_writer"
+        | "reviewer"
+        | "viewer"
+      doc_access:
+        | "owner_only"
+        | "admin_only"
+        | "grant_writer"
+        | "team_view"
+        | "no_access"
+      doc_category:
+        | "grant_proposal"
+        | "ein"
+        | "business_license"
+        | "501c3"
+        | "financial_statement"
+        | "budget"
+        | "program_description"
+        | "founder_bio"
+        | "impact_report"
+        | "insurance"
+        | "certification"
+        | "contract"
+        | "other"
+      entity_type:
+        | "for_profit"
+        | "nonprofit"
+        | "foundation"
+        | "llc"
+        | "corporation"
+        | "other"
+      grant_stage:
+        | "new"
+        | "reviewing"
+        | "preparing_documents"
+        | "drafting_application"
+        | "ready_for_review"
+        | "submitted"
+        | "follow_up_needed"
+        | "approved"
+        | "rejected"
+        | "archived"
+      task_priority: "low" | "medium" | "high" | "urgent"
+      task_status: "todo" | "in_progress" | "done" | "blocked"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +581,59 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: [
+        "owner",
+        "admin",
+        "grant_manager",
+        "grant_writer",
+        "reviewer",
+        "viewer",
+      ],
+      doc_access: [
+        "owner_only",
+        "admin_only",
+        "grant_writer",
+        "team_view",
+        "no_access",
+      ],
+      doc_category: [
+        "grant_proposal",
+        "ein",
+        "business_license",
+        "501c3",
+        "financial_statement",
+        "budget",
+        "program_description",
+        "founder_bio",
+        "impact_report",
+        "insurance",
+        "certification",
+        "contract",
+        "other",
+      ],
+      entity_type: [
+        "for_profit",
+        "nonprofit",
+        "foundation",
+        "llc",
+        "corporation",
+        "other",
+      ],
+      grant_stage: [
+        "new",
+        "reviewing",
+        "preparing_documents",
+        "drafting_application",
+        "ready_for_review",
+        "submitted",
+        "follow_up_needed",
+        "approved",
+        "rejected",
+        "archived",
+      ],
+      task_priority: ["low", "medium", "high", "urgent"],
+      task_status: ["todo", "in_progress", "done", "blocked"],
+    },
   },
 } as const
