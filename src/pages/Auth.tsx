@@ -20,6 +20,28 @@ const signupSchema = loginSchema.extend({
   displayName: z.string().trim().min(1, "Name required").max(100),
 });
 
+const friendlyError = (error: unknown) => {
+  const msg = error instanceof Error ? error.message : String(error);
+  if (/load failed|failed to fetch|network|timed out|timeout/i.test(msg)) {
+    return "Couldn't reach the server. Check your connection and try again in a moment.";
+  }
+  return msg;
+};
+
+// Retries once on transient network failures (e.g. backend waking up)
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/load failed|failed to fetch|network/i.test(msg)) {
+      await new Promise((r) => setTimeout(r, 1500));
+      return await fn();
+    }
+    throw e;
+  }
+}
+
 export default function Auth() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -33,18 +55,24 @@ export default function Auth() {
     if (user) navigate("/", { replace: true });
   }, [user, navigate]);
 
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = loginSchema.safeParse(form);
     if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: parsed.data.email, password: parsed.data.password,
-    });
-    setBusy(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Welcome back");
-    navigate("/", { replace: true });
+    try {
+      const { error } = await withRetry(() => supabase.auth.signInWithPassword({
+        email: parsed.data.email, password: parsed.data.password,
+      }));
+      if (error) { toast.error(friendlyError(error)); return; }
+      toast.success("Welcome back");
+      navigate("/", { replace: true });
+    } catch (err) {
+      toast.error(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -52,22 +80,27 @@ export default function Auth() {
     const parsed = signupSchema.safeParse(form);
     if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
     setBusy(true);
-    const { error } = await supabase.auth.signUp({
-      email: parsed.data.email,
-      password: parsed.data.password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/`,
-        data: { display_name: parsed.data.displayName },
-      },
-    });
-    setBusy(false);
-    if (error) {
-      if (error.message.includes("registered")) toast.error("Account exists. Please sign in.");
-      else toast.error(error.message);
-      return;
+    try {
+      const { error } = await withRetry(() => supabase.auth.signUp({
+        email: parsed.data.email,
+        password: parsed.data.password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/`,
+          data: { display_name: parsed.data.displayName },
+        },
+      }));
+      if (error) {
+        if (error.message.includes("registered")) toast.error("Account exists. Please sign in.");
+        else toast.error(friendlyError(error));
+        return;
+      }
+      toast.success("Account created — signing you in.");
+      navigate("/", { replace: true });
+    } catch (err) {
+      toast.error(friendlyError(err));
+    } finally {
+      setBusy(false);
     }
-    toast.success("Account created. You can now sign in.");
-    setTab("login");
   };
 
   const handleForgot = async (e: React.FormEvent) => {
@@ -75,12 +108,19 @@ export default function Auth() {
     const email = z.string().email().safeParse(resetEmail);
     if (!email.success) { toast.error("Enter a valid email"); return; }
     setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    setBusy(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Reset link sent — check your inbox");
+    try {
+      const { error } = await withRetry(() => supabase.auth.resetPasswordForEmail(email.data, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      }));
+      if (error) { toast.error(friendlyError(error)); return; }
+      toast.success("Reset link sent — check your inbox");
+    } catch (err) {
+      toast.error(friendlyError(err));
+      return;
+    } finally {
+      setBusy(false);
+    }
+
     setShowForgot(false);
   };
 
