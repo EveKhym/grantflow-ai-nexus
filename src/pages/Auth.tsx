@@ -20,6 +20,28 @@ const signupSchema = loginSchema.extend({
   displayName: z.string().trim().min(1, "Name required").max(100),
 });
 
+const friendlyError = (error: unknown) => {
+  const msg = error instanceof Error ? error.message : String(error);
+  if (/load failed|failed to fetch|network|timed out|timeout/i.test(msg)) {
+    return "Couldn't reach the server. Check your connection and try again in a moment.";
+  }
+  return msg;
+};
+
+// Retries once on transient network failures (e.g. backend waking up)
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/load failed|failed to fetch|network/i.test(msg)) {
+      await new Promise((r) => setTimeout(r, 1500));
+      return await fn();
+    }
+    throw e;
+  }
+}
+
 export default function Auth() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -32,6 +54,7 @@ export default function Auth() {
   useEffect(() => {
     if (user) navigate("/", { replace: true });
   }, [user, navigate]);
+
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
