@@ -13,6 +13,10 @@ const SECTION_PROMPTS: Record<string, string> = {
   sustainability_plan: "Describe how the program will be sustained beyond this grant.",
 };
 
+// APPROVAL GATE: this function only returns draft prose for a single section.
+// It must never write to grants.stage — advancing a grant (especially to
+// 'submitted') requires an explicit human action by an Owner/Admin/Grant Manager,
+// enforced by the enforce_submission_gate database trigger.
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
