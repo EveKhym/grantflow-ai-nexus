@@ -239,6 +239,7 @@ export type Database = {
           raw: Json
           source: string
           source_url: string | null
+          submitted_by_source: string | null
           summary: string | null
           title: string
         }
@@ -271,6 +272,7 @@ export type Database = {
           raw?: Json
           source?: string
           source_url?: string | null
+          submitted_by_source?: string | null
           summary?: string | null
           title: string
         }
@@ -303,6 +305,7 @@ export type Database = {
           raw?: Json
           source?: string
           source_url?: string | null
+          submitted_by_source?: string | null
           summary?: string | null
           title?: string
         }
@@ -336,6 +339,8 @@ export type Database = {
           source_opportunity_id: string | null
           stage: Database["public"]["Enums"]["grant_stage"]
           submission_date: string | null
+          submitted_at: string | null
+          submitted_by: string | null
           tags: string[] | null
           updated_at: string
         }
@@ -366,6 +371,8 @@ export type Database = {
           source_opportunity_id?: string | null
           stage?: Database["public"]["Enums"]["grant_stage"]
           submission_date?: string | null
+          submitted_at?: string | null
+          submitted_by?: string | null
           tags?: string[] | null
           updated_at?: string
         }
@@ -396,12 +403,61 @@ export type Database = {
           source_opportunity_id?: string | null
           stage?: Database["public"]["Enums"]["grant_stage"]
           submission_date?: string | null
+          submitted_at?: string | null
+          submitted_by?: string | null
           tags?: string[] | null
           updated_at?: string
         }
         Relationships: [
           {
             foreignKeyName: "grants_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_log: {
+        Row: {
+          channel: string
+          company_id: string | null
+          days_out: number
+          entity_id: string
+          entity_type: string
+          error: string | null
+          id: string
+          recipient_email: string
+          sent_at: string
+          status: string
+        }
+        Insert: {
+          channel?: string
+          company_id?: string | null
+          days_out: number
+          entity_id: string
+          entity_type: string
+          error?: string | null
+          id?: string
+          recipient_email: string
+          sent_at?: string
+          status?: string
+        }
+        Update: {
+          channel?: string
+          company_id?: string | null
+          days_out?: number
+          entity_id?: string
+          entity_type?: string
+          error?: string | null
+          id?: string
+          recipient_email?: string
+          sent_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_log_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
