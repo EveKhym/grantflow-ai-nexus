@@ -7,7 +7,7 @@ export default function NotFound() {
       <div className="space-y-4">
         <h1 className="font-serif text-6xl gradient-text-gold">404</h1>
         <p className="text-muted-foreground">This page doesn't exist.</p>
-        <Button asChild className="gradient-gold text-primary-foreground hover:opacity-90"><Link to="/">Back to dashboard</Link></Button>
+        <Button asChild className="gradient-gold text-primary-foreground hover:opacity-90"><Link to="/dashboard">Back to dashboard</Link></Button>
       </div>
     </div>
   );

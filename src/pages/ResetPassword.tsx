@@ -33,7 +33,7 @@ export default function ResetPassword() {
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Password updated");
-    navigate("/", { replace: true });
+    navigate("/dashboard", { replace: true });
   };
 
   return (
