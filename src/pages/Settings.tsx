@@ -3,6 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
+import { THEMES, useTheme } from "@/contexts/ThemeContext";
 
 const INTEGRATIONS = [
   "GrantWatch", "Grants.gov", "SAM.gov", "Google Drive", "Dropbox", "Gmail", "Zapier", "Stripe", "Twilio SMS",
@@ -10,6 +11,7 @@ const INTEGRATIONS = [
 
 export default function Settings() {
   const { user } = useAuth();
+  const { theme, setTheme } = useTheme();
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
@@ -18,12 +20,33 @@ export default function Settings() {
       </div>
 
       <Card>
+        <CardHeader><CardTitle className="font-serif text-lg">Appearance</CardTitle><CardDescription>Pick the display mode that's most comfortable for your screen.</CardDescription></CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-3">
+          {THEMES.map(t => (
+            <button
+              key={t.value}
+              type="button"
+              onClick={() => setTheme(t.value)}
+              className={`text-left rounded-lg border p-3 transition-all hover:border-primary/60 hover:shadow-card ${theme === t.value ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">{t.label}</span>
+                {theme === t.value && <Badge variant="outline" className="text-[10px]">Active</Badge>}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">{t.description}</p>
+            </button>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardHeader><CardTitle className="font-serif text-lg">Account</CardTitle></CardHeader>
         <CardContent className="space-y-2 text-sm">
           <div className="flex justify-between"><span className="text-muted-foreground">Email</span><span>{user?.email}</span></div>
           <div className="flex justify-between"><span className="text-muted-foreground">User ID</span><span className="font-mono text-xs">{user?.id?.slice(0,8)}...</span></div>
         </CardContent>
       </Card>
+
 
       <Card>
         <CardHeader><CardTitle className="font-serif text-lg">Integrations</CardTitle><CardDescription>Coming soon — connect external services to import grants and sync data.</CardDescription></CardHeader>
