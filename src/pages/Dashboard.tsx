@@ -79,9 +79,9 @@ export default function Dashboard() {
 
   if (companies.length === 0) {
     return (
-      <Card className="max-w-2xl mx-auto mt-8 shadow-elegant border-gold">
+      <Card className="max-w-2xl mx-auto mt-8 shadow-elegant border-brand">
         <CardHeader>
-          <div className="h-12 w-12 rounded-lg gradient-gold flex items-center justify-center mb-3 shadow-gold">
+          <div className="h-12 w-12 rounded-lg gradient-brand flex items-center justify-center mb-3 shadow-brand">
             <Sparkles className="h-6 w-6 text-primary-foreground" />
           </div>
           <CardTitle className="font-serif text-2xl">Welcome to GrantFlow OS</CardTitle>
@@ -90,7 +90,7 @@ export default function Dashboard() {
           <p className="text-muted-foreground">
             Start by creating your first company or organization. You can add multiple entities and switch between them anytime.
           </p>
-          <Button asChild size="lg" className="gradient-gold text-primary-foreground hover:opacity-90">
+          <Button asChild size="lg" className="gradient-brand text-primary-foreground hover:opacity-90">
             <Link to="/companies">Create your first company <ArrowRight className="ml-2 h-4 w-4" /></Link>
           </Button>
         </CardContent>
@@ -108,7 +108,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {cards.map((c) => (
           <Link key={c.label} to={c.to}>
-            <Card className="border-hairline bg-gradient-to-br from-card to-card/40 hover:border-primary/40 transition-all hover:shadow-gold cursor-pointer h-full">
+            <Card className="border-hairline bg-gradient-to-br from-card to-card/40 hover:border-primary/40 transition-all hover:shadow-brand cursor-pointer h-full">
               <CardContent className="p-4">
                 <div className="flex items-start justify-between">
                   <c.icon className={`h-5 w-5 ${c.accent}`} />

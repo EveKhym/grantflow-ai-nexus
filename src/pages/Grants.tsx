@@ -58,7 +58,7 @@ export default function Grants() {
           <Button variant="outline" onClick={() => setImportOpen(true)}>
             <Upload className="h-4 w-4 mr-1.5" />Bulk import
           </Button>
-          <Button onClick={() => setOpen(true)} className="gradient-gold text-primary-foreground hover:opacity-90">
+          <Button onClick={() => setOpen(true)} className="gradient-brand text-primary-foreground hover:opacity-90">
             <Plus className="h-4 w-4 mr-1.5" />Add grant
           </Button>
         </div>
@@ -94,7 +94,7 @@ export default function Grants() {
         <div className="grid md:grid-cols-2 gap-3">
           {filtered.map((g) => (
             <Link key={g.id} to={`/grants/${g.id}`}>
-              <Card className="border-hairline hover:border-primary/40 hover:shadow-gold transition cursor-pointer h-full">
+              <Card className="border-hairline hover:border-primary/40 hover:shadow-brand transition cursor-pointer h-full">
                 <CardContent className="p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Loader2, Crown } from "lucide-react";
+import { Loader2, ShieldCheck } from "lucide-react";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -152,10 +152,10 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md space-y-8 animate-fade-in">
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center justify-center h-14 w-14 rounded-xl gradient-gold shadow-gold">
-            <Crown className="h-7 w-7 text-primary-foreground" />
+          <div className="inline-flex items-center justify-center h-14 w-14 rounded-xl gradient-brand shadow-brand">
+            <ShieldCheck className="h-7 w-7 text-primary-foreground" />
           </div>
-          <h1 className="font-serif text-4xl font-semibold gradient-text-gold">GrantFlow OS</h1>
+          <h1 className="font-serif text-4xl font-semibold gradient-text-brand">GrantFlow OS</h1>
           <p className="text-sm text-muted-foreground">The premium operating system for grant management</p>
         </div>
 

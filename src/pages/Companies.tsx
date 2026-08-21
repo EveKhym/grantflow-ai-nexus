@@ -18,7 +18,7 @@ export default function Companies() {
           <h1 className="font-serif text-3xl font-semibold">Companies & Organizations</h1>
           <p className="text-muted-foreground text-sm mt-1">Manage all entities you apply for grants under.</p>
         </div>
-        <Button onClick={() => setOpen(true)} className="gradient-gold text-primary-foreground hover:opacity-90">
+        <Button onClick={() => setOpen(true)} className="gradient-brand text-primary-foreground hover:opacity-90">
           <Plus className="h-4 w-4 mr-1.5" />New company
         </Button>
       </div>
@@ -35,7 +35,7 @@ export default function Companies() {
             </div>
             <h3 className="font-serif text-xl">No companies yet</h3>
             <p className="text-sm text-muted-foreground">Add your first company to start tracking grants and documents.</p>
-            <Button onClick={() => setOpen(true)} className="gradient-gold text-primary-foreground hover:opacity-90">
+            <Button onClick={() => setOpen(true)} className="gradient-brand text-primary-foreground hover:opacity-90">
               <Plus className="h-4 w-4 mr-1.5" />Add company
             </Button>
           </CardContent>
@@ -44,7 +44,7 @@ export default function Companies() {
         <div className="grid md:grid-cols-2 gap-3">
           {companies.map((c) => (
             <Link key={c.id} to={`/companies/${c.id}`}>
-              <Card className="border-hairline hover:border-primary/40 hover:shadow-gold transition cursor-pointer h-full">
+              <Card className="border-hairline hover:border-primary/40 hover:shadow-brand transition cursor-pointer h-full">
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">

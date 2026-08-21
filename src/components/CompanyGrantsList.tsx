@@ -28,7 +28,7 @@ export function CompanyGrantsList({ companyId }: { companyId: string }) {
   return (
     <div className="space-y-3">
       <div className="flex justify-end">
-        <Button asChild className="gradient-gold text-primary-foreground hover:opacity-90">
+        <Button asChild className="gradient-brand text-primary-foreground hover:opacity-90">
           <Link to={`/grants?company=${companyId}`}><Plus className="h-4 w-4 mr-1.5" />Add grant</Link>
         </Button>
       </div>

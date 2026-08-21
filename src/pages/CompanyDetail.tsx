@@ -56,12 +56,12 @@ export default function CompanyDetail() {
     <div className="space-y-6 max-w-6xl">
       <Button asChild variant="ghost" size="sm"><Link to="/companies"><ArrowLeft className="h-4 w-4 mr-1.5" />All companies</Link></Button>
 
-      <Card className="border-gold shadow-elegant overflow-hidden">
-        <div className="h-1 gradient-gold" />
+      <Card className="border-brand shadow-elegant overflow-hidden">
+        <div className="h-1 gradient-brand" />
         <CardHeader>
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div className="flex items-start gap-4">
-              <div className="h-12 w-12 rounded-lg gradient-gold flex items-center justify-center shrink-0 shadow-gold">
+              <div className="h-12 w-12 rounded-lg gradient-brand flex items-center justify-center shrink-0 shadow-brand">
                 <Building2 className="h-6 w-6 text-primary-foreground" />
               </div>
               <div>

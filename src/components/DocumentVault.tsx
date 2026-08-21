@@ -85,7 +85,7 @@ export function DocumentVault({ companyId }: { companyId: string }) {
             </SelectContent>
           </Select>
         </div>
-        <Button onClick={() => setUploadOpen(true)} className="gradient-gold text-primary-foreground hover:opacity-90">
+        <Button onClick={() => setUploadOpen(true)} className="gradient-brand text-primary-foreground hover:opacity-90">
           <Upload className="h-4 w-4 mr-1.5" />Upload
         </Button>
       </div>
@@ -197,7 +197,7 @@ function UploadDialog({ open, onOpenChange, companyId, userId, onUploaded }: { o
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={busy} className="gradient-gold text-primary-foreground hover:opacity-90">
+            <Button type="submit" disabled={busy} className="gradient-brand text-primary-foreground hover:opacity-90">
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Upload
             </Button>
           </DialogFooter>

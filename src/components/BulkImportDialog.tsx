@@ -130,7 +130,7 @@ export function BulkImportDialog({ open, onOpenChange, onImported }: { open: boo
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleImport} disabled={busy} className="gradient-gold text-primary-foreground hover:opacity-90">
+          <Button onClick={handleImport} disabled={busy} className="gradient-brand text-primary-foreground hover:opacity-90">
             {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Upload className="h-4 w-4 mr-1.5" />}Import
           </Button>
         </DialogFooter>

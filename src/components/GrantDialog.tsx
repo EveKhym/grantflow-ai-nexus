@@ -96,7 +96,7 @@ export function GrantDialog({ open, onOpenChange, defaultCompanyId, onSaved, gra
           <div className="space-y-1.5"><Label>Description / notes</Label><Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={busy} className="gradient-gold text-primary-foreground hover:opacity-90">
+            <Button type="submit" disabled={busy} className="gradient-brand text-primary-foreground hover:opacity-90">
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{grant ? "Save" : "Add grant"}
             </Button>
           </DialogFooter>

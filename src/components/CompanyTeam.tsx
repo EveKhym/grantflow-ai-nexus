@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { UserPlus, Loader2, Trash2, Crown } from "lucide-react";
+import { UserPlus, Loader2, Trash2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -58,17 +58,17 @@ export function CompanyTeam({ companyId, ownerId }: { companyId: string; ownerId
   return (
     <div className="space-y-3">
       <div className="flex justify-end">
-        <Button onClick={() => setOpen(true)} disabled={!isOwner} className="gradient-gold text-primary-foreground hover:opacity-90">
+        <Button onClick={() => setOpen(true)} disabled={!isOwner} className="gradient-brand text-primary-foreground hover:opacity-90">
           <UserPlus className="h-4 w-4 mr-1.5" />Invite member
         </Button>
       </div>
 
       {loading ? <div className="h-24 animate-pulse bg-card rounded-lg" /> : (
         <div className="space-y-2">
-          <Card className="border-gold">
+          <Card className="border-brand">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-full gradient-gold flex items-center justify-center shadow-gold">
-                <Crown className="h-4 w-4 text-primary-foreground" />
+              <div className="h-9 w-9 rounded-full gradient-brand flex items-center justify-center shadow-brand">
+                <ShieldCheck className="h-4 w-4 text-primary-foreground" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="font-medium">{ownerProfile?.display_name ?? "Owner"}</div>
@@ -153,7 +153,7 @@ function InviteDialog({ open, onOpenChange, companyId, onAdded }: { open: boolea
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={busy} className="gradient-gold text-primary-foreground hover:opacity-90">
+            <Button type="submit" disabled={busy} className="gradient-brand text-primary-foreground hover:opacity-90">
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Add member
             </Button>
           </DialogFooter>
