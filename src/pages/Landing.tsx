@@ -25,12 +25,40 @@ const steps = [
   { n: "04", title: "Review, submit, win", body: "A human approval gate keeps unreviewed applications from going out. Track outcomes through award." },
 ];
 
+const testimonials = [
+  {
+    quote:
+      "We were checking Grants.gov maybe once a month and missing things. Now the matches come to me with a short reason why they fit our agency, so I can tell in about a minute whether it's worth the paperwork. We submitted two applications last quarter instead of zero.",
+    name: "Dana R.",
+    role: "Owner",
+    org: "home care agency, Ohio",
+    detail: "9 caregivers • referred by her billing consultant",
+  },
+  {
+    quote:
+      "The vault is what sold my board. Our 501(c)(3) letter, audits, and budget are all in one place with the right people locked out, so when a deadline hits I'm not emailing three people for attachments. The AI draft gets us maybe 60% of the way and I edit from there — which is honestly all I wanted.",
+    name: "Marcus T.",
+    role: "Executive Director",
+    org: "youth services nonprofit",
+    detail: "4 staff, 2 volunteers • found us through a peer nonprofit",
+  },
+  {
+    quote:
+      "Workforce and apprenticeship funding is our whole growth plan, and I used to track it in a spreadsheet nobody updated. The pipeline plus the review step before anything gets submitted means my recruiter can draft but can't send. That alone was worth switching.",
+    name: "Priya N.",
+    role: "Managing Partner",
+    org: "healthcare staffing firm",
+    detail: "Referred by a client's HR director",
+  },
+];
+
 const stats = [
   { value: "2,000+", label: "Federal opportunities tracked" },
   { value: "Daily", label: "Grants.gov sync" },
   { value: "6", label: "Team roles with granular access" },
   { value: "4", label: "Automated deadline reminders" },
 ];
+
 
 const plans = [
   {
