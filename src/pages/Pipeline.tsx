@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "lucide-react";
 import { format, parseISO } from "date-fns";
+import { stageChip, fitChip } from "@/lib/statusStyles";
 
 const STAGES = [
   ["new","New"],["reviewing","Reviewing"],["preparing_documents","Preparing Docs"],
@@ -38,7 +39,7 @@ export default function Pipeline() {
               <div key={stage} className="space-y-2 min-w-[220px]">
                 <div className="flex items-center justify-between px-1">
                   <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</div>
-                  <Badge variant="outline" className="text-xs">{items.length}</Badge>
+                  <Badge variant="outline" className={`text-xs ${stageChip(stage)}`}>{items.length}</Badge>
                 </div>
                 <div className="space-y-2">
                   {items.length === 0 && <div className="text-xs text-muted-foreground italic px-1">Empty</div>}
@@ -48,6 +49,7 @@ export default function Pipeline() {
                         <CardContent className="p-3 space-y-1.5">
                           <div className="font-medium text-sm leading-tight line-clamp-2">{g.name}</div>
                           <div className="text-xs text-muted-foreground">{g.companies?.name}</div>
+                          {g.fit_label && <Badge variant="outline" className={`text-[10px] ${fitChip(g.fit_label)}`}>{g.fit_label}</Badge>}
                           {g.deadline && <div className="text-xs text-primary flex items-center gap-1"><Calendar className="h-3 w-3" />{format(parseISO(g.deadline), "MMM d")}</div>}
                         </CardContent>
                       </Card>

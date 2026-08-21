@@ -5,6 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { fitChip } from "@/lib/statusStyles";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sparkles, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -110,7 +111,7 @@ export function AutoImportSettings({
               <div className="flex items-start justify-between gap-3">
                 <div className="text-sm font-medium">{m.grant_opportunities_raw?.title ?? "Opportunity"}</div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Badge variant="outline">{m.fit_score ?? 0} · {m.fit_label}</Badge>
+                  <Badge variant="outline" className={fitChip(m.fit_label) }>{m.fit_score ?? 0} · {m.fit_label}</Badge>
                   {m.promoted && <Badge className="bg-primary/10 text-primary border-primary/20">In pipeline</Badge>}
                 </div>
               </div>

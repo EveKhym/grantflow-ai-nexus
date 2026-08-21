@@ -12,6 +12,7 @@ import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 import { GrantDialog } from "@/components/GrantDialog";
 import { useCompanyRole } from "@/hooks/useCompanyRole";
+import { fitChip, stageChip } from "@/lib/statusStyles";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const STAGES = [
@@ -182,7 +183,7 @@ export default function GrantDetail() {
             </Button>
             {grant.fit_label && (
               <div className="space-y-2">
-                <div className="flex items-center gap-2"><Badge className="bg-primary/15 text-primary border-primary/30">{grant.fit_label}</Badge>{grant.fit_score && <span className="text-sm text-muted-foreground">Score: {grant.fit_score}/100</span>}</div>
+                <div className="flex items-center gap-2"><Badge variant="outline" className={fitChip(grant.fit_label)}>{grant.fit_label}</Badge>{grant.fit_score && <span className="text-sm text-muted-foreground">Score: {grant.fit_score}/100</span>}</div>
                 <p className="text-sm whitespace-pre-wrap">{grant.fit_explanation}</p>
               </div>
             )}
