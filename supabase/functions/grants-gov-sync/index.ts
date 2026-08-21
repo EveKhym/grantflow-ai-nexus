@@ -6,7 +6,7 @@ const DETAIL_URL = "https://api.grants.gov/v1/api/fetchOpportunity";
 
 const PAGE_SIZE = 100;
 const MAX_PAGES = 5; // bound on work per run: max 500 opportunities
-const MAX_DETAIL_FETCHES = 40; // bounded enrichment per run
+const MAX_DETAIL_FETCHES = 150; // bounded enrichment per run
 const LEASE_MINUTES = 15;
 
 const admin = createClient(
