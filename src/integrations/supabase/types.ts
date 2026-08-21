@@ -203,6 +203,81 @@ export type Database = {
           },
         ]
       }
+      grant_opportunities_raw: {
+        Row: {
+          agency: string | null
+          agency_code: string | null
+          archive_date: string | null
+          award_ceiling: number | null
+          award_floor: number | null
+          cfda_numbers: string[]
+          close_date: string | null
+          created_at: string
+          description: string | null
+          details_fetched_at: string | null
+          eligible_applicant_types: string[]
+          fetched_at: string
+          funding_categories: string[]
+          id: string
+          opp_status: string | null
+          opportunity_id: string
+          opportunity_number: string | null
+          posted_date: string | null
+          raw: Json
+          source: string
+          source_url: string | null
+          title: string
+        }
+        Insert: {
+          agency?: string | null
+          agency_code?: string | null
+          archive_date?: string | null
+          award_ceiling?: number | null
+          award_floor?: number | null
+          cfda_numbers?: string[]
+          close_date?: string | null
+          created_at?: string
+          description?: string | null
+          details_fetched_at?: string | null
+          eligible_applicant_types?: string[]
+          fetched_at?: string
+          funding_categories?: string[]
+          id?: string
+          opp_status?: string | null
+          opportunity_id: string
+          opportunity_number?: string | null
+          posted_date?: string | null
+          raw?: Json
+          source?: string
+          source_url?: string | null
+          title: string
+        }
+        Update: {
+          agency?: string | null
+          agency_code?: string | null
+          archive_date?: string | null
+          award_ceiling?: number | null
+          award_floor?: number | null
+          cfda_numbers?: string[]
+          close_date?: string | null
+          created_at?: string
+          description?: string | null
+          details_fetched_at?: string | null
+          eligible_applicant_types?: string[]
+          fetched_at?: string
+          funding_categories?: string[]
+          id?: string
+          opp_status?: string | null
+          opportunity_id?: string
+          opportunity_number?: string | null
+          posted_date?: string | null
+          raw?: Json
+          source?: string
+          source_url?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       grants: {
         Row: {
           amount: number | null
@@ -321,6 +396,42 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sync_jobs: {
+        Row: {
+          items_synced: number
+          job_name: string
+          last_error: string | null
+          last_run_at: string | null
+          last_success_at: string | null
+          lease_until: string | null
+          paused_reason: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          items_synced?: number
+          job_name: string
+          last_error?: string | null
+          last_run_at?: string | null
+          last_success_at?: string | null
+          lease_until?: string | null
+          paused_reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          items_synced?: number
+          job_name?: string
+          last_error?: string | null
+          last_run_at?: string | null
+          last_success_at?: string | null
+          lease_until?: string | null
+          paused_reason?: string | null
+          status?: string
           updated_at?: string
         }
         Relationships: []
