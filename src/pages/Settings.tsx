@@ -3,6 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
+import { THEMES, useTheme } from "@/contexts/ThemeContext";
 
 const INTEGRATIONS = [
   "GrantWatch", "Grants.gov", "SAM.gov", "Google Drive", "Dropbox", "Gmail", "Zapier", "Stripe", "Twilio SMS",
@@ -10,6 +11,7 @@ const INTEGRATIONS = [
 
 export default function Settings() {
   const { user } = useAuth();
+  const { theme, setTheme } = useTheme();
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
