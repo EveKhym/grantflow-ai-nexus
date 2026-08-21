@@ -651,22 +651,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_access_document: {
-        Args: { _doc_id: string; _user_id: string }
-        Returns: boolean
-      }
-      company_role: {
-        Args: { _company_id: string; _user_id: string }
-        Returns: Database["public"]["Enums"]["app_role"]
-      }
-      is_company_admin: {
-        Args: { _company_id: string; _user_id: string }
-        Returns: boolean
-      }
-      is_company_member: {
-        Args: { _company_id: string; _user_id: string }
-        Returns: boolean
-      }
+      [_ in never]: never
     }
     Enums: {
       app_role:
