@@ -146,64 +146,65 @@
 
   /* Slate — mid-tone cool grey, lower contrast than Dark for long sessions */
   .dark.slate {
-    --background: 215 16% 22%;
-    --foreground: 210 24% 96%;
+    --background: 216 19% 17%;
+    --foreground: 210 30% 98%;
 
-    --card: 215 15% 26%;
-    --card-foreground: 210 24% 96%;
+    --card: 216 17% 23%;
+    --card-foreground: 210 30% 98%;
 
-    --popover: 215 15% 26%;
-    --popover-foreground: 210 24% 96%;
+    --popover: 216 17% 23%;
+    --popover-foreground: 210 30% 98%;
 
-    --primary: 205 72% 68%;
-    --primary-foreground: 215 30% 14%;
-    --primary-glow: 190 66% 70%;
+    --primary: 203 88% 78%;
+    --primary-foreground: 216 34% 11%;
+    --primary-glow: 190 78% 78%;
 
-    --secondary: 215 14% 31%;
-    --secondary-foreground: 210 24% 96%;
+    --secondary: 215 15% 30%;
+    --secondary-foreground: 210 30% 98%;
 
-    --muted: 215 14% 31%;
-    --muted-foreground: 213 16% 80%;
+    --muted: 215 15% 28%;
+    --muted-foreground: 212 24% 87%;
 
-    --accent: 178 45% 60%;
-    --accent-foreground: 215 30% 14%;
-    --accent-soft: 178 38% 68%;
+    --accent: 178 58% 70%;
+    --accent-foreground: 216 34% 11%;
+    --accent-soft: 178 50% 78%;
 
-    --destructive: 0 62% 66%;
-    --destructive-foreground: 215 30% 14%;
+    --destructive: 2 82% 76%;
+    --destructive-foreground: 216 34% 11%;
 
-    --border: 215 12% 38%;
-    --input: 215 12% 38%;
-    --ring: 205 72% 68%;
+    --border: 214 14% 46%;
+    --input: 214 14% 46%;
+    --ring: 203 88% 78%;
 
-    --emerald: 158 46% 60%;
-    --sapphire: 210 66% 72%;
-    --ruby: 344 60% 72%;
-    --amethyst: 258 56% 78%;
-    --bronze: 214 12% 74%;
+    --emerald: 158 60% 70%;
+    --sapphire: 208 88% 80%;
+    --ruby: 344 80% 80%;
+    --amethyst: 258 78% 86%;
+    --bronze: 40 34% 80%;
 
-    --success: 158 46% 60%;
-    --warning: 38 70% 68%;
-    --info: 210 66% 72%;
+    --success: 158 60% 70%;
+    --warning: 38 88% 76%;
+    --info: 208 88% 80%;
 
-    --soft-alpha: 0.2;
+    --soft-alpha: 0.24;
 
-    --gradient-brand: linear-gradient(135deg, hsl(205 72% 62%), hsl(178 45% 56%));
-    --gradient-surface: linear-gradient(180deg, hsl(215 15% 26%), hsl(215 16% 22%));
-    --gradient-card: linear-gradient(160deg, hsl(215 15% 27%), hsl(215 16% 23%));
-    --shadow-brand: 0 10px 30px -12px hsl(205 72% 55% / 0.3);
-    --shadow-elegant: 0 24px 60px -24px hsl(215 30% 8% / 0.55);
-    --shadow-card: 0 4px 20px -8px hsl(215 30% 8% / 0.4);
+    --gradient-brand: linear-gradient(135deg, hsl(203 78% 62%), hsl(178 52% 54%));
+    --gradient-surface: linear-gradient(180deg, hsl(216 17% 23%), hsl(216 17% 23%));
+    --gradient-card: linear-gradient(160deg, hsl(216 17% 23%), hsl(216 17% 23%));
+    --shadow-brand: 0 8px 20px -12px hsl(216 40% 6% / 0.5);
+    --shadow-elegant: 0 16px 36px -22px hsl(216 40% 5% / 0.6);
+    --shadow-card: 0 2px 10px -6px hsl(216 40% 5% / 0.5);
 
-    --sidebar-background: 215 16% 25%;
-    --sidebar-foreground: 213 16% 84%;
-    --sidebar-primary: 205 72% 68%;
-    --sidebar-primary-foreground: 215 30% 14%;
-    --sidebar-accent: 215 14% 31%;
-    --sidebar-accent-foreground: 210 24% 96%;
-    --sidebar-border: 215 12% 36%;
-    --sidebar-ring: 205 72% 68%;
+    --sidebar-background: 216 18% 20%;
+    --sidebar-foreground: 210 26% 94%;
+    --sidebar-primary: 203 88% 78%;
+    --sidebar-primary-foreground: 216 34% 11%;
+    --sidebar-accent: 215 15% 30%;
+    --sidebar-accent-foreground: 210 30% 98%;
+    --sidebar-border: 214 14% 44%;
+    --sidebar-ring: 203 88% 78%;
   }
+
 }
 
 
