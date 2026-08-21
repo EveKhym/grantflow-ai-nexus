@@ -5,7 +5,8 @@ const DETAIL_URL = "https://api.grants.gov/v1/api/fetchOpportunity";
 const AI_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODEL = "google/gemini-2.5-flash";
 
-const BATCH_SIZE = 15; // bound on work per run
+const BATCH_SIZE = 20; // bound on work per run
+const MAX_DEPTH = 6; // bounded self-invocation chain to drain a backlog
 const MAX_ATTEMPTS = 3;
 const LEASE_MINUTES = 10;
 const JOB = "grants-extract";
@@ -109,6 +110,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+  let depth = 0;
+  try {
+    const body = await req.json();
+    depth = Number.isFinite(body?.depth) ? Math.max(0, Math.floor(body.depth)) : 0;
+  } catch { depth = 0; }
 
   const apiKey = Deno.env.get("LOVABLE_API_KEY");
   if (!apiKey) return json({ error: "LOVABLE_API_KEY is not configured" }, 500);
@@ -254,7 +261,25 @@ Deno.serve(async (req) => {
     }
 
     await setJob("idle", { last_success_at: new Date().toISOString() });
-    return json({ ok: true, processed });
+
+    // Gated next hop: only continue while a full batch was processed and budget remains.
+    if (processed === BATCH_SIZE && depth + 1 < MAX_DEPTH && !probeOnly) {
+      const { count } = await admin
+        .from("grant_opportunities_raw")
+        .select("id", { count: "exact", head: true })
+        .in("extraction_status", ["pending", "stale"])
+        .lt("extraction_attempts", MAX_ATTEMPTS);
+      if ((count ?? 0) > 0) {
+        await new Promise((r) => setTimeout(r, 2000)); // cooldown
+        fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/grants-extract`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trigger: "chain", depth: depth + 1 }),
+        }).catch((err) => console.error("chain hop failed", String(err)));
+      }
+    }
+
+    return json({ ok: true, processed, depth });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     console.error("grants-extract failed", message);
