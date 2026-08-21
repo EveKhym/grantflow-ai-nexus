@@ -52,7 +52,7 @@ export default function Auth() {
   const [resetEmail, setResetEmail] = useState("");
 
   useEffect(() => {
-    if (user) navigate("/", { replace: true });
+    if (user) navigate("/dashboard", { replace: true });
   }, [user, navigate]);
 
 
@@ -67,7 +67,7 @@ export default function Auth() {
       }));
       if (error) { toast.error(friendlyError(error)); return; }
       toast.success("Welcome back");
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       toast.error(friendlyError(err));
     } finally {
@@ -95,7 +95,7 @@ export default function Auth() {
         return;
       }
       toast.success("Account created — signing you in.");
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       toast.error(friendlyError(err));
     } finally {
