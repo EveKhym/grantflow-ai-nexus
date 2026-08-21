@@ -6,6 +6,7 @@ import { useCompanies } from "@/contexts/CompanyContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { TASK_PRIORITY_CHIP } from "@/lib/statusStyles";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -76,7 +77,7 @@ export default function Tasks() {
                     {t.due_date && <><span>·</span><span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{format(parseISO(t.due_date), "MMM d")}</span></>}
                   </div>
                 </div>
-                <Badge variant={PRIORITY_TONE[t.priority] as any}>{t.priority}</Badge>
+                <Badge variant="outline" className={TASK_PRIORITY_CHIP[t.priority] ?? "chip-muted"}>{t.priority}</Badge>
                 <Button size="icon" variant="ghost" className="text-destructive" onClick={() => remove(t.id)}><Trash2 className="h-4 w-4" /></Button>
               </CardContent>
             </Card>

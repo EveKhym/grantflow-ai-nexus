@@ -58,14 +58,14 @@ export default function Dashboard() {
   }, [companies, companiesLoading]);
 
   const cards = [
-    { label: "Companies", value: stats?.companies ?? 0, icon: Building2, to: "/companies", accent: "text-info" },
+    { label: "Companies", value: stats?.companies ?? 0, icon: Building2, to: "/companies", accent: "text-sapphire" },
     { label: "Grants Found", value: stats?.grantsFound ?? 0, icon: Search, to: "/grants", accent: "text-primary" },
-    { label: "Applied", value: stats?.applied ?? 0, icon: FileCheck2, to: "/pipeline", accent: "text-info" },
-    { label: "Approved", value: stats?.approved ?? 0, icon: CheckCircle2, to: "/pipeline", accent: "text-success" },
-    { label: "Pending Review", value: stats?.pending ?? 0, icon: Clock, to: "/pipeline", accent: "text-warning" },
+    { label: "Applied", value: stats?.applied ?? 0, icon: FileCheck2, to: "/pipeline", accent: "text-amethyst" },
+    { label: "Approved", value: stats?.approved ?? 0, icon: CheckCircle2, to: "/pipeline", accent: "text-emerald" },
+    { label: "Pending Review", value: stats?.pending ?? 0, icon: Clock, to: "/pipeline", accent: "text-primary" },
     { label: "Upcoming Deadlines", value: stats?.upcoming.length ?? 0, icon: AlertCircle, to: "/pipeline", accent: "text-primary" },
-    { label: "Tasks Due Soon", value: stats?.tasksDue ?? 0, icon: ListChecks, to: "/tasks", accent: "text-info" },
-    { label: "Win Rate", value: stats && stats.applied > 0 ? `${Math.round((stats.approved / stats.applied) * 100)}%` : "—", icon: TrendingUp, to: "/pipeline", accent: "text-success" },
+    { label: "Tasks Due Soon", value: stats?.tasksDue ?? 0, icon: ListChecks, to: "/tasks", accent: "text-ruby" },
+    { label: "Win Rate", value: stats && stats.applied > 0 ? `${Math.round((stats.approved / stats.applied) * 100)}%` : "—", icon: TrendingUp, to: "/pipeline", accent: "text-emerald" },
   ];
 
   if (companiesLoading || loading) {

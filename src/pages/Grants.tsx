@@ -11,19 +11,8 @@ import { Plus, Search, Calendar, DollarSign, Sparkles, Upload } from "lucide-rea
 import { format, parseISO } from "date-fns";
 import { GrantDialog } from "@/components/GrantDialog";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
+import { STAGE_LABELS, stageChip, fitChip } from "@/lib/statusStyles";
 
-const STAGE_LABELS: Record<string, string> = {
-  new: "New", reviewing: "Reviewing", preparing_documents: "Preparing Docs", drafting_application: "Drafting",
-  ready_for_review: "Ready for Review", submitted: "Submitted", follow_up_needed: "Follow-up",
-  approved: "Approved", rejected: "Rejected", archived: "Archived",
-};
-
-const FIT_STYLES: Record<string, string> = {
-  "Strong Fit": "bg-success/15 text-success border-success/30",
-  "Good Fit": "bg-primary/15 text-primary border-primary/30",
-  "Possible Fit": "bg-warning/15 text-warning border-warning/30",
-  "Not Recommended": "bg-muted text-muted-foreground border-border",
-};
 
 export default function Grants() {
   const { companies, activeCompany } = useCompanies();
@@ -112,7 +101,7 @@ export default function Grants() {
                       <h3 className="font-serif text-lg leading-tight">{g.name}</h3>
                       {g.funder && <p className="text-sm text-muted-foreground mt-0.5">{g.funder}</p>}
                     </div>
-                    <Badge variant="outline">{STAGE_LABELS[g.stage]}</Badge>
+                    <Badge variant="outline" className={stageChip(g.stage)}>{STAGE_LABELS[g.stage]}</Badge>
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                     {g.amount && <span className="flex items-center gap-1"><DollarSign className="h-3 w-3" />{Number(g.amount).toLocaleString()}</span>}
@@ -120,7 +109,7 @@ export default function Grants() {
                     <span>{g.companies?.name}</span>
                   </div>
                   {g.fit_label && (
-                    <Badge variant="outline" className={FIT_STYLES[g.fit_label] ?? ""}><Sparkles className="h-3 w-3 mr-1" />{g.fit_label}{g.fit_score ? ` · ${g.fit_score}` : ""}</Badge>
+                    <Badge variant="outline" className={fitChip(g.fit_label)}><Sparkles className="h-3 w-3 mr-1" />{g.fit_label}{g.fit_score ? ` · ${g.fit_score}` : ""}</Badge>
                   )}
                 </CardContent>
               </Card>
