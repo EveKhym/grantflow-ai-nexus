@@ -199,15 +199,21 @@ export default function Auth() {
                       <Label>Password</Label>
                       <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required autoComplete="current-password" />
                     </div>
-                    <button type="button" onClick={() => setShowForgot(true)} className="text-xs text-primary hover:underline">
-                      Forgot password?
-                    </button>
+                    <div className="flex items-center justify-between gap-3">
+                      <button type="button" onClick={() => setShowForgot(true)} className="text-xs text-primary hover:underline">
+                        Forgot password?
+                      </button>
+                      <button type="button" disabled={busy} onClick={handleResendVerification} className="text-xs text-primary hover:underline disabled:opacity-50">
+                        Resend verification email
+                      </button>
+                    </div>
                   </CardContent>
                   <CardFooter>
                     <Button type="submit" disabled={busy} className="w-full">
                       {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Sign in
                     </Button>
                   </CardFooter>
+
                 </form>
               </TabsContent>
 
