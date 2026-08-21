@@ -103,6 +103,29 @@ export default function Auth() {
     }
   };
 
+  const handleResendVerification = async () => {
+    const email = z.string().trim().email().safeParse(form.email);
+    if (!email.success) { toast.error("Enter your email above first"); return; }
+    setBusy(true);
+    try {
+      const { error } = await withRetry(() => supabase.auth.resend({
+        type: "signup",
+        email: email.data,
+        options: { emailRedirectTo: `${window.location.origin}/` },
+      }));
+      if (error) {
+        if (/already confirmed/i.test(error.message)) { toast.success("This email is already verified — just sign in."); return; }
+        toast.error(friendlyError(error));
+        return;
+      }
+      toast.success("Verification email sent — check your inbox");
+    } catch (err) {
+      toast.error(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleForgot = async (e: React.FormEvent) => {
     e.preventDefault();
     const email = z.string().email().safeParse(resetEmail);
@@ -123,6 +146,7 @@ export default function Auth() {
 
     setShowForgot(false);
   };
+
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
@@ -175,15 +199,21 @@ export default function Auth() {
                       <Label>Password</Label>
                       <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required autoComplete="current-password" />
                     </div>
-                    <button type="button" onClick={() => setShowForgot(true)} className="text-xs text-primary hover:underline">
-                      Forgot password?
-                    </button>
+                    <div className="flex items-center justify-between gap-3">
+                      <button type="button" onClick={() => setShowForgot(true)} className="text-xs text-primary hover:underline">
+                        Forgot password?
+                      </button>
+                      <button type="button" disabled={busy} onClick={handleResendVerification} className="text-xs text-primary hover:underline disabled:opacity-50">
+                        Resend verification email
+                      </button>
+                    </div>
                   </CardContent>
                   <CardFooter>
                     <Button type="submit" disabled={busy} className="w-full">
                       {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Sign in
                     </Button>
                   </CardFooter>
+
                 </form>
               </TabsContent>
 
@@ -204,11 +234,15 @@ export default function Auth() {
                       <p className="text-xs text-muted-foreground">Minimum 6 characters. Compromised passwords are blocked.</p>
                     </div>
                   </CardContent>
-                  <CardFooter>
+                  <CardFooter className="flex flex-col gap-2">
                     <Button type="submit" disabled={busy} className="w-full">
                       {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create account
                     </Button>
+                    <button type="button" disabled={busy} onClick={handleResendVerification} className="text-xs text-primary hover:underline disabled:opacity-50">
+                      Didn't get the email? Resend verification
+                    </button>
                   </CardFooter>
+
                 </form>
               </TabsContent>
             </Tabs>
