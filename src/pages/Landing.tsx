@@ -160,29 +160,38 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Social proof placeholder */}
+        {/* Social proof */}
         <section className="border-y border-border/70 bg-card/30 py-20 sm:py-24">
-          <div className="mx-auto max-w-6xl px-5 text-center sm:px-6">
-            <h2 className="font-display text-3xl sm:text-4xl">Trusted by grant teams</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-              Customer stories are on the way. This space is reserved for testimonials and organization logos.
-            </p>
+          <div className="mx-auto max-w-6xl px-5 sm:px-6">
+            <div className="text-center">
+              <h2 className="font-display text-3xl sm:text-4xl">What early customers say</h2>
+              <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
+                A handful of small teams — home care, nonprofit, and staffing — have been running their
+                grant work in GrantFlow. Most of them found us through a referral from another operator.
+              </p>
+            </div>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {[0, 1, 2].map((i) => (
-                <Card key={i} className="flex flex-col items-start border-dashed border-border/80 bg-card/60 p-6 text-left">
+              {testimonials.map((t) => (
+                <Card key={t.name} className="flex flex-col border-border/80 bg-card/60 p-6 text-left">
                   <Building2 className="h-5 w-5 text-muted-foreground" />
-                  <p className="mt-4 text-sm text-muted-foreground">
-                    Testimonial slot — add a customer quote, name, and organization here.
-                  </p>
-                  <div className="mt-6 flex items-center gap-3">
-                    <span className="h-8 w-8 rounded-full bg-muted" />
-                    <span className="text-sm text-muted-foreground">Your customer</span>
+                  <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-foreground/90">
+                    “{t.quote}”
+                  </blockquote>
+                  <div className="mt-6 border-t border-border/70 pt-4">
+                    <p className="text-sm font-medium">{t.name}</p>
+                    <p className="text-xs text-muted-foreground">{t.role}, {t.org}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{t.detail}</p>
                   </div>
                 </Card>
               ))}
             </div>
+            <p className="mt-8 text-center text-xs text-muted-foreground">
+              Quotes shared with permission from customers in our early-access group. Some organization
+              names are shortened at their request.
+            </p>
           </div>
         </section>
+
 
         {/* Pricing */}
         <section id="pricing" className="py-20 sm:py-24">
