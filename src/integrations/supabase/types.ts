@@ -58,6 +58,8 @@ export type Database = {
       companies: {
         Row: {
           address: string | null
+          auto_import_enabled: boolean
+          auto_import_min_score: number
           contact_email: string | null
           created_at: string
           ein: string | null
@@ -77,6 +79,8 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          auto_import_enabled?: boolean
+          auto_import_min_score?: number
           contact_email?: string | null
           created_at?: string
           ein?: string | null
@@ -96,6 +100,8 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          auto_import_enabled?: boolean
+          auto_import_min_score?: number
           contact_email?: string | null
           created_at?: string
           ein?: string | null
@@ -326,6 +332,8 @@ export type Database = {
           name: string
           notes: string | null
           required_documents: string[] | null
+          source: string | null
+          source_opportunity_id: string | null
           stage: Database["public"]["Enums"]["grant_stage"]
           submission_date: string | null
           tags: string[] | null
@@ -354,6 +362,8 @@ export type Database = {
           name: string
           notes?: string | null
           required_documents?: string[] | null
+          source?: string | null
+          source_opportunity_id?: string | null
           stage?: Database["public"]["Enums"]["grant_stage"]
           submission_date?: string | null
           tags?: string[] | null
@@ -382,6 +392,8 @@ export type Database = {
           name?: string
           notes?: string | null
           required_documents?: string[] | null
+          source?: string | null
+          source_opportunity_id?: string | null
           stage?: Database["public"]["Enums"]["grant_stage"]
           submission_date?: string | null
           tags?: string[] | null
@@ -393,6 +405,64 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunity_matches: {
+        Row: {
+          company_id: string
+          created_at: string
+          fit_label: string | null
+          fit_score: number | null
+          grant_id: string | null
+          id: string
+          match_reason: string | null
+          opportunity_row_id: string
+          promoted: boolean
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          fit_label?: string | null
+          fit_score?: number | null
+          grant_id?: string | null
+          id?: string
+          match_reason?: string | null
+          opportunity_row_id: string
+          promoted?: boolean
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          fit_label?: string | null
+          fit_score?: number | null
+          grant_id?: string | null
+          id?: string
+          match_reason?: string | null
+          opportunity_row_id?: string
+          promoted?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_matches_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_matches_grant_id_fkey"
+            columns: ["grant_id"]
+            isOneToOne: false
+            referencedRelation: "grants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_matches_opportunity_row_id_fkey"
+            columns: ["opportunity_row_id"]
+            isOneToOne: false
+            referencedRelation: "grant_opportunities_raw"
             referencedColumns: ["id"]
           },
         ]
