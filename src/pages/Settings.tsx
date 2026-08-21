@@ -1,9 +1,14 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { ArrowUpRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { THEMES, useTheme } from "@/contexts/ThemeContext";
+import { useSubscription } from "@/hooks/useSubscription";
+import { tierChip } from "@/lib/statusStyles";
+import { PLANS_URL } from "@/lib/plans";
 
 const INTEGRATIONS = [
   "GrantWatch", "Grants.gov", "SAM.gov", "Google Drive", "Dropbox", "Gmail", "Zapier", "Stripe", "Twilio SMS",
@@ -12,6 +17,8 @@ const INTEGRATIONS = [
 export default function Settings() {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
+  const { planTier, status, loading, refresh } = useSubscription();
+
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
@@ -46,6 +53,33 @@ export default function Settings() {
           <div className="flex justify-between"><span className="text-muted-foreground">User ID</span><span className="font-mono text-xs">{user?.id?.slice(0,8)}...</span></div>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-serif text-lg">Subscription</CardTitle>
+          <CardDescription>Billing, invoices, and plan changes are managed by our checkout partner.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-muted-foreground">Plan</span>
+            <Badge variant="outline" className={tierChip(planTier)}>{planTier === "none" ? "No plan" : planTier}</Badge>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-muted-foreground">Status</span>
+            <span className="capitalize">{loading ? "Checking…" : status}</span>
+          </div>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Button asChild size="sm" variant="outline">
+              <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
+                Manage or change plan <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
+              </a>
+            </Button>
+            <Button size="sm" variant="ghost" onClick={refresh} disabled={loading}>Refresh status</Button>
+          </div>
+        </CardContent>
+      </Card>
+
+
 
 
       <Card>

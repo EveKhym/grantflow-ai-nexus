@@ -18,6 +18,7 @@ export type Company = {
   target_population: string | null;
   funding_needs: string | null;
   focus_categories: string[] | null;
+  niche: string | null;
   created_at: string;
 };
 

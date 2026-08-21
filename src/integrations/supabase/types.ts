@@ -70,6 +70,7 @@ export type Database = {
           id: string
           mission: string | null
           name: string
+          niche: string | null
           owner_id: string
           phone: string | null
           programs: string | null
@@ -91,6 +92,7 @@ export type Database = {
           id?: string
           mission?: string | null
           name: string
+          niche?: string | null
           owner_id: string
           phone?: string | null
           programs?: string | null
@@ -112,6 +114,7 @@ export type Database = {
           id?: string
           mission?: string | null
           name?: string
+          niche?: string | null
           owner_id?: string
           phone?: string | null
           programs?: string | null
@@ -523,6 +526,45 @@ export type Database = {
           },
         ]
       }
+      pending_subscriptions: {
+        Row: {
+          created_at: string
+          email: string
+          plan_tier: string
+          subscription_status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          plan_tier?: string
+          subscription_status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          plan_tier?: string
+          subscription_status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -530,6 +572,9 @@ export type Database = {
           display_name: string | null
           email: string | null
           id: string
+          plan_tier: string
+          subscription_status: string
+          subscription_updated_at: string | null
           updated_at: string
         }
         Insert: {
@@ -538,6 +583,9 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id: string
+          plan_tier?: string
+          subscription_status?: string
+          subscription_updated_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -546,6 +594,9 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id?: string
+          plan_tier?: string
+          subscription_status?: string
+          subscription_updated_at?: string | null
           updated_at?: string
         }
         Relationships: []

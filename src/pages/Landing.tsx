@@ -4,9 +4,10 @@ import { Card } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { tierChip } from "@/lib/statusStyles";
+import { PLANS, PLANS_URL } from "@/lib/plans";
 import {
   Search, FileLock2, Sparkles, KanbanSquare, Users, BellRing, Check, ArrowRight,
-  ShieldCheck, Building2, Mail,
+  ShieldCheck, Building2, Mail, ArrowUpRight,
 } from "lucide-react";
 
 const features = [
@@ -60,30 +61,6 @@ const stats = [
 ];
 
 
-const plans = [
-  {
-    id: "individual",
-    name: "Individual",
-    price: "$29",
-    tagline: "For solo founders and consultants.",
-    features: ["1 company profile", "Unlimited grant discovery", "AI fit scoring & match reasons", "AI proposal drafting", "Document vault", "Deadline alerts"],
-  },
-  {
-    id: "team",
-    name: "Team",
-    price: "$89",
-    tagline: "For nonprofits and growing orgs.",
-    highlighted: true,
-    features: ["Up to 3 company profiles", "Everything in Individual", "Team roles & task assignment", "Approval gate before submission", "Auto-import of strong matches", "Shared activity log"],
-  },
-  {
-    id: "agency",
-    name: "Agency",
-    price: "$199",
-    tagline: "For grant writers managing clients.",
-    features: ["Unlimited company profiles", "Everything in Team", "Bulk lead import (CSV/JSON)", "Authenticated leads API", "Priority AI throughput", "Multi-client pipeline view"],
-  },
-];
 
 export default function Landing() {
   const { user, loading } = useAuth();
@@ -106,7 +83,7 @@ export default function Landing() {
             <ThemeToggle />
             <Button asChild variant="ghost" size="sm"><Link to="/auth">Sign in</Link></Button>
             <Button asChild size="sm" className="gradient-brand text-primary-foreground shadow-brand transition-opacity hover:opacity-90">
-              <Link to="/auth?mode=signup">Get started</Link>
+              <a href="#pricing">See plans</a>
             </Button>
           </nav>
         </div>
@@ -130,11 +107,11 @@ export default function Landing() {
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" className="gradient-brand w-full text-primary-foreground shadow-brand transition-opacity hover:opacity-90 sm:w-auto">
-              <Link to="/auth?mode=signup">Start free <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <a href="#pricing">See plans &amp; get started <ArrowRight className="ml-2 h-4 w-4" /></a>
             </Button>
             <Button asChild size="lg" variant="outline" className="w-full sm:w-auto"><a href="#how-it-works">See how it works</a></Button>
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">No credit card required · Cancel anytime</p>
+          <p className="mt-4 text-xs text-muted-foreground">Paid plans from $29/month · Cancel anytime · No free tier</p>
 
           <div className="mt-16 grid grid-cols-2 gap-4 border-t border-border/70 pt-10 lg:grid-cols-4">
             {stats.map((s) => (
@@ -226,26 +203,13 @@ export default function Landing() {
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
             <div className="text-center">
               <h2 className="font-display text-3xl sm:text-4xl">Simple, per-organization pricing</h2>
-              <p className="mt-3 text-muted-foreground">Start with a free workspace. Upgrade when your pipeline grows.</p>
+              <p className="mt-3 text-muted-foreground">
+                Every plan is paid from day one — pick the tier that fits and your workspace activates as soon as checkout completes.
+              </p>
             </div>
 
-            <Card className="mx-auto mt-10 flex max-w-3xl flex-col items-start justify-between gap-4 border-border/70 bg-card p-6 sm:flex-row sm:items-center">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full border px-2.5 py-1 text-xs font-medium chip-muted">Free</span>
-                  <span className="font-display text-lg">Starter workspace</span>
-                </div>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  1 company profile, grant discovery, and the document vault — free while you evaluate. No card required.
-                </p>
-              </div>
-              <Button asChild variant="outline" className="w-full sm:w-auto">
-                <Link to="/auth?mode=signup&plan=free">Create free account</Link>
-              </Button>
-            </Card>
-
-            <div className="mt-8 grid gap-6 lg:grid-cols-3">
-              {plans.map((p) => (
+            <div className="mt-12 grid gap-6 lg:grid-cols-3">
+              {PLANS.map((p) => (
                 <Card
                   key={p.id}
                   className={`hover-lift relative flex flex-col p-8 ${p.highlighted ? "border-primary shadow-brand lg:-mt-4" : "border-border/70"}`}
@@ -259,9 +223,10 @@ export default function Landing() {
                     {p.name}
                   </span>
                   <div className="mt-5 flex items-baseline gap-1">
-                    <span className="font-display text-4xl">{p.price}</span>
+                    <span className="font-display text-4xl">{p.monthly}</span>
                     <span className="text-sm text-muted-foreground">/month</span>
                   </div>
+                  <p className="mt-1 text-xs text-muted-foreground">or {p.annual} billed annually</p>
                   <p className="mt-2 text-sm text-muted-foreground">{p.tagline}</p>
                   <ul className="mt-6 flex-1 space-y-3 text-sm">
                     {p.features.map((f) => (
@@ -276,14 +241,17 @@ export default function Landing() {
                     className={`mt-8 ${p.highlighted ? "gradient-brand text-primary-foreground transition-opacity hover:opacity-90" : ""}`}
                     variant={p.highlighted ? "default" : "outline"}
                   >
-                    <Link to={`/auth?mode=signup&plan=${p.id}`}>Choose {p.name}</Link>
+                    {/* TODO: GHL checkout URL — replace placeholder in src/lib/plans.ts */}
+                    <a href={p.checkoutUrl} target="_blank" rel="noopener noreferrer">
+                      Subscribe to {p.name} <ArrowUpRight className="ml-1.5 h-4 w-4" />
+                    </a>
                   </Button>
                 </Card>
               ))}
             </div>
             <p className="mt-8 text-center text-sm text-muted-foreground">
-              Billing is handled through our checkout partner. Create your account today and you'll get full access while
-              your subscription is activated.
+              Checkout and subscription management are handled by our billing partner. After payment, sign in with the
+              same email and your workspace unlocks automatically.
             </p>
           </div>
         </section>
@@ -294,7 +262,7 @@ export default function Landing() {
             <h2 className="font-display text-3xl sm:text-4xl">Ready to build a real grant pipeline?</h2>
             <p className="mt-3 text-muted-foreground">Set up your organization profile in minutes and start getting matched.</p>
             <Button asChild size="lg" className="gradient-brand mt-8 text-primary-foreground shadow-brand transition-opacity hover:opacity-90">
-              <Link to="/auth?mode=signup">Get started free <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <a href="#pricing">Choose your plan <ArrowRight className="ml-2 h-4 w-4" /></a>
             </Button>
           </div>
         </section>
@@ -319,7 +287,7 @@ export default function Landing() {
               <li><a href="#how-it-works" className="hover:text-foreground">How it works</a></li>
               <li><a href="#features" className="hover:text-foreground">Features</a></li>
               <li><a href="#pricing" className="hover:text-foreground">Pricing</a></li>
-              <li><Link to="/auth?mode=signup" className="hover:text-foreground">Start free</Link></li>
+              <li><a href={PLANS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Subscribe</a></li>
             </ul>
           </div>
           <div>
