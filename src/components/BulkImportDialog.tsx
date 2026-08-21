@@ -81,7 +81,14 @@ export function BulkImportDialog({ open, onOpenChange, onImported }: { open: boo
 
     setBusy(true);
     const { error, data } = await supabase.from("grants").insert(
-      rows.map((r) => ({ ...r, company_id: companyId, created_by: user!.id, stage: "new" as const, source: "curated" })),
+      rows.map((r) => ({
+        ...r,
+        name: String(r.name),
+        company_id: companyId,
+        created_by: user!.id,
+        stage: "new" as const,
+        source: "curated",
+      })),
     ).select("id");
     setBusy(false);
     if (error) { toast.error(error.message); return; }
