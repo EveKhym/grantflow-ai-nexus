@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { UpgradeCTA } from "@/components/UpgradeCTA";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useCompanies } from "@/contexts/CompanyContext";
@@ -117,6 +118,12 @@ export default function Grants() {
           ))}
         </div>
       )}
+
+      <UpgradeCTA
+        title="Getting more matches than your team can work?"
+        body="Upgrade for more company profiles, team seats, and priority AI matching throughput."
+        className="mt-2"
+      />
 
       <GrantDialog open={open} onOpenChange={setOpen} defaultCompanyId={filter.company !== "all" ? filter.company : activeCompany?.id} onSaved={load} />
       <BulkImportDialog open={importOpen} onOpenChange={setImportOpen} onImported={load} />

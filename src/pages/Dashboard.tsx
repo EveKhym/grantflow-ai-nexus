@@ -7,6 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Building2, Search, FileCheck2, Clock, CheckCircle2, AlertCircle, ListChecks, TrendingUp, ArrowRight, Sparkles } from "lucide-react";
 import { format, differenceInDays, parseISO } from "date-fns";
+import { UpgradeCTA } from "@/components/UpgradeCTA";
+import { useSubscription } from "@/hooks/useSubscription";
+import { PLAN_COMPANY_LIMIT, PlanId } from "@/lib/plans";
 
 type Stats = {
   companies: number;
@@ -21,6 +24,7 @@ type Stats = {
 
 export default function Dashboard() {
   const { companies, loading: companiesLoading } = useCompanies();
+  const { planTier } = useSubscription();
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -120,6 +124,18 @@ export default function Dashboard() {
           </Link>
         ))}
       </div>
+
+      {(() => {
+        const limit = PLAN_COMPANY_LIMIT[planTier as PlanId] ?? Infinity;
+        if (!Number.isFinite(limit) || companies.length < limit) return null;
+        return (
+          <UpgradeCTA
+            title="You've reached your plan's company limit"
+            body={`Your ${planTier} plan covers ${limit} company profile${limit === 1 ? "" : "s"}. Upgrade to track more organizations.`}
+            suggestPlan={planTier === "individual" ? "team" : "agency"}
+          />
+        );
+      })()}
 
       <div className="grid lg:grid-cols-2 gap-4">
         <Card className="border-hairline">
