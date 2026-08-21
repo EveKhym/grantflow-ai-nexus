@@ -103,6 +103,29 @@ export default function Auth() {
     }
   };
 
+  const handleResendVerification = async () => {
+    const email = z.string().trim().email().safeParse(form.email);
+    if (!email.success) { toast.error("Enter your email above first"); return; }
+    setBusy(true);
+    try {
+      const { error } = await withRetry(() => supabase.auth.resend({
+        type: "signup",
+        email: email.data,
+        options: { emailRedirectTo: `${window.location.origin}/` },
+      }));
+      if (error) {
+        if (/already confirmed/i.test(error.message)) { toast.success("This email is already verified — just sign in."); return; }
+        toast.error(friendlyError(error));
+        return;
+      }
+      toast.success("Verification email sent — check your inbox");
+    } catch (err) {
+      toast.error(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleForgot = async (e: React.FormEvent) => {
     e.preventDefault();
     const email = z.string().email().safeParse(resetEmail);
@@ -123,6 +146,7 @@ export default function Auth() {
 
     setShowForgot(false);
   };
+
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
