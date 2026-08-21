@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard, Building2, FileLock2, Search, Workflow, CheckSquare, Users, Settings, ShieldCheck, Sparkles,
+  LayoutDashboard, Building2, FileLock2, Search, Workflow, CheckSquare, Users, Settings, ShieldCheck, Sparkles, BarChart3, ArrowUpRight,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "./ui/button";
+import { usePlatformAdmin } from "@/hooks/usePlatformAdmin";
+import { PLANS_URL } from "@/lib/plans";
 
 const mainItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
@@ -27,6 +29,7 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
   const { pathname } = useLocation();
   const { signOut, user } = useAuth();
+  const { isAdmin } = usePlatformAdmin();
   const isActive = (path: string) => pathname === path || (path !== "/" && pathname.startsWith(path));
 
   return (
@@ -82,6 +85,24 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
+        {isAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Internal</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={isActive("/admin/organizations")}>
+                    <NavLink to="/admin/organizations">
+                      <BarChart3 className="h-4 w-4" />
+                      {!collapsed && <span>Org accountability</span>}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
         {!collapsed && (
           <div className="mx-3 mt-4 rounded-lg border border-primary/40 p-3 bg-gradient-to-br from-primary/5 to-transparent">
             <div className="flex items-center gap-2 text-xs font-medium text-primary">
@@ -97,6 +118,11 @@ export function AppSidebar() {
       <SidebarFooter className="border-t border-sidebar-border">
         {!collapsed && (
           <div className="px-2 py-2 space-y-2">
+            <Button asChild variant="ghost" size="sm" className="w-full justify-start text-xs text-primary">
+              <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
+                <ArrowUpRight className="mr-1.5 h-3.5 w-3.5" /> Manage plan
+              </a>
+            </Button>
             <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
             <Button variant="outline" size="sm" className="w-full" onClick={signOut}>Sign out</Button>
           </div>

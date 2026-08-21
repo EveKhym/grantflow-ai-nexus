@@ -11,10 +11,12 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { z } from "zod";
 import type { Company } from "@/contexts/CompanyContext";
+import { NICHES } from "@/lib/plans";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Name required").max(150),
   entity_type: z.string(),
+  niche: z.string().trim().min(1, "Select the grant niche this organization focuses on").max(120),
   ein: z.string().trim().max(20).optional().or(z.literal("")),
   website: z.string().trim().max(255).optional().or(z.literal("")),
   address: z.string().trim().max(500).optional().or(z.literal("")),
@@ -28,6 +30,7 @@ const schema = z.object({
   focus_categories: z.string().trim().max(500).optional().or(z.literal("")),
 });
 
+
 type Props = {
   open: boolean;
   onOpenChange: (b: boolean) => void;
@@ -39,7 +42,7 @@ export function CompanyDialog({ open, onOpenChange, onSaved, company }: Props) {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
-    name: "", entity_type: "llc", ein: "", website: "", address: "", contact_email: "",
+    name: "", entity_type: "llc", niche: "", ein: "", website: "", address: "", contact_email: "",
     phone: "", founder_name: "", mission: "", programs: "", target_population: "",
     funding_needs: "", focus_categories: "",
   });
@@ -47,7 +50,7 @@ export function CompanyDialog({ open, onOpenChange, onSaved, company }: Props) {
   useEffect(() => {
     if (company) {
       setForm({
-        name: company.name, entity_type: company.entity_type, ein: company.ein ?? "",
+        name: company.name, entity_type: company.entity_type, niche: (company as any).niche ?? "", ein: company.ein ?? "",
         website: company.website ?? "", address: company.address ?? "",
         contact_email: company.contact_email ?? "", phone: company.phone ?? "",
         founder_name: company.founder_name ?? "", mission: company.mission ?? "",
@@ -57,7 +60,7 @@ export function CompanyDialog({ open, onOpenChange, onSaved, company }: Props) {
       });
     } else {
       setForm({
-        name: "", entity_type: "llc", ein: "", website: "", address: "", contact_email: "",
+        name: "", entity_type: "llc", niche: "", ein: "", website: "", address: "", contact_email: "",
         phone: "", founder_name: "", mission: "", programs: "", target_population: "",
         funding_needs: "", focus_categories: "",
       });
@@ -104,6 +107,16 @@ export function CompanyDialog({ open, onOpenChange, onSaved, company }: Props) {
             <div className="space-y-1.5 md:col-span-2">
               <Label>Name *</Label>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required maxLength={150} />
+            </div>
+            <div className="space-y-1.5 md:col-span-2">
+              <Label>Grant niche / focus *</Label>
+              <Select value={form.niche} onValueChange={(v) => setForm({ ...form, niche: v })}>
+                <SelectTrigger><SelectValue placeholder="Select the area this organization seeks funding in" /></SelectTrigger>
+                <SelectContent>
+                  {NICHES.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Required — AI grant matching and reporting depend on this.</p>
             </div>
             <div className="space-y-1.5">
               <Label>Entity type</Label>
