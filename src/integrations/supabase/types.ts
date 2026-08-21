@@ -212,10 +212,17 @@ export type Database = {
           award_floor: number | null
           cfda_numbers: string[]
           close_date: string | null
+          content_hash: string | null
           created_at: string
           description: string | null
           details_fetched_at: string | null
+          eligibility_categories: string[]
           eligible_applicant_types: string[]
+          extracted_at: string | null
+          extracted_funder: string | null
+          extraction_attempts: number
+          extraction_error: string | null
+          extraction_status: string
           fetched_at: string
           funding_categories: string[]
           id: string
@@ -226,6 +233,7 @@ export type Database = {
           raw: Json
           source: string
           source_url: string | null
+          summary: string | null
           title: string
         }
         Insert: {
@@ -236,10 +244,17 @@ export type Database = {
           award_floor?: number | null
           cfda_numbers?: string[]
           close_date?: string | null
+          content_hash?: string | null
           created_at?: string
           description?: string | null
           details_fetched_at?: string | null
+          eligibility_categories?: string[]
           eligible_applicant_types?: string[]
+          extracted_at?: string | null
+          extracted_funder?: string | null
+          extraction_attempts?: number
+          extraction_error?: string | null
+          extraction_status?: string
           fetched_at?: string
           funding_categories?: string[]
           id?: string
@@ -250,6 +265,7 @@ export type Database = {
           raw?: Json
           source?: string
           source_url?: string | null
+          summary?: string | null
           title: string
         }
         Update: {
@@ -260,10 +276,17 @@ export type Database = {
           award_floor?: number | null
           cfda_numbers?: string[]
           close_date?: string | null
+          content_hash?: string | null
           created_at?: string
           description?: string | null
           details_fetched_at?: string | null
+          eligibility_categories?: string[]
           eligible_applicant_types?: string[]
+          extracted_at?: string | null
+          extracted_funder?: string | null
+          extraction_attempts?: number
+          extraction_error?: string | null
+          extraction_status?: string
           fetched_at?: string
           funding_categories?: string[]
           id?: string
@@ -274,6 +297,7 @@ export type Database = {
           raw?: Json
           source?: string
           source_url?: string | null
+          summary?: string | null
           title?: string
         }
         Relationships: []
