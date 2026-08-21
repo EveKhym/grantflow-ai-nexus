@@ -130,6 +130,7 @@ export default function Grants() {
       )}
 
       <GrantDialog open={open} onOpenChange={setOpen} defaultCompanyId={filter.company !== "all" ? filter.company : activeCompany?.id} onSaved={load} />
+      <BulkImportDialog open={importOpen} onOpenChange={setImportOpen} onImported={load} />
     </div>
   );
 }
