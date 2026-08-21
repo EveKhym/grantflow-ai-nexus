@@ -257,3 +257,30 @@
   .chip-garnet { background: hsl(var(--destructive) / var(--soft-alpha)); color: hsl(var(--destructive)); border-color: hsl(var(--destructive) / 0.35); }
   .chip-muted { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); border-color: hsl(var(--border)); }
 }
+
+/* Slate is a low-fatigue, high-legibility mode: no blur, no translucent
+   surfaces, no gradient text — everything stays flat and opaque. */
+.slate [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.slate [class*="bg-background/"] { background-color: hsl(var(--background)) !important; }
+.slate [class*="bg-card/"] { background-color: hsl(var(--card)) !important; }
+.slate .text-gradient-brand,
+.slate .text-gradient-gold {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: hsl(var(--primary));
+}
+.slate .hover-lift:hover { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .hover-lift:hover { transform: none; }
+}
+
