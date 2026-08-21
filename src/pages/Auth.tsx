@@ -234,11 +234,15 @@ export default function Auth() {
                       <p className="text-xs text-muted-foreground">Minimum 6 characters. Compromised passwords are blocked.</p>
                     </div>
                   </CardContent>
-                  <CardFooter>
+                  <CardFooter className="flex flex-col gap-2">
                     <Button type="submit" disabled={busy} className="w-full">
                       {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create account
                     </Button>
+                    <button type="button" disabled={busy} onClick={handleResendVerification} className="text-xs text-primary hover:underline disabled:opacity-50">
+                      Didn't get the email? Resend verification
+                    </button>
                   </CardFooter>
+
                 </form>
               </TabsContent>
             </Tabs>
