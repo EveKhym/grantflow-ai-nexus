@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard, Building2, FileLock2, Search, Workflow, CheckSquare, Users, Settings, Crown, Sparkles,
+  LayoutDashboard, Building2, FileLock2, Search, Workflow, CheckSquare, Users, Settings, ShieldCheck, Sparkles,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -33,13 +33,13 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="border-b border-sidebar-border">
         <div className="flex items-center gap-3 px-2 py-3">
-          <div className="h-9 w-9 rounded-lg gradient-gold flex items-center justify-center shrink-0 shadow-gold">
-            <Crown className="h-5 w-5 text-primary-foreground" />
+          <div className="h-9 w-9 rounded-lg gradient-brand flex items-center justify-center shrink-0 shadow-brand">
+            <ShieldCheck className="h-5 w-5 text-primary-foreground" />
           </div>
           {!collapsed && (
             <div className="leading-tight">
-              <div className="font-serif text-base font-semibold gradient-text-gold">GrantFlow OS</div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Premium Edition</div>
+              <div className="font-serif text-base font-semibold gradient-text-brand">GrantFlow OS</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Grant Operations</div>
             </div>
           )}
         </div>
@@ -83,7 +83,7 @@ export function AppSidebar() {
         </SidebarGroup>
 
         {!collapsed && (
-          <div className="mx-3 mt-4 rounded-lg border border-gold p-3 bg-gradient-to-br from-primary/5 to-transparent">
+          <div className="mx-3 mt-4 rounded-lg border border-primary/40 p-3 bg-gradient-to-br from-primary/5 to-transparent">
             <div className="flex items-center gap-2 text-xs font-medium text-primary">
               <Sparkles className="h-3.5 w-3.5" /> AI-Powered
             </div>

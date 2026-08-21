@@ -137,7 +137,7 @@ export function CompanyDialog({ open, onOpenChange, onSaved, company }: Props) {
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={busy} className="gradient-gold text-primary-foreground hover:opacity-90">
+            <Button type="submit" disabled={busy} className="gradient-brand text-primary-foreground hover:opacity-90">
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{company ? "Save changes" : "Create company"}
             </Button>
           </DialogFooter>

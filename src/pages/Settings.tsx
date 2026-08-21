@@ -37,7 +37,7 @@ export default function Settings() {
         </CardContent>
       </Card>
 
-      <Card className="border-gold">
+      <Card className="border-brand">
         <CardHeader><CardTitle className="font-serif text-lg flex items-center justify-between">SynthCore OS Connection<Badge variant="outline">Disabled</Badge></CardTitle><CardDescription>Future connection point. Will become available in a later release.</CardDescription></CardHeader>
         <CardContent className="flex items-center justify-between">
           <Label htmlFor="synthcore">Connect to SynthCore OS</Label>

@@ -3,6 +3,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { CompanySwitcher } from "./CompanySwitcher";
 import { CompanyProvider } from "@/contexts/CompanyContext";
+import { ThemeToggle } from "./ThemeToggle";
 
 export default function AppLayout() {
   return (
@@ -16,6 +17,7 @@ export default function AppLayout() {
                 <SidebarTrigger />
                 <CompanySwitcher />
               </div>
+              <ThemeToggle />
             </header>
             <main className="flex-1 p-4 md:p-8 animate-fade-in">
               <Outlet />

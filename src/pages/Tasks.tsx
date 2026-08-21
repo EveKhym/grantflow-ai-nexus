@@ -57,7 +57,7 @@ export default function Tasks() {
           <h1 className="font-serif text-3xl font-semibold">Tasks</h1>
           <p className="text-muted-foreground text-sm mt-1">Organize work across grants and team.</p>
         </div>
-        <Button onClick={() => setOpen(true)} className="gradient-gold text-primary-foreground hover:opacity-90"><Plus className="h-4 w-4 mr-1.5" />New task</Button>
+        <Button onClick={() => setOpen(true)} className="gradient-brand text-primary-foreground hover:opacity-90"><Plus className="h-4 w-4 mr-1.5" />New task</Button>
       </div>
 
       {loading ? <div className="h-32 bg-card rounded-lg animate-pulse" /> :
@@ -153,7 +153,7 @@ function TaskDialog({ open, onOpenChange, userId, defaultCompanyId, onSaved }: {
           <div className="space-y-1.5"><Label>Notes</Label><Textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={busy} className="gradient-gold text-primary-foreground hover:opacity-90">
+            <Button type="submit" disabled={busy} className="gradient-brand text-primary-foreground hover:opacity-90">
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create
             </Button>
           </DialogFooter>

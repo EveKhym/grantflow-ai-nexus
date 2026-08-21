@@ -116,8 +116,8 @@ export default function GrantDetail() {
     <div className="space-y-5 max-w-6xl">
       <Button asChild variant="ghost" size="sm"><Link to="/grants"><ArrowLeft className="h-4 w-4 mr-1.5" />All grants</Link></Button>
 
-      <Card className="border-gold shadow-elegant overflow-hidden">
-        <div className="h-1 gradient-gold" />
+      <Card className="border-brand shadow-elegant overflow-hidden">
+        <div className="h-1 gradient-brand" />
         <CardHeader>
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div className="min-w-0">
@@ -178,7 +178,7 @@ export default function GrantDetail() {
 
         <TabsContent value="match" className="space-y-3">
           <Card><CardContent className="p-6 space-y-4">
-            <Button onClick={runMatch} disabled={matching} className="gradient-gold text-primary-foreground hover:opacity-90">
+            <Button onClick={runMatch} disabled={matching} className="gradient-brand text-primary-foreground hover:opacity-90">
               {matching ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}Run AI fit analysis
             </Button>
             {grant.fit_label && (
@@ -227,7 +227,7 @@ export default function GrantDetail() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => applyStage("submitted")} className="gradient-gold text-primary-foreground">Yes, mark as submitted</AlertDialogAction>
+            <AlertDialogAction onClick={() => applyStage("submitted")} className="gradient-brand text-primary-foreground">Yes, mark as submitted</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
