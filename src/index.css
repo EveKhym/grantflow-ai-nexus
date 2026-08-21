@@ -143,7 +143,69 @@
     --sidebar-border: 218 18% 22%;
     --sidebar-ring: 214 88% 66%;
   }
+
+  /* Slate — mid-tone cool grey, lower contrast than Dark for long sessions */
+  .dark.slate {
+    --background: 215 16% 22%;
+    --foreground: 210 24% 96%;
+
+    --card: 215 15% 26%;
+    --card-foreground: 210 24% 96%;
+
+    --popover: 215 15% 26%;
+    --popover-foreground: 210 24% 96%;
+
+    --primary: 205 72% 68%;
+    --primary-foreground: 215 30% 14%;
+    --primary-glow: 190 66% 70%;
+
+    --secondary: 215 14% 31%;
+    --secondary-foreground: 210 24% 96%;
+
+    --muted: 215 14% 31%;
+    --muted-foreground: 213 16% 80%;
+
+    --accent: 178 45% 60%;
+    --accent-foreground: 215 30% 14%;
+    --accent-soft: 178 38% 68%;
+
+    --destructive: 0 62% 66%;
+    --destructive-foreground: 215 30% 14%;
+
+    --border: 215 12% 38%;
+    --input: 215 12% 38%;
+    --ring: 205 72% 68%;
+
+    --emerald: 158 46% 60%;
+    --sapphire: 210 66% 72%;
+    --ruby: 344 60% 72%;
+    --amethyst: 258 56% 78%;
+    --bronze: 214 12% 74%;
+
+    --success: 158 46% 60%;
+    --warning: 38 70% 68%;
+    --info: 210 66% 72%;
+
+    --soft-alpha: 0.2;
+
+    --gradient-brand: linear-gradient(135deg, hsl(205 72% 62%), hsl(178 45% 56%));
+    --gradient-surface: linear-gradient(180deg, hsl(215 15% 26%), hsl(215 16% 22%));
+    --gradient-card: linear-gradient(160deg, hsl(215 15% 27%), hsl(215 16% 23%));
+    --shadow-brand: 0 10px 30px -12px hsl(205 72% 55% / 0.3);
+    --shadow-elegant: 0 24px 60px -24px hsl(215 30% 8% / 0.55);
+    --shadow-card: 0 4px 20px -8px hsl(215 30% 8% / 0.4);
+
+    --sidebar-background: 215 16% 25%;
+    --sidebar-foreground: 213 16% 84%;
+    --sidebar-primary: 205 72% 68%;
+    --sidebar-primary-foreground: 215 30% 14%;
+    --sidebar-accent: 215 14% 31%;
+    --sidebar-accent-foreground: 210 24% 96%;
+    --sidebar-border: 215 12% 36%;
+    --sidebar-ring: 205 72% 68%;
+  }
 }
+
 
 @layer base {
   * { @apply border-border; }
