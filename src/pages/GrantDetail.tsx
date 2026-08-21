@@ -11,6 +11,7 @@ import { ArrowLeft, Calendar, DollarSign, ExternalLink, Sparkles, Loader2, Penci
 import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 import { GrantDialog } from "@/components/GrantDialog";
+import { useCompanyRole } from "@/hooks/useCompanyRole";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const STAGES = [
@@ -40,6 +41,8 @@ export default function GrantDetail() {
   const [generating, setGenerating] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const { role, canSubmit } = useCompanyRole(grant?.company_id);
 
   const load = async () => {
     if (!id) return;
@@ -55,11 +58,23 @@ export default function GrantDetail() {
   };
   useEffect(() => { load(); }, [id]);
 
-  const updateStage = async (stage: string) => {
+  const applyStage = async (stage: string) => {
     const { error } = await supabase.from("grants").update({ stage: stage as any }).eq("id", id!);
     if (error) { toast.error(error.message); return; }
-    toast.success("Stage updated");
+    toast.success(stage === "submitted" ? "Marked as submitted" : "Stage updated");
     load();
+  };
+
+  // Human-approval gate: submission requires an explicit confirmation from an
+  // Owner, Admin or Grant Manager. AI drafting never advances the stage.
+  const updateStage = async (stage: string) => {
+    if (stage === "submitted") {
+      if (!canSubmit) { toast.error("Only an Owner, Admin or Grant Manager can submit a grant."); return; }
+      if (grant.stage !== "ready_for_review") { toast.error("Move the grant to Ready for Review first."); return; }
+      setConfirmSubmit(true);
+      return;
+    }
+    await applyStage(stage);
   };
 
   const runMatch = async () => {
@@ -116,8 +131,19 @@ export default function GrantDetail() {
             <div className="flex flex-col gap-2 items-end">
               <Select value={grant.stage} onValueChange={updateStage}>
                 <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
-                <SelectContent>{STAGES.map(([v,l])=> <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+                <SelectContent>
+                  {STAGES.map(([v,l]) => (
+                    <SelectItem key={v} value={v} disabled={v === "submitted" && (!canSubmit || (grant.stage !== "ready_for_review" && grant.stage !== "submitted"))}>
+                      {l}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
+              {!canSubmit && (
+                <p className="text-xs text-muted-foreground text-right max-w-48">
+                  Your role{role ? ` (${role.replace(/_/g, " ")})` : ""} can't submit. An Owner, Admin or Grant Manager must approve.
+                </p>
+              )}
               <div className="flex gap-1">
                 <Button size="sm" variant="outline" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4 mr-1.5" />Edit</Button>
                 <AlertDialog>
@@ -189,6 +215,21 @@ export default function GrantDetail() {
           </CardContent></Card>
         </TabsContent>
       </Tabs>
+
+      <AlertDialog open={confirmSubmit} onOpenChange={setConfirmSubmit}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Submit this grant to the funder?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Confirm that a human has reviewed the final application for {grant.name}. Marking it Submitted records you as the approver and can't be undone automatically.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => applyStage("submitted")} className="gradient-gold text-primary-foreground">Yes, mark as submitted</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <GrantDialog open={editOpen} onOpenChange={setEditOpen} grant={grant} onSaved={load} />
     </div>

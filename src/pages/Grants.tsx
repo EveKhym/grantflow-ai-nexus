@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Calendar, DollarSign, Sparkles } from "lucide-react";
+import { Plus, Search, Calendar, DollarSign, Sparkles, Upload } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { GrantDialog } from "@/components/GrantDialog";
+import { BulkImportDialog } from "@/components/BulkImportDialog";
 
 const STAGE_LABELS: Record<string, string> = {
   new: "New", reviewing: "Reviewing", preparing_documents: "Preparing Docs", drafting_application: "Drafting",
@@ -30,6 +31,7 @@ export default function Grants() {
   const [grants, setGrants] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [filter, setFilter] = useState({ search: "", company: params.get("company") ?? "all", stage: "all" });
 
   const load = async () => {
@@ -63,9 +65,14 @@ export default function Grants() {
           <h1 className="font-serif text-3xl font-semibold">Grant Discovery</h1>
           <p className="text-muted-foreground text-sm mt-1">Find, add, and track funding opportunities.</p>
         </div>
-        <Button onClick={() => setOpen(true)} className="gradient-gold text-primary-foreground hover:opacity-90">
-          <Plus className="h-4 w-4 mr-1.5" />Add grant
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <Upload className="h-4 w-4 mr-1.5" />Bulk import
+          </Button>
+          <Button onClick={() => setOpen(true)} className="gradient-gold text-primary-foreground hover:opacity-90">
+            <Plus className="h-4 w-4 mr-1.5" />Add grant
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -123,6 +130,7 @@ export default function Grants() {
       )}
 
       <GrantDialog open={open} onOpenChange={setOpen} defaultCompanyId={filter.company !== "all" ? filter.company : activeCompany?.id} onSaved={load} />
+      <BulkImportDialog open={importOpen} onOpenChange={setImportOpen} onImported={load} />
     </div>
   );
 }
