@@ -76,32 +76,53 @@ Fixes audit findings S1–S7. Small diff, large risk reduction.
   - Verification badge, completeness meter, legitimacy flags, fee disclosure, source citations, "Visit Official Application Portal" (verified URLs only), Report Incorrect Information.
   - Save, add to pipeline, assign.
 
-## Phase 6 — Applicant profiles, eligibility and readiness [priorities 5, 6]
-- `applicant_profiles`: business, nonprofit, startup, individual or student. Individuals don't need a company; an account can hold many profiles. Existing companies map 1:1 to profiles (additive).
-- **Funding Readiness Center**:
-  - A registration catalog (§8.9) with verified official links, costs and times, plus per-profile status, expiry and renewal reminders.
-  - Includes the SAM-for-organizations rule and the individual exemption.
-- **Deterministic eligibility checklist** per profile × opportunity (§8.10). AI runs only after it, and never overrides a mandatory fail.
+> Re-phased 2026-12-07 for §9 [X2]. The product covers grants **and** contracts. Washington State comes first. It must run autonomously.
 
-## Phase 7 — Matching, daily alerts and notifications [priority 8]
-- Two-stage matching (deterministic pre-filter → AI on top-N), fair round-robin across tenants, recalculation on catalog changes.
-- Daily digest and deadline-change and closure notifications, with preferences.
+## Phase 4c — Washington coverage + Contracts & Projects [§9.1, §9.2]
+- Catalog gains contract fields: `opportunity_kind` (grant / contract), solicitation type (RFP, RFQ, IFB, RFI, sources sought, tender), solicitation number, issuing organization, set-asides, NAICS/PSC, place of performance, submission destination, pre-bid conference and Q&A deadlines.
+- Adapters:
+  - **SAM.gov contract opportunities** (official API; free key B3; public extract as fallback where permitted).
+  - **Washington WEBS** (where terms and robots allow; otherwise registered with an honest status).
+  - Washington State agency grants (Commerce and others).
+  - King County, Seattle and other WA city/county procurement.
+  - School districts, colleges and universities, hospitals and public agencies, each as its terms allow.
+- Discover gets **Grants / Contracts & Projects / All Opportunities** tabs. Contract detail page: solicitation facts, due date and time, Q&A deadline, set-asides, NAICS, and the issuing organization's own submission destination.
 
-## Phase 8 — Prepare My Application agents [priority 7]
-- The §8.11 workflow: requirements extraction → gap analysis → answers → proposal → budget → completeness review → export (DOCX/PDF).
-- Recheck verification before preparation and before submission. Human approval gate. Never auto-submits.
+## Phase 4d — Intelligent source discovery [§9.1]
+- **Source-discovery engine:** starting from verified official sources (agency link pages, Grants.gov agency lists, state and county directories, IRS-listed foundations), find candidate funding and procurement pages.
+  - Robots-aware crawl of official domains only.
+  - Classifies candidates (grant program page, procurement page, RFP listing) and scores them.
+  - Queues them as `source_candidates` for automatic or admin promotion.
+- An authorized web-search API plugs in as another candidate feed once approved (checklist D). Never scrapes search engines.
 
-## Phase 9 — Accounts, subscriptions and billing verification [priority 9]
-(This was the old Phase 3.)
-- `accounts`/seats, usage quotas, billing page.
-- Provider per founder decision A2. Test mode first.
-- Account self-service: export and delete.
+## Phase 5b — Admin coverage + operations dashboard [§8.14, §9.5]
+- Coverage by category, state and kind; source health, freshness and failures.
+- Report and lead review queue; candidate promotion; cost and usage meters.
 
-## Phase 10 — Expansion and scholarships [priorities 10, 11]
-- Add state portals and curated sources state by state, with coverage tracked in the dashboard.
-- Scholarship module behind the `scholarships` flag (D12).
+## Phase 6 — Multi-organization profiles, eligibility and readiness [§9.3, §8.9, §8.10]
+- `applicant_profiles`: organization or individual, many per account; existing companies map 1:1 (additive).
+- Each profile holds its own NAICS (validated against the Census NAICS 2022 list), certifications, registrations, documents, populations served, service areas and capabilities.
+- **AI-assisted profile completion:** suggestions from the organization's own website or uploaded documents, each with a citation; the user confirms each one.
+- **Funding Readiness Center:** a registration catalog with official links, costs and times; per-profile status, expiry and renewal reminders.
+- **Deterministic eligibility checklist** per profile × opportunity (grants and contracts). AI runs only after it and never overrides a mandatory fail.
+- **Founder test profiles (§9.6),** built from verified facts only.
+
+## Phase 7 — Matching, daily briefings, autonomy [§9.5]
+- Two-stage matching (deterministic pre-filter → AI rerank on the top N under a cost budget). Recommendation tiers: High priority / Good possibility / Long shot / Not eligible for grants; Go / Partner / Subcontract / Prepare / No-go for contracts.
+- Daily personalized briefing and a "ready to apply" list.
+- Job monitoring, retries, dead-letter, alerting, and cost controls (per-day AI and API budgets).
+
+## Phase 8 — Application preparation and tracking [§9.4, §8.11]
+- Requirements extraction → gap analysis → missing-document checklist → answers → proposal and budget → completeness review → export (DOCX/PDF).
+- Application tracking in the pipeline. Verification is re-checked before preparation and before submission. A human approval gate applies, and Synara never auto-submits.
+
+## Phase 9 — Accounts, subscriptions and billing verification
+- `accounts`/seats, usage quotas and a billing page.
+- Provider per founder decision A2, test mode first. **Live billing needs approval.**
+
+## Phase 10 — National expansion and scholarships
+- State-by-state portals (grants and procurement) and curated programs, tracked in the coverage dashboard. Scholarships sit behind the flag (D12).
 
 ## Phase 11 — Launch hardening and delivery
-- §8.17 acceptance suite (fixtures + live).
-- Load and accessibility tests, backups (needs approval), runbooks.
-- **Final delivery report** (§8.18).
+- §8.17 acceptance suite plus §9.6 founder tests, load and accessibility tests, runbooks.
+- Final delivery report (§8.18) covering contracts coverage.

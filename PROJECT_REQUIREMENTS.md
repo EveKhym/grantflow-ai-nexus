@@ -221,3 +221,56 @@ Live tests use real verified opportunities. Simulated tests use clearly separate
 - Don't assume subscriber access permits commercial redistribution.
 - Collect only information needed for matching.
 - Implement working functionality with evidence, not UI placeholders.
+
+## 9. Funding & Opportunity OS: grants **and** contracts [X2] (approved 2026-12-07)
+The founder's "SYNARA AI Funding & Opportunity OS" instruction of 2026-12-07. It extends §8. Where it conflicts with earlier text, §9 wins. No separate master-specification file was supplied; §1–§9 here are the persistent record of every approved instruction. If a separate master document exists, the founder adds it to the repo (checklist C6) and it gets merged here.
+
+**9.1 Nationwide discovery.**
+- Expand beyond Grants.gov and California. **Washington State first**, then scalable coverage of all 50 states, counties, municipalities, private foundations, corporate programs, nonprofit funders and individual grant programs.
+- Small grants ($500, $1,000, $2,000, $5,000) are in scope, as well as large ones.
+- An **authorized intelligent web-discovery engine** continuously finds new funding *sources*, not only manually configured sites. It respects §4 constraints, robots.txt and terms (D15). Discovered sources and listings enter as leads (D10) and become verified only against official pages or APIs.
+
+**9.2 Contracts & Projects (core launch requirement, not optional).** Discovery covers:
+- SAM.gov contract opportunities.
+- Washington WEBS.
+- State procurement portals.
+- City and county procurement.
+- School districts, colleges and universities.
+- Hospitals and healthcare organizations, and other public agencies.
+- Commercial procurement.
+
+It handles RFPs, RFQs, tenders, invitations to bid, sources sought and RFIs.
+- The UI has three tabs: **Grants**, **Contracts & Projects**, **All Opportunities**.
+- Every opportunity links directly to the **issuing organization's own application or submission destination**. Subscribers never need to buy another discovery subscription. Third-party aggregators are leads, never the destination.
+
+**9.3 Multi-organization profiles.**
+- One subscriber account holds many organizations.
+- Each organization has its own business details, NAICS codes, certifications, registrations, documents, eligibility results and recommendations.
+- Individual applicants work without a business profile.
+- AI-assisted profile completion: suggestions only, confirmed by the user, never invented.
+- **Authoritative NAICS recommendations**: codes are validated against the official Census NAICS 2022 list.
+
+**9.4 Application preparation on the detail page.**
+- Complete requirements, a personalized eligibility assessment and a missing-document checklist.
+- Required registrations, official instructions and the direct application destination.
+- AI application preparation, proposal and budget generation, and application tracking.
+- **Preparing ≠ submitting.** Synara never submits on a subscriber's behalf without explicit final approval (§4).
+
+**9.5 Autonomous operation.**
+- Daily discovery, verification, updates and matching with no Claude Code involvement.
+- Scheduled jobs, failure monitoring, retries, duplicate detection and cost controls (budgets for AI and paid APIs).
+- Personalized **daily briefings** and "ready to apply" lists.
+
+**9.6 Founder testing.** Washington State and King County come first. Each of these organizations must get distinct recommendations:
+- Sweet Home Private Care LLC.
+- Pathways of Hope Foundation.
+- SynthBridge AI & Consulting.
+- CelluRae Health.
+- Quaint Management & Staffing.
+
+Use verified business information only and never fabricate. Profiles are built from facts the founder has supplied. Unknown facts stay unknown, and the founder confirms them in checklist C7.
+
+**9.7 Quality controls.**
+- A feature is never marked complete without working, tested functionality.
+- No live billing, no merge to `main` and no production infrastructure change without approval.
+- Interrupt the founder only for credentials, authorization, payment, licensing approval or a production release decision.
