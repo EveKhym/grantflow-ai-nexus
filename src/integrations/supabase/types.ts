@@ -74,6 +74,7 @@ export type Database = {
           niche: string | null
           owner_id: string
           phone: string | null
+          profile_data: NonNullable<Json>
           programs: string | null
           target_population: string | null
           updated_at: string
@@ -97,6 +98,7 @@ export type Database = {
           niche?: string | null
           owner_id: string
           phone?: string | null
+          profile_data?: NonNullable<Json>
           programs?: string | null
           target_population?: string | null
           updated_at?: string
@@ -119,6 +121,7 @@ export type Database = {
           niche?: string | null
           owner_id?: string
           phone?: string | null
+          profile_data?: NonNullable<Json>
           programs?: string | null
           target_population?: string | null
           updated_at?: string

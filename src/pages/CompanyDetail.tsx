@@ -12,6 +12,7 @@ import { DocumentVault } from "@/components/DocumentVault";
 import { CompanyTeam } from "@/components/CompanyTeam";
 import { CompanyGrantsList } from "@/components/CompanyGrantsList";
 import { AutoImportSettings } from "@/components/AutoImportSettings";
+import { BusinessProfileReview } from "@/components/BusinessProfileReview";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -119,6 +120,7 @@ export default function CompanyDetail() {
               <Field label="Funding needs" value={company.funding_needs} />
             </CardContent>
           </Card>
+          <BusinessProfileReview value={company.profile_data} />
           <AutoImportSettings
             companyId={company.id}
             enabled={(company as any).auto_import_enabled ?? true}
