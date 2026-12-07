@@ -3,7 +3,7 @@
 // person to confirm). It never changes eligibility items, which are deterministic, and never approves anything.
 import { adminClient, requireCompanyRole, requireUser } from "../_shared/auth.ts";
 import { corsHeaders, errorResponse, HttpError, isUuid, json } from "../_shared/http.ts";
-import { callTool } from "../_shared/ai.ts";
+import { callTool, aiConfigured } from "../_shared/ai.ts";
 import { type RequirementItem, REQUIREMENTS_SYSTEM, REQUIREMENTS_TOOL, validateRequirements } from "../_shared/application.ts";
 
 Deno.serve(async (req) => {
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
     }
     if (source.replace(/\s/g, "").length < 200) return json({ added: 0, note: "There isn't enough official text to analyse. Import the full solicitation document to extract more requirements." });
 
-    if (!Deno.env.get("LOVABLE_API_KEY")) throw new HttpError(503, "AI analysis is not configured yet; the rule-based checklist is still available.");
+    if (!aiConfigured()) throw new HttpError(503, "AI analysis is not configured yet; the rule-based checklist is still available.");
     const perOrg = Number(Deno.env.get("AI_DRAFT_DAILY_PER_ORG") ?? 40) || 40;
     const global = Number(Deno.env.get("AI_DAILY_GLOBAL_LIMIT") ?? 1000) || 1000;
     const { data: ok } = await admin.rpc("claim_ai_budget", { _company_id: g.company_id, _user_id: user.id, _feature: "application_prep",

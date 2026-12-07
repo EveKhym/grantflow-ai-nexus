@@ -2,10 +2,9 @@ import { requireCronOrPlatformAdmin } from "../_shared/auth.ts";
 import { errorResponse } from "../_shared/http.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { AI_MODEL, AI_URL, aiApiKey } from "../_shared/ai.ts";
 
 const DETAIL_URL = "https://api.grants.gov/v1/api/fetchOpportunity";
-const AI_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const MODEL = "google/gemini-2.5-flash";
 
 const BATCH_SIZE = 20; // bound on work per run
 const MAX_DEPTH = 6; // bounded self-invocation chain to drain a backlog
@@ -122,8 +121,8 @@ Deno.serve(async (req) => {
     depth = Number.isFinite(body?.depth) ? Math.max(0, Math.floor(body.depth)) : 0;
   } catch { depth = 0; }
 
-  const apiKey = Deno.env.get("LOVABLE_API_KEY");
-  if (!apiKey) return json({ error: "LOVABLE_API_KEY is not configured" }, 500);
+  const apiKey = aiApiKey();
+  if (!apiKey) return json({ error: "AI is not configured" }, 500);
 
   try {
     const { data: job } = await admin.from("sync_jobs").select("*").eq("job_name", JOB).maybeSingle();
@@ -203,7 +202,7 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: MODEL,
+          model: AI_MODEL,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
             { role: "user", content: `<grant_document>\n${document}\n</grant_document>` },

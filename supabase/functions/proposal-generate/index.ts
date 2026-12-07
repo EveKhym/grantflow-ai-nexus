@@ -5,7 +5,7 @@
 // approval and submission are human actions enforced in the database (approve_application, enforce_submission_gate).
 import { adminClient, requireCompanyRole, requireUser } from "../_shared/auth.ts";
 import { corsHeaders, errorResponse, HttpError, isUuid, json } from "../_shared/http.ts";
-import { AI_MODEL, AI_URL } from "../_shared/ai.ts";
+import { AI_DRAFTING_MODEL, AI_URL, aiApiKey } from "../_shared/ai.ts";
 import { cleanDraft, DRAFT_SYSTEM, draftPrompt, SECTIONS } from "../_shared/application.ts";
 
 Deno.serve(async (req) => {
@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
+    const apiKey = aiApiKey();
     if (!apiKey) throw new HttpError(503, "AI drafting is not configured yet. You can write this section yourself.");
     const perOrg = Number(Deno.env.get("AI_DRAFT_DAILY_PER_ORG") ?? 40) || 40;
     const global = Number(Deno.env.get("AI_DAILY_GLOBAL_LIMIT") ?? 1000) || 1000;
@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
     const aiRes = await fetch(AI_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: AI_MODEL, max_tokens: 2500, messages: [{ role: "system", content: DRAFT_SYSTEM }, { role: "user", content: prompt }] }),
+      body: JSON.stringify({ model: AI_DRAFTING_MODEL, max_tokens: 2500, messages: [{ role: "system", content: DRAFT_SYSTEM }, { role: "user", content: prompt }] }),
     });
     if (aiRes.status === 429) throw new HttpError(429, "Rate limit. Try again shortly.");
     if (aiRes.status === 402) throw new HttpError(503, "AI capacity is temporarily unavailable.");

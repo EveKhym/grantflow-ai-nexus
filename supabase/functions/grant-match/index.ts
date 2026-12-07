@@ -1,8 +1,7 @@
 import { adminClient, requireCompanyRole, requireUser } from "../_shared/auth.ts";
 import { corsHeaders, errorResponse, HttpError, isUuid, json } from "../_shared/http.ts";
+import { AI_MODEL, AI_URL, aiApiKey } from "../_shared/ai.ts";
 
-const AI_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const MODEL = "google/gemini-2.5-flash";
 const LABELS = ["Strong Fit", "Good Fit", "Possible Fit", "Not Recommended"] as const;
 
 const ENTITY_TO_CATEGORY: Record<string, string[]> = {
@@ -79,13 +78,13 @@ Deno.serve(async (req) => {
       `Funding needs: ${scrub(company.funding_needs, 800) || "unspecified"}`,
     ].join("\n");
 
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
+    const apiKey = aiApiKey();
     if (!apiKey) throw new HttpError(503, "AI is not configured");
     const aiRes = await fetch(AI_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: MODEL,
+        model: AI_MODEL,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: `<organization>\n${orgBlock}\n</organization>\n<grant_opportunity>\n${grantBlock}\n</grant_opportunity>` },

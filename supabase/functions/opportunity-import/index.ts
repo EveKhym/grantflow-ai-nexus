@@ -5,7 +5,7 @@
 // Auth: signed-in member with Grant Writer role or higher, organization with an active subscription.
 import { adminClient, requireCompanyRole, requireUser } from "../_shared/auth.ts";
 import { corsHeaders, errorResponse, HttpError, isUuid, json } from "../_shared/http.ts";
-import { AI_MODEL, callTool } from "../_shared/ai.ts";
+import { AI_MODEL, aiConfigured, callTool } from "../_shared/ai.ts";
 import { EXTRACT_TOOL, type RawAi } from "../_shared/intake/extract.ts";
 import { documentText, requireReadable, DocumentRefused } from "../_shared/intake/documents.ts";
 import { FetchRefused, safeFetch } from "../_shared/intake/fetchGuard.ts";
@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
     const perOrg = Number(Deno.env.get("AI_IMPORT_DAILY_PER_ORG") ?? 20) || 20;
     const global = Number(Deno.env.get("AI_DAILY_GLOBAL_LIMIT") ?? 1000) || 1000;
     const { extraction, method, dropped, model } = await extractOpportunity(text, { htmlTitle }, {
-      aiConfigured: !!Deno.env.get("LOVABLE_API_KEY"),
+      aiConfigured: aiConfigured(),
       model: AI_MODEL,
       claimBudget: async () => {
         const { data, error } = await admin.rpc("claim_ai_budget", { _company_id: companyId, _user_id: user.id, _feature: "extraction",

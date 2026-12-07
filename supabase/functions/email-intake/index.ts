@@ -13,7 +13,7 @@
 // Off until INTAKE_EMAIL_DOMAIN, RESEND_INBOUND_WEBHOOK_SECRET and RESEND_API_KEY are configured.
 import { adminClient } from "../_shared/auth.ts";
 import { corsHeaders, json } from "../_shared/http.ts";
-import { AI_MODEL, callTool } from "../_shared/ai.ts";
+import { AI_MODEL, aiConfigured, callTool } from "../_shared/ai.ts";
 import { classifyNotification, EXTRACT_TOOL, htmlToLines, linksFromHtml, type RawAi } from "../_shared/intake/extract.ts";
 import { documentText } from "../_shared/intake/documents.ts";
 import { safeFetch } from "../_shared/intake/fetchGuard.ts";
@@ -73,7 +73,7 @@ async function process(admin: Admin, messageRowId: string, companyId: string, em
     const perOrg = Number(Deno.env.get("AI_IMPORT_DAILY_PER_ORG") ?? 20) || 20;
     const global = Number(Deno.env.get("AI_DAILY_GLOBAL_LIMIT") ?? 1000) || 1000;
     const { extraction, method, dropped, model } = await extractOpportunity(text, { subject, suspiciousLinks: links.filter((l) => l.suspicious).map((l) => l.url) }, {
-      aiConfigured: !!Deno.env.get("LOVABLE_API_KEY"),
+      aiConfigured: aiConfigured(),
       model: AI_MODEL,
       claimBudget: async () => {
         const { data, error } = await admin.rpc("claim_ai_budget", { _company_id: companyId, _user_id: null, _feature: "extraction", _units: 1,

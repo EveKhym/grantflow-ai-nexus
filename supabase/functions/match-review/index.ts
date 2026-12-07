@@ -1,9 +1,9 @@
 // AI review of each organization's best deterministic matches (hourly :55, after briefing-prep; x-cron-secret).
 // Explanations and a bounded ranking nudge only; eligibility and tiers stay deterministic (see _shared/matchReview.ts).
-// Without LOVABLE_API_KEY it records the reason and does nothing else; recommendations keep working deterministically.
+// Without an AI key it records the reason and does nothing else; recommendations keep working deterministically.
 import { adminClient, requireCronOrPlatformAdmin } from "../_shared/auth.ts";
 import { corsHeaders, errorResponse, json } from "../_shared/http.ts";
-import { AI_MODEL, AiUnavailableError, callTool } from "../_shared/ai.ts";
+import { AI_MODEL, aiConfigured, AiUnavailableError, callTool } from "../_shared/ai.ts";
 import { REVIEW_SYSTEM, REVIEW_TOOL, type ReviewInputCompany, reviewPrompt, runMatchReview } from "../_shared/matchReview.ts";
 
 Deno.serve(async (req) => {
@@ -14,8 +14,8 @@ Deno.serve(async (req) => {
     const startedAt = new Date().toISOString();
     const log = (status: string, stats: unknown, error?: string) =>
       admin.from("job_runs").insert({ job: "match-review", started_at: startedAt, finished_at: new Date().toISOString(), status, stats, error });
-    if (!Deno.env.get("LOVABLE_API_KEY")) {
-      await log("failed", {}, "LOVABLE_API_KEY is not configured; recommendations use deterministic ranking only");
+    if (!aiConfigured()) {
+      await log("failed", {}, "AI is not configured; recommendations use deterministic ranking only");
       return json({ configured: false });
     }
     const perOrgDaily = Number(Deno.env.get("AI_MATCH_REVIEW_DAILY_PER_ORG") ?? 3) || 3;
