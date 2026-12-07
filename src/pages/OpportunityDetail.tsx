@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCompanies } from "@/contexts/CompanyContext";
+import { EligibilityPanel } from "@/components/EligibilityPanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -178,6 +179,8 @@ export default function OpportunityDetail() {
           )}
         </CardContent></Card>
       </div>
+
+      <EligibilityPanel opportunityId={o.id} companies={companies} defaultCompanyId={activeCompany?.id} />
 
       {o.summary && (
         <Card className="border-hairline">

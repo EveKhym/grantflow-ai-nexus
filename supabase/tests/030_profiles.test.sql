@@ -77,6 +77,18 @@ SELECT tests.assert((public.recommend_classification_codes('temporary staffing a
   'staffing description → NAICS 561320');
 SELECT tests.assert(NOT EXISTS (SELECT 1 FROM jsonb_array_elements(public.recommend_classification_codes('screen printing promotional products uniforms', 25) -> 'naics') x
                                  WHERE NOT EXISTS (SELECT 1 FROM public.ref_naics n WHERE n.code = x ->> 'code')), 'every recommendation is an official code');
+-- Ranking quality on a real founder description: the right industries first, no one-word noise, no R&D PSC codes
+SELECT tests.assert((SELECT jsonb_agg(x ->> 'code') FROM jsonb_array_elements((public.recommend_classification_codes(
+  'non-medical home care, personal care, companionship, homemaker services, respite care, dementia care, in-home care for elderly and persons with disabilities', 3)) -> 'naics') x)
+  @> '["624120","621610"]', 'home care description ranks elderly/disability services and home health care in the top 3');
+SELECT tests.assert(NOT ((public.recommend_classification_codes(
+  'non-medical home care, personal care, companionship, respite care, dementia care', 25)) -> 'naics') @> '[{"code":"561730"}]',
+  'one shared word ("care") does not recommend Landscaping Services');
+SELECT tests.assert(NOT EXISTS (SELECT 1 FROM jsonb_array_elements((public.recommend_classification_codes(
+  'caregiver training, transitional housing, community development', 25)) -> 'psc') x WHERE x ->> 'code' ~ '^A'),
+  'R&D PSC codes are not offered for a non-research description');
+SELECT tests.assert((public.recommend_classification_codes('non-medical personal care and adult day care') -> 'psc') @> '[{"code":"R401"}]',
+  'PSC R401 personal care (non-medical) is recommended');
 SELECT tests.logout();
 
 -- Opportunities for eligibility (service role)

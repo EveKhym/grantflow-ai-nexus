@@ -21,7 +21,8 @@ Deno.serve(async (req) => {
     if (!isUuid(company_id)) throw new HttpError(400, "company_id is required");
     await requireCompanyRole(company_id, user.id, "admin", admin);
     const { data: company } = await admin.from("companies").select("website").eq("id", company_id).maybeSingle();
-    const website = (company?.website ?? "").trim();
+    const raw = (company?.website ?? "").trim();
+    const website = raw && !/^[a-z][a-z0-9+.-]*:/i.test(raw) ? `https://${raw}` : raw;
     const pastedText = typeof pasted_text === "string" ? pasted_text.trim() : "";
     const hasSite = /^https?:\/\//i.test(website);
     if (!hasSite && !pastedText) throw new HttpError(400, "Add the organization's official website, or paste a description of it");

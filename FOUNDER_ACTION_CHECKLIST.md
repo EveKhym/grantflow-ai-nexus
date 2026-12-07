@@ -36,7 +36,15 @@ Enter secrets in **Lovable → Cloud → Secrets**, never in chat or in the repo
 - [x] **C1.** Production specification: the expansion spec was received and recorded in `PROJECT_REQUIREMENTS.md §8`.
 - [ ] **C5. Licensing confirmation for commercial grant databases** (GrantWatch, Candid, Instrumentl). Engineering won't ingest them unless you hold a license that allows redistribution to your subscribers. Tick only if you have one: [ ] GrantWatch [ ] Candid [ ] Instrumentl.
 - [x] **C6.** Funding & Opportunity OS instruction (grants + contracts) received 2026-12-07 and recorded in `PROJECT_REQUIREMENTS.md §9`. *If a separate master-specification document exists beyond your messages, add it to the repo (e.g. `docs/master-spec.md`) and engineering will reconcile it with §9.*
-- [ ] **C7. Confirm facts for the five founder test organizations.** Official websites are on record: Sweet Home Private Care (sweetprivatecare.org), Pathways of Hope Foundation (pathwaysofhope.life), QUAINT MANAGEMENT & Staffing (quaintmanagement.com), SynthBridge AI & Consulting (synthbridgeai.com, provided 2026-12-07) and CelluRae Health LLC (cellurae.com, provided 2026-12-07). Engineering builds each profile only from the founder's own description and the official website. It recommends NAICS/PSC codes from the official Census and GSA lists, and leaves EIN, UBI, UEI, CAGE, revenue, certifications and licenses blank as "needs founder confirmation". Review and confirm each profile in the app once Phase 6 ships.
+- [ ] **C7. Confirm the five founder test organizations' facts.** Drafts are in `FOUNDER_TEST_PROFILES.md`. They use only your descriptions and quotes from the official websites, with official NAICS/PSC candidates for you to pick. In the app, open each organization → **Funding profile**, then:
+  - choose the codes that apply;
+  - set each registration's status (EIN, UBI, UEI/SAM, WEBS…);
+  - upload the documents behind the credentials you've mentioned (Sweet Home's L&I provider approval, Pathways' IRS 501(c)(3) letter).
+
+  Website findings from 2026-12-07:
+  - **CelluRae Health's website (cellurae.com) returns "page not found" (HTTP 404)**. Please check it's published.
+  - Sweet Home, Pathways and Quaint show their content only in a browser, so the assistant can't read their pages. Use "paste text" in the assistant instead. Making the sites server-rendered would also help search engines.
+  - The UW promotional-products RFQQ is titled "Restricted Licensees", which suggests only UW trademark licensees may respond. Check the solicitation documents and whether SynthBridge holds that license before pursuing it.
 - [ ] **C2.** Brand assets for SYNARA AI: logo (SVG), colors if they differ from the current black/gold, and the support email address.
 - [ ] **C3.** Legal entity name and address for the Terms and Privacy pages. Your counsel should review the drafts engineering prepares.
 - [ ] **C4.** Confirm whether Lovable Cloud should stay the production host *(recommended; no migration needed)*.

@@ -14,6 +14,126 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage_events: {
+        Row: { company_id: string | null; created_at: string; feature: string; id: string; units: number; user_id: string | null }
+        Insert: { company_id?: string | null; created_at?: string; feature: string; id?: string; units?: number; user_id?: string | null }
+        Update: { company_id?: string | null; created_at?: string; feature?: string; id?: string; units?: number; user_id?: string | null }
+        Relationships: []
+      }
+      applicant_profiles: {
+        Row: {
+          applicant_types: string[]
+          award_max: number | null
+          award_min: number | null
+          capabilities: string[]
+          certifications: string[]
+          cities_served: string[]
+          company_id: string
+          counties_served: string[]
+          employee_band: string | null
+          field_provenance: Json
+          focus_areas: string[]
+          hq_city: string | null
+          hq_county_fips: string | null
+          hq_state: string | null
+          hq_zip: string | null
+          interests: string[]
+          naics_codes: string[]
+          needs_confirmation: string[]
+          ownership: string[]
+          planned_services: string | null
+          populations_served: string[]
+          psc_codes: string[]
+          registrations: Json
+          revenue_band: string | null
+          services_summary: string | null
+          states_served: string[]
+          updated_at: string
+          updated_by: string | null
+          year_established: number | null
+        }
+        Insert: {
+          applicant_types?: string[]
+          award_max?: number | null
+          award_min?: number | null
+          capabilities?: string[]
+          certifications?: string[]
+          cities_served?: string[]
+          company_id: string
+          counties_served?: string[]
+          employee_band?: string | null
+          field_provenance?: Json
+          focus_areas?: string[]
+          hq_city?: string | null
+          hq_county_fips?: string | null
+          hq_state?: string | null
+          hq_zip?: string | null
+          interests?: string[]
+          naics_codes?: string[]
+          needs_confirmation?: string[]
+          ownership?: string[]
+          planned_services?: string | null
+          populations_served?: string[]
+          psc_codes?: string[]
+          registrations?: Json
+          revenue_band?: string | null
+          services_summary?: string | null
+          states_served?: string[]
+          updated_at?: string
+          updated_by?: string | null
+          year_established?: number | null
+        }
+        Update: {
+          applicant_types?: string[]
+          award_max?: number | null
+          award_min?: number | null
+          capabilities?: string[]
+          certifications?: string[]
+          cities_served?: string[]
+          company_id?: string
+          counties_served?: string[]
+          employee_band?: string | null
+          field_provenance?: Json
+          focus_areas?: string[]
+          hq_city?: string | null
+          hq_county_fips?: string | null
+          hq_state?: string | null
+          hq_zip?: string | null
+          interests?: string[]
+          naics_codes?: string[]
+          needs_confirmation?: string[]
+          ownership?: string[]
+          planned_services?: string | null
+          populations_served?: string[]
+          psc_codes?: string[]
+          registrations?: Json
+          revenue_band?: string | null
+          services_summary?: string | null
+          states_served?: string[]
+          updated_at?: string
+          updated_by?: string | null
+          year_established?: number | null
+        }
+        Relationships: []
+      }
+      ref_naics: {
+        Row: { code: string; level: number; title: string }
+        Insert: { code: string; level: number; title: string }
+        Update: { code?: string; level?: number; title?: string }
+        Relationships: []
+      }
+      ref_psc: {
+        Row: { code: string; obsolete: boolean; title: string }
+        Insert: { code: string; obsolete?: boolean; title: string }
+        Update: { code?: string; obsolete?: boolean; title?: string }
+        Relationships: []
+      }
+      registration_catalog: {
+        Row: { applies_to: string; cost: string; issuer: string; key: string; name: string; notes: string | null; official_url: string; renewal: string | null; typical_time: string }
+        Insert: { applies_to: string; cost: string; issuer: string; key: string; name: string; notes?: string | null; official_url: string; renewal?: string | null; typical_time: string }
+        Update: { applies_to?: string; cost?: string; issuer?: string; key?: string; name?: string; notes?: string | null; official_url?: string; renewal?: string | null; typical_time?: string }
+        Relationships: []
+      }
       activity_log: {
         Row: {
           action: string
@@ -76,6 +196,7 @@ export type Database = {
           programs: string | null
           target_population: string | null
           updated_at: string
+          profile_kind: string
           website: string | null
         }
         Insert: {
@@ -98,6 +219,7 @@ export type Database = {
           programs?: string | null
           target_population?: string | null
           updated_at?: string
+          profile_kind?: string
           website?: string | null
         }
         Update: {
@@ -120,6 +242,7 @@ export type Database = {
           programs?: string | null
           target_population?: string | null
           updated_at?: string
+          profile_kind?: string
           website?: string | null
         }
         Relationships: []
@@ -738,6 +861,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assess_eligibility: { Args: { _company_id: string; _opportunity_id: string }; Returns: Json }
+      claim_ai_budget: {
+        Args: { _company_daily_limit?: number; _company_id: string; _feature: string; _global_daily_limit?: number; _units?: number; _user_id: string }
+        Returns: boolean
+      }
       add_company_member: {
         Args: {
           _company_id: string
@@ -779,6 +907,7 @@ export type Database = {
           via: string | null
         }[]
       }
+      recommend_classification_codes: { Args: { _description: string; _limit?: number }; Returns: Json }
       resolve_zip: { Args: { _zip: string }; Returns: Json }
       search_funding_opportunities: {
         Args: {

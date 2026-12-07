@@ -21,6 +21,7 @@ export type Company = {
   niche: string | null;
   auto_import_enabled: boolean;
   auto_import_min_score: number;
+  profile_kind?: string;
   created_at: string;
 };
 

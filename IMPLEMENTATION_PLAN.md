@@ -99,8 +99,8 @@ Fixes audit findings S1–S7. Small diff, large risk reduction.
 - Coverage by category, state and kind; source health, freshness and failures.
 - Report and lead review queue; candidate promotion; cost and usage meters.
 
-## Phase 6 — Multi-organization profiles, eligibility and readiness [§9.3, §8.9, §8.10]
-- `applicant_profiles`: organization or individual, many per account; existing companies map 1:1 (additive).
+## Phase 6 — Multi-organization profiles, eligibility and readiness [§9.3, §8.9, §8.10] ✅ done 2026-12-07 (renewal reminders move to Phase 7 alerts; document-upload source for the assistant is a follow-up)
+- `applicant_profiles`: organization or individual (`companies.profile_kind`), many per account; existing companies map 1:1 (additive).
 - Each profile holds its own NAICS (validated against the Census NAICS 2022 list), certifications, registrations, documents, populations served, service areas and capabilities.
 - **AI-assisted profile completion:** suggestions from the organization's own website or uploaded documents, each with a citation; the user confirms each one.
 - **Funding Readiness Center:** a registration catalog with official links, costs and times; per-profile status, expiry and renewal reminders.
