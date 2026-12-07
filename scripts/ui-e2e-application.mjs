@@ -78,6 +78,13 @@ function orderBy(params) {
   return `ORDER BY ${o.split(",").map((p) => { const [c, dir] = p.split("."); return `${ident(c)} ${dir === "desc" ? "DESC" : "ASC"}`; }).join(", ")}`;
 }
 const storage = new Map();   // vault path → local file
+// A certificate of insurance already in the vault: the checklist should match it and the approved ZIP should include it.
+const COI_PATH = `${COMPANY_ID}/e2e00000-0000-0000-0000-00000000d0c1/certificate-of-insurance.pdf`;
+writeFileSync(`${OUT}/files/coi.pdf`, "%PDF-1.4\n% test certificate of insurance (fixture)\n%%EOF\n");
+storage.set(COI_PATH, `${OUT}/files/coi.pdf`);
+psql(`INSERT INTO public.documents (id, company_id, uploaded_by, file_name, storage_path, category, file_size)
+  VALUES ('e2e00000-0000-0000-0000-00000000d0c1', '${COMPANY_ID}', '${USER_ID}', 'certificate-of-insurance.pdf', ${lit(COI_PATH)}, 'insurance', 60)
+  ON CONFLICT (id) DO NOTHING`);
 function multipartFile(buf, contentType) {
   const b = /boundary=([^;]+)/.exec(contentType ?? "")?.[1];
   if (!b) return buf;
@@ -121,11 +128,33 @@ async function importFn(body) {
   }
 }
 
+// application-questions "extract": the real finder (scripts/questions-sim.ts), saved as the service role like the function.
+// "draft" answers as the deployed function does when no AI key is configured.
+function questionsFn(body) {
+  const role = psql(`SELECT coalesce(app_private.company_role(company_id, '${USER_ID}')::text, '') FROM public.grants WHERE id = ${lit(body.grantId)}`);
+  if (!["owner", "admin", "grant_manager", "grant_writer"].includes(role)) return [404, { error: "Not found" }];
+  if (body.action === "draft") return [503, { error: "AI drafting is not configured yet. You can write this answer yourself." }];
+  const g = JSON.parse(psql(`SELECT jsonb_build_object('questions', g.questions, 'kind', g.application_kind, 'source', coalesce(p.source_text, ''))
+    FROM public.grants g LEFT JOIN public.private_opportunities p ON p.id = g.private_opportunity_id AND p.company_id = g.company_id WHERE g.id = ${lit(body.grantId)}`));
+  writeFileSync(`${OUT}/files/qreq.json`, JSON.stringify({ existing: g.questions, listed: [], source: g.source, kind: g.kind }));
+  const sim = JSON.parse(execFileSync(process.env.DENO ?? "deno", ["run", "--no-lock", "--node-modules-dir=none", "--allow-read",
+    `${ROOT}scripts/questions-sim.ts`, `${OUT}/files/qreq.json`], { encoding: "utf8" }));
+  if (sim.added.length) psql(`SET ROLE service_role; UPDATE public.grants SET questions = questions || ${lit(JSON.stringify(sim.added))}::jsonb WHERE id = ${lit(body.grantId)};`);
+  return [200, { added: sim.added.length, typical: sim.typical, had_source_text: g.source.length > 0 }];
+}
+
 async function handle(route) {
   const req = route.request();
   const url = new URL(req.url());
   const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
   if (url.pathname.startsWith("/auth/v1/")) return json(200, user);
+  if (url.pathname.startsWith("/storage/v1/object/vault/") && req.method() === "GET") {
+    // Download: allowed only if the member may open the document (the vault's storage policy).
+    const path = decodeURIComponent(url.pathname.slice("/storage/v1/object/vault/".length));
+    const ok = asUser(`SELECT app_private.can_access_vault_object(${lit(path)}, NULL, '${USER_ID}')`) === "t";
+    if (!ok || !storage.has(path)) return json(404, { message: "Object not found" });
+    return route.fulfill({ status: 200, contentType: "application/octet-stream", body: readFileSync(storage.get(path)) });
+  }
   if (url.pathname.startsWith("/storage/v1/object/vault/")) {
     const path = decodeURIComponent(url.pathname.slice("/storage/v1/object/vault/".length));
     // Playwright doesn't expose a File's bytes to route handlers (the multipart part arrives empty), so an empty file with
@@ -142,6 +171,7 @@ async function handle(route) {
     const body = JSON.parse(req.postData() || "{}");
     fnLog.push({ fn, mode: body.mode });
     if (fn === "opportunity-import") { const [status, out] = await importFn(body); return json(status, out); }
+    if (fn === "application-questions") { fnLog[fnLog.length - 1].mode = body.action; const [status, out] = questionsFn(body); return json(status, out); }
     return json(503, { error: "AI is not configured in this environment" });
   }
   const rpc = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(url.pathname);
@@ -303,7 +333,7 @@ try {
     await page.waitForFunction((id) => document.querySelector(`[data-testid="req-${id}"]`)?.getAttribute("data-status") === "met", r.id);
   }
   await page.getByPlaceholder("Add a requirement from the instructions").fill("Put the RFQ number in the email subject line");
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByTestId("compliance-matrix").getByRole("button", { name: "Add", exact: true }).click();
   await page.getByTestId("compliance-matrix").getByText("Put the RFQ number in the email subject line").waitFor();
   await page.getByRole("button", { name: "Add line" }).click();
   await page.getByPlaceholder("Description").fill("LPN, per hour, estimated 4,000 hours");
@@ -318,10 +348,49 @@ try {
   const bad = tryUser(`UPDATE public.grants SET requirements = '[{"id":"x","text":"no"}]' WHERE id = '${grantId}'; SELECT 'updated'`);
   check("A malformed checklist written directly is refused", /invalid requirement/.test(bad), bad);
 
+  // 6b. Proposal questions: the RFQ asks none in Q&A form, so typical contract questions are offered and labelled as such;
+  // the team adds the form's question with its word limit; the database refuses a final answer over the limit.
+  await page.getByTestId("extract-questions").click();
+  await toast(/typical questions were added/);
+  g = grantRow(grantId);
+  check("No questions in the RFQ: typical contract questions are added and labelled, nothing presented as the RFQ's own",
+    g.questions.length === 6 && g.questions.every((q) => q.origin === "template") && await page.getByText("Typical question (not from this solicitation)").count() === 6);
+  await page.getByPlaceholder("Add a question exactly as the application asks it").fill("Describe your experience placing licensed nurses with public health clinics.");
+  await page.getByTestId("questions").getByRole("button", { name: "Add", exact: true }).click();
+  await toast(/Question added/);
+  const qCard = page.getByTestId("question").last();
+  await qCard.getByRole("combobox").click();
+  await page.getByRole("option", { name: "Word limit" }).click();
+  await qCard.getByLabel("Limit").fill("12");
+  await qCard.getByRole("textbox", { name: /Answer to question/ }).fill("We have placed nurses with [MISSING: number of public clinics] public clinics since [MISSING: year] across Pierce County and beyond.");
+  check("Counter shows the answer is over the 12-word limit and Final can't be ticked",
+    /over the limit/.test(await qCard.getByTestId("answer-count").innerText()) && await qCard.getByRole("checkbox").isDisabled());
+  check("Missing facts are listed as prompts to fill in", /number of public clinics/.test(await qCard.getByTestId("missing-info").innerText()));
+  await qCard.getByRole("button", { name: "Draft with AI" }).click();
+  page.once("dialog", (d) => d.accept());   // "Replace the current answer with an AI draft?"
+  await qCard.getByRole("button", { name: "Draft answer" }).click();
+  await toast(/AI drafting is not configured yet/);
+  check("Without an AI key the app says so and keeps the team's text (no invented answer)", /\[MISSING: year\]/.test(await qCard.getByRole("textbox", { name: /Answer to question/ }).inputValue()));
+  await qCard.getByRole("button", { name: "Save" }).click();
+  await toast(/Answer saved/);
+  const qid = grantRow(grantId).questions.at(-1).id;
+  const overFinal = tryUser(`UPDATE public.grants SET questions = (SELECT jsonb_agg(CASE WHEN x ->> 'id' = ${lit(qid)} THEN x || '{"status":"final"}' ELSE x END) FROM jsonb_array_elements(questions) x) WHERE id = '${grantId}'; SELECT 'updated'`);
+  check("Database refuses a final answer over its word limit", /over its words limit/.test(overFinal), overFinal);
+  await qCard.getByRole("textbox", { name: /Answer to question/ }).fill("We have placed licensed nurses with twelve public clinics since 2019.");
+  await qCard.getByRole("checkbox").click();
+  await qCard.getByRole("button", { name: "Save" }).click();
+  for (let i = 0; i < 40 && grantRow(grantId).questions.at(-1).status !== "final"; i++) await page.waitForTimeout(250);
+  g = grantRow(grantId);
+  check("Answer within the limit saved as final; the other questions stay unanswered", g.questions.at(-1).status === "final" && g.questions.at(-1).limit.value === 12
+    && g.questions.filter((q) => q.status === "unanswered").length === 6);
+  await page.waitForTimeout(800);   // the workspace remounts after a save
+  await page.getByTestId("questions").screenshot({ path: `${OUT}/a02b-questions.png` });
+
   // 7. Approval: open mandatory items must be acknowledged one by one; then Submitted is allowed.
   await page.getByTestId("approve").click();
   await toast(/Open mandatory requirements need your acknowledgement/);
   check("Approval without acknowledging open items is refused", !grantRow(grantId).approved_at);
+  check("Unanswered questions are listed for acknowledgement too", /don't have a final answer yet/.test(await page.getByTestId("approval").innerText()));
   const approval = page.getByTestId("approval");
   const boxes = approval.getByRole("checkbox");
   for (let i = 0; i < await boxes.count(); i++) await boxes.nth(i).click();
@@ -329,7 +398,8 @@ try {
   await page.getByTestId("approved").waitFor({ timeout: 15000 });
   g = grantRow(grantId);
   check("Approval records who approved, which open items were acknowledged and a content hash",
-    g.approved_by === USER_ID && g.approval.acknowledged_open.includes("elig:registration:state_vendor") && !!g.approval.content_hash, JSON.stringify(g.approval.acknowledged_open));
+    g.approved_by === USER_ID && g.approval.acknowledged_open.includes("elig:registration:state_vendor") && !!g.approval.content_hash
+    && g.questions.filter((q) => q.status !== "final").every((q) => g.approval.acknowledged_open.includes(q.id)), JSON.stringify(g.approval.acknowledged_open));
   await page.screenshot({ path: `${OUT}/a03-approved.png`, fullPage: true });
 
   // 8. Any edit after approval withdraws it.
@@ -355,6 +425,23 @@ try {
   const csv = readFileSync(await csvDl.path(), "utf8");
   writeFileSync(`${OUT}/compliance.csv`, csv);
   check("Compliance CSV lists every requirement with its source", csv.split("\r\n").length - 2 === g.requirements.length && /Solicitation text/.test(csv));
+  check("Package shows the questions and answers", /Describe your experience placing licensed nurses/.test(await page.getByTestId("package-questions").innerText()));
+  const [docxDl] = await Promise.all([page.waitForEvent("download"), page.getByTestId("export-docx").click()]);
+  const docxPath = `${OUT}/package.docx`;
+  writeFileSync(docxPath, readFileSync(await docxDl.path()));
+  let docxText = "";
+  try { docxText = execFileSync("python3", ["-I", "-c", "import sys,docx; d=docx.Document(sys.argv[1]); print('\\n'.join(p.text for p in d.paragraphs)); print('TABLES', len(d.tables))", docxPath], { encoding: "utf8" }); }
+  catch (e) { docxText = `ERROR ${String(e.stderr ?? e).slice(0, 200)}`; }
+  check("Word export opens as a .docx with the questions, answers, pricing and checklist tables",
+    /Proposal questions/.test(docxText) && /twelve public clinics since 2019/.test(docxText) && /TABLES 2/.test(docxText) && !/DRAFT/.test(docxText), docxText.split("\n").slice(0, 3).join(" | "));
+  const attachText = await page.getByTestId("attachments").innerText().catch(() => "");
+  const [zipDl] = await Promise.all([page.waitForEvent("download"), page.getByTestId("export-zip").click()]);
+  const zipPath = `${OUT}/package.zip`;
+  writeFileSync(zipPath, readFileSync(await zipDl.path()));
+  const zipList = execFileSync("python3", ["-I", "-c", "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print('\\n'.join(z.namelist()))", zipPath], { encoding: "utf8" }).trim().split("\n");
+  check("ZIP package holds a README, the Word file, Markdown, the compliance CSV and the matched attachments", zipList.includes("README.txt")
+    && zipList.some((n) => n.endsWith(".docx")) && zipList.some((n) => n.endsWith(".md")) && zipList.some((n) => n.endsWith("-compliance.csv"))
+    && /certificate-of-insurance\.pdf/.test(attachText) && zipList.includes("attachments/certificate-of-insurance.pdf"), zipList.join(", "));
   await page.screenshot({ path: `${OUT}/a04-package.png`, fullPage: true });
 
   // 10. After submitting through the official route, a manager marks it Submitted.

@@ -532,6 +532,7 @@ export type Database = {
           budget: Json
           opportunity_id: string | null
           prepared_at: string | null
+          questions: Json
           private_opportunity_id: string | null
           requirements: Json
           submission_plan: Json
@@ -575,6 +576,7 @@ export type Database = {
           budget?: Json
           opportunity_id?: string | null
           prepared_at?: string | null
+          questions?: Json
           private_opportunity_id?: string | null
           requirements?: Json
           submission_plan?: Json
@@ -617,6 +619,7 @@ export type Database = {
           budget?: Json
           opportunity_id?: string | null
           prepared_at?: string | null
+          questions?: Json
           private_opportunity_id?: string | null
           requirements?: Json
           submission_plan?: Json

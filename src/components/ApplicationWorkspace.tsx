@@ -10,9 +10,10 @@ import type { Json } from "@/integrations/supabase/types";
 import {
   asBudget, asPlan, asRequirements, BUDGET_CATEGORIES, BUDGET_LABEL, type Budget, type BudgetCategory, type BudgetLine, CATEGORY_LABEL, ceilingWarning,
   complianceCsv, METHOD_LABEL, ORIGIN_LABEL, readiness, type ReqCategory, type RequirementItem, type ReqStatus, STATUS_LABEL, budgetTotal, usd,
-  userRequirementId,
+  userRequirementId, asQuestions, indirectLine,
 } from "@/lib/application";
 import { safeHttpUrl } from "@/lib/url";
+import { ApplicationQuestions } from "@/components/ApplicationQuestions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -89,6 +90,7 @@ export function ApplicationWorkspace({ grant, canEdit, canApprove, onChanged }: 
     <div className="space-y-4" data-testid="workspace">
       <ApprovalCard grant={grant} items={items} canApprove={canApprove} onChanged={onChanged} />
       <ComplianceMatrix items={items} canEdit={canEdit} busy={busy} onPrepare={prepare} onAi={aiRequirements} onSave={saveItems} grantName={grant.name} />
+      <ApplicationQuestions grant={grant} canEdit={canEdit} onChanged={onChanged} />
       <BudgetEditor grant={grant} canEdit={canEdit} onChanged={onChanged} />
       <SubmissionRoute plan={plan} grantId={grant.id} />
     </div>
@@ -97,6 +99,7 @@ export function ApplicationWorkspace({ grant, canEdit, canApprove, onChanged }: 
 
 function ApprovalCard({ grant, items, canApprove, onChanged }: { grant: GrantRow; items: RequirementItem[]; canApprove: boolean; onChanged: () => void }) {
   const r = readiness(items);
+  const openQuestions = asQuestions(grant.questions).filter((q) => q.status !== "final");
   const [ack, setAck] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const approve = async () => {
@@ -145,6 +148,17 @@ function ApprovalCard({ grant, items, canApprove, onChanged }: { grant: GrantRow
                   <label key={i.id} className="flex gap-2 items-start">
                     <Checkbox checked={ack.includes(i.id)} onCheckedChange={(v) => setAck((a) => v ? [...a, i.id] : a.filter((x) => x !== i.id))} disabled={!canApprove} />
                     <span>{i.text}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+            {openQuestions.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-muted-foreground">These questions don't have a final answer yet. To approve anyway, confirm each one:</p>
+                {openQuestions.map((q) => (
+                  <label key={q.id} className="flex gap-2 items-start">
+                    <Checkbox checked={ack.includes(q.id)} onCheckedChange={(v) => setAck((a) => v ? [...a, q.id] : a.filter((x) => x !== q.id))} disabled={!canApprove} />
+                    <span>{q.question}</span>
                   </label>
                 ))}
               </div>
@@ -267,6 +281,12 @@ function BudgetEditor({ grant, canEdit, onChanged }: { grant: GrantRow; canEdit:
     onChanged();
   };
   const warning = ceilingWarning(b, grant.amount);
+  const [rate, setRate] = useState("");
+  const addIndirect = () => {
+    const line = indirectLine(b, Number(rate));
+    if (!line) { toast.error("Enter your indirect cost rate as a percentage between 0 and 100."); return; }
+    update({ ...b, lines: [...lines.filter((l) => l.category !== "indirect"), line] });
+  };
   return (
     <Card data-testid="budget">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
@@ -289,6 +309,14 @@ function BudgetEditor({ grant, canEdit, onChanged }: { grant: GrantRow; canEdit:
         ))}
         {canEdit && lines.length < 100 && (
           <Button size="sm" variant="outline" onClick={() => update({ ...b, lines: [...lines, { category: contract ? "price" : "personnel", description: "", amount: 0 }] })}><Plus className="h-4 w-4 mr-1" />Add line</Button>
+        )}
+        {canEdit && !contract && lines.some((l) => l.category !== "indirect") && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>Indirect costs:</span>
+            <Input className="h-8 w-20" type="number" min={0} max={100} step="0.1" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="%" aria-label="Indirect rate" />
+            <Button size="sm" variant="outline" onClick={addIndirect} disabled={!rate}>Calculate on direct costs</Button>
+            <span>Use your negotiated or de minimis rate; Synara doesn't assume one.</span>
+          </div>
         )}
         <div className="flex justify-between border-t pt-2 font-medium"><span>Total</span><span data-testid="budget-total">{usd(budgetTotal(b))}</span></div>
         {warning && <p className="text-amber-700 dark:text-amber-400 text-xs flex items-center gap-1"><AlertTriangle className="h-3.5 w-3.5" />{warning}</p>}
