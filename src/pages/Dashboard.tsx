@@ -10,6 +10,7 @@ import { format, differenceInDays, parseISO } from "date-fns";
 import { UpgradeCTA } from "@/components/UpgradeCTA";
 import { useSubscription } from "@/hooks/useSubscription";
 import { PLAN_COMPANY_LIMIT, PlanId } from "@/lib/plans";
+import { BRAND } from "@/lib/brand";
 
 type Stats = {
   companies: number;
@@ -88,7 +89,7 @@ export default function Dashboard() {
           <div className="h-12 w-12 rounded-lg gradient-brand flex items-center justify-center mb-3 shadow-brand">
             <Sparkles className="h-6 w-6 text-primary-foreground" />
           </div>
-          <CardTitle className="font-serif text-2xl">Welcome to GrantFlow OS</CardTitle>
+          <CardTitle className="font-serif text-2xl">Welcome to {BRAND.productLine}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-muted-foreground">

@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { normalizeGrantImport, parseCsv } from "@/lib/grantImport";
+import { FIELDS, normalizeGrantImport, parseCsv } from "@/lib/grantImport";
 
 
 export function BulkImportDialog({ open, onOpenChange, onImported }: { open: boolean; onOpenChange: (v: boolean) => void; onImported: () => void }) {

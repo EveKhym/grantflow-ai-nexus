@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { STAGE_LABELS, stageChip, tierChip } from "@/lib/statusStyles";
 import { format, parseISO } from "date-fns";
 import { ShieldAlert } from "lucide-react";
+import { BRAND } from "@/lib/brand";
 
 type Row = {
   id: string;
@@ -89,7 +90,7 @@ export default function AdminOrgs() {
         <CardContent className="space-y-2 p-10 text-center">
           <ShieldAlert className="mx-auto h-8 w-8 text-muted-foreground" />
           <h1 className="font-serif text-xl">Internal access only</h1>
-          <p className="text-sm text-muted-foreground">This dashboard is restricted to the GrantFlow team.</p>
+          <p className="text-sm text-muted-foreground">This dashboard is restricted to the {BRAND.product} team.</p>
         </CardContent>
       </Card>
     );

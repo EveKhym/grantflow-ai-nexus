@@ -14,6 +14,7 @@ import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 import { lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
+import Subscribe from "./pages/Subscribe";
 
 // Signed-in app pages load on demand so the public landing page stays light.
 const AppLayout = lazy(() => import("@/components/AppLayout"));
@@ -52,6 +53,7 @@ const App = () => (
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
+            <Route path="/plans" element={<ProtectedRoute><Subscribe /></ProtectedRoute>} />
             <Route element={<ProtectedRoute><SubscriptionGate><AppLayout /></SubscriptionGate></ProtectedRoute>}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/companies" element={<Companies />} />

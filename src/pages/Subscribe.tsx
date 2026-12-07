@@ -2,17 +2,19 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowUpRight, Check, RefreshCw, ShieldCheck } from "lucide-react";
+import { Check, RefreshCw, ShieldCheck } from "lucide-react";
 import { PLANS } from "@/lib/plans";
 import { tierChip } from "@/lib/statusStyles";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { BRAND } from "@/lib/brand";
+import { CheckoutButton } from "@/components/PlanLink";
 
 /** Shown when an account has no active subscription. Checkout is hosted by GoHighLevel. */
 export default function Subscribe() {
   const { user, signOut } = useAuth();
-  const { status, loading, refresh } = useSubscription();
+  const { status, active, loading, refresh } = useSubscription();
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -22,7 +24,7 @@ export default function Subscribe() {
             <span className="gradient-brand flex h-8 w-8 items-center justify-center rounded-lg">
               <ShieldCheck className="h-4 w-4 text-primary-foreground" />
             </span>
-            <span className="font-display text-lg">GrantFlow OS</span>
+            <span className="font-display text-lg">{BRAND.product}</span>
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -33,8 +35,8 @@ export default function Subscribe() {
 
       <main className="mx-auto max-w-5xl px-5 py-14">
         <div className="text-center">
-          <Badge variant="outline" className="mb-3">Subscription required</Badge>
-          <h1 className="font-display text-3xl sm:text-4xl">Choose your plan to activate GrantFlow OS</h1>
+          <Badge variant="outline" className="mb-3">{active ? "Plans" : "Subscription required"}</Badge>
+          <h1 className="font-display text-3xl sm:text-4xl">{active ? "Change your plan" : `Choose your plan to activate ${BRAND.productLine}`}</h1>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
             Every plan is paid from day one — there's no free tier or trial. Complete checkout with the
             plan that fits your organization and your workspace unlocks automatically.
@@ -61,11 +63,7 @@ export default function Subscribe() {
                   </li>
                 ))}
               </ul>
-              <Button asChild className={`mt-7 ${p.highlighted ? "gradient-brand text-primary-foreground hover:opacity-90" : ""}`} variant={p.highlighted ? "default" : "outline"}>
-                <a href={p.checkoutUrl} target="_blank" rel="noopener noreferrer">
-                  Subscribe to {p.name} <ArrowUpRight className="ml-1.5 h-4 w-4" />
-                </a>
-              </Button>
+              <CheckoutButton plan={p} highlighted={p.highlighted} className="mt-7" />
             </Card>
           ))}
         </div>
@@ -77,7 +75,7 @@ export default function Subscribe() {
           </Button>
           <p className="max-w-xl text-center text-xs text-muted-foreground">
             Checkout is handled by our billing partner. Activation can take a moment after payment; refresh
-            here or sign back in. Questions? <a className="underline" href="mailto:support@grantflowos.com">support@grantflowos.com</a>
+            here or sign back in.{BRAND.supportEmail && <> Questions? <a className="underline" href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a></>}
           </p>
         </div>
       </main>

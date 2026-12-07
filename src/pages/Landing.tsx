@@ -4,63 +4,38 @@ import { Card } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { tierChip } from "@/lib/statusStyles";
-import { PLANS, PLANS_URL } from "@/lib/plans";
+import { PLANS } from "@/lib/plans";
+import { BRAND } from "@/lib/brand";
+import { CheckoutButton } from "@/components/PlanLink";
 import {
   Search, FileLock2, Sparkles, KanbanSquare, Users, BellRing, Check, ArrowRight,
-  ShieldCheck, Building2, Mail, ArrowUpRight,
+  ShieldCheck, Mail, Layers,
 } from "lucide-react";
 
 const features = [
-  { icon: Search, title: "Live grant discovery", body: "Daily Grants.gov ingestion with AI-structured funders, deadlines, and award ranges." },
-  { icon: Sparkles, title: "AI fit scoring", body: "Every opportunity scored against your real company profile, with a plain-language reason." },
-  { icon: FileLock2, title: "Secure document vault", body: "Category-based storage with per-role access levels and document locking." },
-  { icon: KanbanSquare, title: "Pipeline tracker", body: "Ten stages from discovery to approval, with an enforced approval gate before submission." },
-  { icon: Users, title: "Roles & team tasks", body: "Owner, Admin, Grant Manager, Writer, Reviewer, Viewer — permissions enforced server-side." },
-  { icon: BellRing, title: "Deadline alerts", body: "Automated email reminders at 14, 7, 2, and 0 days for grants and tasks." },
+  { icon: Search, title: "Live grant discovery", body: "Daily ingestion of federal opportunities from Grants.gov, structured by AI into funders, deadlines, award ranges and eligibility." },
+  { icon: Sparkles, title: "AI eligibility matching", body: "Every opportunity is scored against your organization profile, with a plain-language reason for the fit." },
+  { icon: FileLock2, title: "Secure document vault", body: "Category-based storage with per-role access levels and document locking, enforced on the server." },
+  { icon: KanbanSquare, title: "Application pipeline", body: "Ten stages from discovery to award, with a human approval gate before anything is marked submitted." },
+  { icon: Layers, title: "Multi-company workspaces", body: "Manage several organizations, or an agency's whole client portfolio, from one account." },
+  { icon: BellRing, title: "Deadline alerts", body: "Automated email reminders at 14, 7, 2 and 0 days for grants and tasks." },
 ];
 
 const steps = [
   { n: "01", title: "Build your profile", body: "Add your organization details, mission, budget, and eligibility once. Upload core documents to the vault." },
-  { n: "02", title: "Get matched daily", body: "GrantFlow ingests live federal opportunities, structures them with AI, and scores each one against your profile." },
+  { n: "02", title: "Get matched daily", body: `${BRAND.shortName} ingests live federal opportunities, structures them with AI, and scores each one against your profile.` },
   { n: "03", title: "Draft and assign", body: "Generate proposal sections with AI, assign writers and reviewers, and track every task with due dates." },
   { n: "04", title: "Review, submit, win", body: "A human approval gate keeps unreviewed applications from going out. Track outcomes through award." },
 ];
 
-const testimonials = [
-  {
-    quote:
-      "We were checking Grants.gov maybe once a month and missing things. Now the matches come to me with a short reason why they fit our agency, so I can tell in about a minute whether it's worth the paperwork. We submitted two applications last quarter instead of zero.",
-    name: "Dana R.",
-    role: "Owner",
-    org: "home care agency, Ohio",
-    detail: "9 caregivers • referred by her billing consultant",
-  },
-  {
-    quote:
-      "The vault is what sold my board. Our 501(c)(3) letter, audits, and budget are all in one place with the right people locked out, so when a deadline hits I'm not emailing three people for attachments. The AI draft gets us maybe 60% of the way and I edit from there — which is honestly all I wanted.",
-    name: "Marcus T.",
-    role: "Executive Director",
-    org: "youth services nonprofit",
-    detail: "4 staff, 2 volunteers • found us through a peer nonprofit",
-  },
-  {
-    quote:
-      "Workforce and apprenticeship funding is our whole growth plan, and I used to track it in a spreadsheet nobody updated. The pipeline plus the review step before anything gets submitted means my recruiter can draft but can't send. That alone was worth switching.",
-    name: "Priya N.",
-    role: "Managing Partner",
-    org: "healthcare staffing firm",
-    detail: "Referred by a client's HR director",
-  },
-];
-
+// Only factual statements about the current product. Customer counts, quotes
+// or outcome claims may be added only once verified (decision D5).
 const stats = [
-  { value: "2,000+", label: "Federal opportunities tracked" },
   { value: "Daily", label: "Grants.gov sync" },
+  { value: "10", label: "Pipeline stages, discovery to award" },
   { value: "6", label: "Team roles with granular access" },
   { value: "4", label: "Automated deadline reminders" },
 ];
-
-
 
 export default function Landing() {
   const { user, loading } = useAuth();
@@ -74,7 +49,10 @@ export default function Landing() {
             <span className="gradient-brand flex h-8 w-8 items-center justify-center rounded-lg">
               <ShieldCheck className="h-4.5 w-4.5 text-primary-foreground" />
             </span>
-            <span className="font-display text-lg tracking-tight">GrantFlow OS</span>
+            <span className="flex flex-col leading-tight">
+              <span className="font-display text-lg tracking-tight">{BRAND.product}</span>
+              <span className="text-[10px] uppercase tracking-widest text-muted-foreground">{BRAND.productLine}</span>
+            </span>
           </Link>
           <nav className="flex items-center gap-1 sm:gap-2">
             <a href="#how-it-works" className="hidden rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground md:block">How it works</a>
@@ -97,13 +75,13 @@ export default function Landing() {
             Live Grants.gov ingestion · AI matching · Human approval gates
           </span>
           <h1 className="font-display mx-auto mt-6 max-w-4xl text-4xl leading-[1.1] sm:text-5xl lg:text-6xl">
-            Find the right grants.<br />
-            <span className="gradient-text-brand">Win more funding.</span>
+            Find the right funding.<br />
+            <span className="gradient-text-brand">Win more of it.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            GrantFlow OS is the operating system for nonprofits, founders, and grant consultants —
-            AI-matched discovery, a secure document vault, proposal drafting, team tasks, and a pipeline
-            that tracks every application from lead to award.
+            {BRAND.productLine} is funding intelligence for U.S. businesses, nonprofits, startups and
+            grant-writing agencies: AI-matched discovery, a secure document vault, AI proposal drafting,
+            team workflows, and a pipeline that tracks every application from lead to award.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" className="gradient-brand w-full text-primary-foreground shadow-brand transition-opacity hover:opacity-90 sm:w-auto">
@@ -127,7 +105,7 @@ export default function Landing() {
         <section id="how-it-works" className="border-t border-border/70 bg-card/30 py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
             <div className="text-center">
-              <h2 className="font-display text-3xl sm:text-4xl">How GrantFlow works</h2>
+              <h2 className="font-display text-3xl sm:text-4xl">How {BRAND.shortName} works</h2>
               <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
                 Four steps from a blank profile to a submitted, reviewed application.
               </p>
@@ -165,37 +143,6 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Social proof */}
-        <section className="border-y border-border/70 bg-card/30 py-20 sm:py-24">
-          <div className="mx-auto max-w-6xl px-5 sm:px-6">
-            <div className="text-center">
-              <h2 className="font-display text-3xl sm:text-4xl">What early customers say</h2>
-              <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-                A handful of small teams — home care, nonprofit, and staffing — have been running their
-                grant work in GrantFlow. Most of them found us through a referral from another operator.
-              </p>
-            </div>
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {testimonials.map((t) => (
-                <Card key={t.name} className="flex flex-col border-border/80 bg-card/60 p-6 text-left">
-                  <Building2 className="h-5 w-5 text-muted-foreground" />
-                  <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-foreground/90">
-                    “{t.quote}”
-                  </blockquote>
-                  <div className="mt-6 border-t border-border/70 pt-4">
-                    <p className="text-sm font-medium">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.role}, {t.org}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{t.detail}</p>
-                  </div>
-                </Card>
-              ))}
-            </div>
-            <p className="mt-8 text-center text-xs text-muted-foreground">
-              Quotes shared with permission from customers in our early-access group. Some organization
-              names are shortened at their request.
-            </p>
-          </div>
-        </section>
 
 
         {/* Pricing */}
@@ -236,16 +183,7 @@ export default function Landing() {
                       </li>
                     ))}
                   </ul>
-                  <Button
-                    asChild
-                    className={`mt-8 ${p.highlighted ? "gradient-brand text-primary-foreground transition-opacity hover:opacity-90" : ""}`}
-                    variant={p.highlighted ? "default" : "outline"}
-                  >
-                    {/* TODO: GHL checkout URL — replace placeholder in src/lib/plans.ts */}
-                    <a href={p.checkoutUrl} target="_blank" rel="noopener noreferrer">
-                      Subscribe to {p.name} <ArrowUpRight className="ml-1.5 h-4 w-4" />
-                    </a>
-                  </Button>
+                  <CheckoutButton plan={p} highlighted={p.highlighted} className="mt-8" />
                 </Card>
               ))}
             </div>
@@ -275,10 +213,11 @@ export default function Landing() {
               <span className="gradient-brand flex h-8 w-8 items-center justify-center rounded-lg">
                 <ShieldCheck className="h-4 w-4 text-primary-foreground" />
               </span>
-              <span className="font-display text-base">GrantFlow OS</span>
+              <span className="font-display text-base">{BRAND.product}</span>
             </div>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              Grant discovery, drafting, and pipeline management for nonprofits, founders, and consultants.
+              {BRAND.productLine}, {BRAND.endorsement}. Funding discovery, AI drafting and pipeline management
+              for businesses, nonprofits, startups and grant agencies.
             </p>
           </div>
           <div>
@@ -287,7 +226,7 @@ export default function Landing() {
               <li><a href="#how-it-works" className="hover:text-foreground">How it works</a></li>
               <li><a href="#features" className="hover:text-foreground">Features</a></li>
               <li><a href="#pricing" className="hover:text-foreground">Pricing</a></li>
-              <li><a href={PLANS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Subscribe</a></li>
+              <li><Link to="/auth?mode=signup" className="hover:text-foreground">Get started</Link></li>
             </ul>
           </div>
           <div>
@@ -301,11 +240,13 @@ export default function Landing() {
           <div>
             <h3 className="font-display text-sm">Company</h3>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li>
-                <a href="mailto:support@grantflowos.com" className="inline-flex items-center gap-2 hover:text-foreground">
-                  <Mail className="h-3.5 w-3.5" /> support@grantflowos.com
-                </a>
-              </li>
+              {BRAND.supportEmail && (
+                <li>
+                  <a href={`mailto:${BRAND.supportEmail}`} className="inline-flex items-center gap-2 hover:text-foreground">
+                    <Mail className="h-3.5 w-3.5" /> {BRAND.supportEmail}
+                  </a>
+                </li>
+              )}
               <li><Link to="/privacy" className="hover:text-foreground">Privacy policy</Link></li>
               <li><Link to="/terms" className="hover:text-foreground">Terms of service</Link></li>
             </ul>
@@ -313,7 +254,7 @@ export default function Landing() {
         </div>
         <div className="border-t border-border/70">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:px-6">
-            <span>© {new Date().getFullYear()} GrantFlow OS. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} {BRAND.product}. {BRAND.productLine}, {BRAND.endorsement}.</span>
             <div className="flex items-center gap-4">
               <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
               <Link to="/terms" className="hover:text-foreground">Terms</Link>

@@ -1,5 +1,6 @@
 import { requireCronOrPlatformAdmin } from "../_shared/auth.ts";
 import { errorResponse } from "../_shared/http.ts";
+import { BRAND } from "../_shared/brand.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -7,7 +8,6 @@ const JOB = "deadline-alerts";
 const LEASE_MINUTES = 10;
 const WINDOWS = [14, 7, 2, 0];
 const MAX_EMAILS = 200;
-const FROM = "GrantFlow OS <onboarding@resend.dev>";
 
 const admin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -15,7 +15,6 @@ const admin = createClient(
   { auth: { persistSession: false } },
 );
 
-const APP_URL = "https://grantflow-ai-nexus.lovable.app";
 
 function esc(s: unknown) {
   return String(s ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]!));
@@ -35,7 +34,7 @@ async function sendEmail(apiKey: string, to: string, subject: string, html: stri
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html }),
+    body: JSON.stringify({ from: BRAND.emailFrom, to: [to], subject, html }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
@@ -109,12 +108,12 @@ Deno.serve(async (req) => {
     for (const g of (grants ?? []) as any[]) {
       const days = dates.find((d) => d.date === g.deadline)?.days ?? 0;
       const recipients = [...new Set([g.assigned_to, g.created_by, g.companies?.owner_id].map((id) => emailOf.get(id)).filter(Boolean) as string[])];
-      items.push({ entityType: "grant", id: g.id, companyId: g.company_id, title: g.name, subtitle: `${g.funder ?? "Grant"} · ${g.companies?.name ?? ""}`, date: g.deadline, days, recipients, link: `${APP_URL}/grants/${g.id}` });
+      items.push({ entityType: "grant", id: g.id, companyId: g.company_id, title: g.name, subtitle: `${g.funder ?? "Grant"} · ${g.companies?.name ?? ""}`, date: g.deadline, days, recipients, link: `${BRAND.appUrl}/grants/${g.id}` });
     }
     for (const t of (tasks ?? []) as any[]) {
       const days = dates.find((d) => d.date === t.due_date)?.days ?? 0;
       const recipients = [...new Set([t.assigned_to, t.created_by, t.companies?.owner_id].map((id) => emailOf.get(id)).filter(Boolean) as string[])];
-      items.push({ entityType: "task", id: t.id, companyId: t.company_id, title: t.title, subtitle: `Task · ${t.companies?.name ?? ""}`, date: t.due_date, days, recipients, link: `${APP_URL}/tasks` });
+      items.push({ entityType: "task", id: t.id, companyId: t.company_id, title: t.title, subtitle: `Task · ${t.companies?.name ?? ""}`, date: t.due_date, days, recipients, link: `${BRAND.appUrl}/tasks` });
     }
 
     let sent = 0, skipped = 0, failed = 0;
@@ -138,11 +137,11 @@ Deno.serve(async (req) => {
         const subject = `${item.entityType === "grant" ? "Grant deadline" : "Task due"}: ${item.title} ${when}`;
         const html = `
           <div style="font-family:Inter,Arial,sans-serif;background:#0d0d0d;color:#f5f2ea;padding:28px">
-            <h1 style="font-family:Georgia,serif;color:#c9a84c;font-size:20px;margin:0 0 12px">GrantFlow OS</h1>
+            <h1 style="font-family:Georgia,serif;color:#c9a84c;font-size:20px;margin:0 0 12px">${esc(BRAND.product)}</h1>
             <p style="margin:0 0 6px;font-size:16px"><strong>${esc(item.title)}</strong> ${esc(when)}.</p>
             <p style="margin:0 0 4px;color:#b3ada0;font-size:14px">${esc(item.subtitle)}</p>
             <p style="margin:0 0 18px;color:#b3ada0;font-size:14px">Deadline: ${esc(item.date)}</p>
-            <a href="${esc(item.link)}" style="background:#c9a84c;color:#0d0d0d;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open in GrantFlow OS</a>
+            <a href="${esc(item.link)}" style="background:#c9a84c;color:#0d0d0d;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open in ${esc(BRAND.productLine)}</a>
           </div>`;
 
         try {

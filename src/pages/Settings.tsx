@@ -9,6 +9,7 @@ import { THEMES, useTheme } from "@/contexts/ThemeContext";
 import { useSubscription } from "@/hooks/useSubscription";
 import { tierChip } from "@/lib/statusStyles";
 import { PLANS_URL } from "@/lib/plans";
+import { PlanLink } from "@/components/PlanLink";
 
 const INTEGRATIONS = [
   "GrantWatch", "Grants.gov", "SAM.gov", "Google Drive", "Dropbox", "Gmail", "Zapier", "Stripe", "Twilio SMS",
@@ -17,7 +18,7 @@ const INTEGRATIONS = [
 export default function Settings() {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
-  const { planTier, status, loading, refresh } = useSubscription();
+  const { planTier, status, via, loading, refresh } = useSubscription();
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -57,7 +58,7 @@ export default function Settings() {
       <Card>
         <CardHeader>
           <CardTitle className="font-serif text-lg">Subscription</CardTitle>
-          <CardDescription>Billing, invoices, and plan changes are managed by our checkout partner.</CardDescription>
+          <CardDescription>Billing, invoices, and plan changes are managed by our checkout partner.{via === "team" && " You have access through a company you belong to."}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <div className="flex items-center justify-between">
@@ -70,9 +71,9 @@ export default function Settings() {
           </div>
           <div className="flex flex-wrap gap-2 pt-1">
             <Button asChild size="sm" variant="outline">
-              <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
+              <PlanLink href={PLANS_URL}>
                 Manage or change plan <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
-              </a>
+              </PlanLink>
             </Button>
             <Button size="sm" variant="ghost" onClick={refresh} disabled={loading}>Refresh status</Button>
           </div>

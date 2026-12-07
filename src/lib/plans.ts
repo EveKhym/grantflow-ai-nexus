@@ -1,12 +1,17 @@
 /**
  * Plan catalog + checkout links.
  *
- * Billing is owned by GoHighLevel: the app never runs Stripe Checkout itself.
- * Every purchase CTA links out to the GHL-hosted funnel/checkout page below.
+ * Checkout is hosted by the billing provider (GoHighLevel today; see
+ * FOUNDER_ACTION_CHECKLIST A2). Checkout URLs come from build-time env vars so
+ * no button ever points at an unowned domain; when a URL is not configured the
+ * UI shows "Checkout opening soon" instead of a link.
  *
- * TODO: GHL checkout URL — replace each `checkoutUrl` with the real
- * GoHighLevel-hosted checkout page once the funnel is published.
+ *   VITE_CHECKOUT_URL_INDIVIDUAL / _TEAM / _AGENCY  — per-plan checkout pages
+ *   VITE_PLANS_URL                                  — optional external plans page
  */
+import { safeHttpUrl } from "@/lib/url";
+
+const env = import.meta.env as Record<string, string | undefined>;
 
 export type PlanId = "individual" | "team" | "agency";
 
@@ -18,8 +23,8 @@ export type Plan = {
   tagline: string;
   highlighted?: boolean;
   features: string[];
-  /** TODO: GHL checkout URL */
-  checkoutUrl: string;
+  /** Hosted checkout page, or null when not configured yet. */
+  checkoutUrl: string | null;
 };
 
 export const PLANS: Plan[] = [
@@ -37,7 +42,7 @@ export const PLANS: Plan[] = [
       "Document vault",
       "Deadline alerts",
     ],
-    checkoutUrl: "https://checkout.grantflowos.com/individual", // TODO: GHL checkout URL
+    checkoutUrl: safeHttpUrl(env.VITE_CHECKOUT_URL_INDIVIDUAL),
   },
   {
     id: "team",
@@ -54,7 +59,7 @@ export const PLANS: Plan[] = [
       "Auto-import of strong matches",
       "Shared activity log",
     ],
-    checkoutUrl: "https://checkout.grantflowos.com/team", // TODO: GHL checkout URL
+    checkoutUrl: safeHttpUrl(env.VITE_CHECKOUT_URL_TEAM),
   },
   {
     id: "agency",
@@ -70,12 +75,14 @@ export const PLANS: Plan[] = [
       "Priority AI throughput",
       "Multi-client pipeline view",
     ],
-    checkoutUrl: "https://checkout.grantflowos.com/agency", // TODO: GHL checkout URL
+    checkoutUrl: safeHttpUrl(env.VITE_CHECKOUT_URL_AGENCY),
   },
 ];
 
-/** Generic "see all plans" destination. TODO: GHL checkout URL */
-export const PLANS_URL = "https://checkout.grantflowos.com/plans";
+/** "See all plans" destination: external page if configured, else the in-app /plans page. */
+export const PLANS_URL: string = safeHttpUrl(env.VITE_PLANS_URL) ?? "/plans";
+
+export const isExternalUrl = (href: string) => /^https?:\/\//i.test(href);
 
 export const planById = (id?: string | null) => PLANS.find((p) => p.id === id);
 

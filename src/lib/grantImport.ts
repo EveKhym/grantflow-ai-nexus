@@ -1,7 +1,7 @@
 /** Parsing/normalization for bulk grant import (CSV or JSON). Pure functions; unit-tested. */
 import { safeHttpUrl } from "@/lib/url";
 
-const FIELDS = ["name", "funder", "amount", "deadline", "eligibility", "focus_area", "application_url", "description", "notes"] as const;
+export const FIELDS = ["name", "funder", "amount", "deadline", "eligibility", "focus_area", "application_url", "description", "notes"] as const;
 
 export function parseCsv(text: string): Record<string, string>[] {
   const rows: string[][] = [];

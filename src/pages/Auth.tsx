@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { z } from "zod";
+import { BRAND } from "@/lib/brand";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Invalid email").max(255),
@@ -155,8 +156,8 @@ export default function Auth() {
           <div className="inline-flex items-center justify-center h-14 w-14 rounded-xl gradient-brand shadow-brand">
             <ShieldCheck className="h-7 w-7 text-primary-foreground" />
           </div>
-          <h1 className="font-serif text-4xl font-semibold gradient-text-brand">GrantFlow OS</h1>
-          <p className="text-sm text-muted-foreground">The premium operating system for grant management</p>
+          <h1 className="font-serif text-4xl font-semibold gradient-text-brand">{BRAND.product}</h1>
+          <p className="text-sm text-muted-foreground">{BRAND.productLine} · {BRAND.endorsement}</p>
         </div>
 
         <Card className="border-hairline shadow-elegant bg-card/80 backdrop-blur">

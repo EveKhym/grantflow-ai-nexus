@@ -4,7 +4,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* GrantFlow OS — Trust palette: deep navy blue primary, teal accent, cool neutrals.
+/* Synara Funding OS — Trust palette: deep navy blue primary, teal accent, cool neutrals.
    Every value is HSL and defined for BOTH light and dark. Never hardcode colors in components. */
 
 @layer base {

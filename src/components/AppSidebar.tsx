@@ -10,6 +10,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "./ui/button";
 import { usePlatformAdmin } from "@/hooks/usePlatformAdmin";
 import { PLANS_URL } from "@/lib/plans";
+import { BRAND } from "@/lib/brand";
+import { PlanLink } from "@/components/PlanLink";
 
 const mainItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
@@ -41,8 +43,8 @@ export function AppSidebar() {
           </div>
           {!collapsed && (
             <div className="leading-tight">
-              <div className="font-serif text-base font-semibold gradient-text-brand">GrantFlow OS</div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Grant Operations</div>
+              <div className="font-serif text-base font-semibold gradient-text-brand">{BRAND.product}</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{BRAND.productLine}</div>
             </div>
           )}
         </div>
@@ -119,9 +121,9 @@ export function AppSidebar() {
         {!collapsed && (
           <div className="px-2 py-2 space-y-2">
             <Button asChild variant="ghost" size="sm" className="w-full justify-start text-xs text-primary">
-              <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
+              <PlanLink href={PLANS_URL}>
                 <ArrowUpRight className="mr-1.5 h-3.5 w-3.5" /> Manage plan
-              </a>
+              </PlanLink>
             </Button>
             <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
             <Button variant="outline" size="sm" className="w-full" onClick={signOut}>Sign out</Button>
