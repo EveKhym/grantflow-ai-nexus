@@ -7,6 +7,9 @@ import { corsHeaders, errorResponse, json } from "../_shared/http.ts";
 import { chunk, fetchWithRetry, IngestItem, mapLimit } from "../_shared/discovery/util.ts";
 import { fetchGrantsGovDetail, listAllGrantsGov, normalizeSearchHit } from "../_shared/discovery/grantsGov.ts";
 import { listFederalRegisterNotices } from "../_shared/discovery/federalRegister.ts";
+import { listCaGrants } from "../_shared/discovery/caGrantsPortal.ts";
+import { CURATED_PROGRAMS, evaluateCuratedProgram } from "../_shared/discovery/curated.ts";
+import { htmlToText, robotsAllows } from "../_shared/discovery/robots.ts";
 
 type Admin = ReturnType<typeof adminClient>;
 type Source = {
@@ -108,6 +111,68 @@ const ADAPTERS: Record<string, (ctx: Ctx) => Promise<RunResult>> = {
     };
   },
 };
+
+// Curated official-page programs: re-confirm each program against its live official pages.
+async function runCurated({ admin, source, fetchFn }: Ctx): Promise<RunResult> {
+  const cursor = { ...source.sync_cursor };
+  if (hoursSince(cursor.checked_at) < LIST_INTERVAL_H) return { stats: { skipped: "not due" }, cursor, more: false };
+  const programs = CURATED_PROGRAMS.filter((p) => p.source === source.slug);
+  const urls = [...new Set(programs.flatMap((p) => [...p.markers.map((m) => m.url), ...(p.deadlineFrom ? [p.deadlineFrom.url] : [])]))];
+  const pages: Record<string, string | null> = {};
+  const statuses: Record<string, number | null> = {};
+  const notes: Record<string, string> = {};
+  for (const url of urls) {           // sequential: at most one request per page per day
+    if (!(await robotsAllows(url, fetchFn))) { pages[url] = null; notes[url] = "disallowed by robots.txt"; continue; }
+    try {
+      const res = await fetchFn(url, { headers: { Accept: "text/html" } });
+      statuses[url] = res.status;
+      pages[url] = res.ok ? htmlToText(await res.text()) : (await res.body?.cancel(), null);
+    } catch (e) {
+      pages[url] = null; statuses[url] = null; notes[url] = String(e);
+    }
+  }
+  let confirmed = 0;
+  const failed: Record<string, string[]> = {};
+  for (const p of programs) {
+    const ev = evaluateCuratedProgram(p, pages);
+    const { data, error } = await admin.rpc("ingest_funding_opportunity", {
+      _source_slug: source.slug, _external_id: p.slug, _record: ev.record,
+      _raw: { reviewed_at: p.reviewedAt, failures: ev.failures }, _source_url: ev.record.official_source_url ?? null, _part: "list",
+    });
+    if (error) throw new Error(`ingest ${p.slug}: ${error.message}`);
+    const oppId = (data as { opportunity_id: string }[])[0]?.opportunity_id;
+    const primaryStatus = statuses[String(p.record.official_source_url)] ?? null;
+    const { error: e2 } = await admin.rpc("record_official_page_check", {
+      _opportunity_id: oppId, _ok: ev.ok, _http_status: primaryStatus,
+      _details: { markers: p.markers.length, failures: ev.failures, reviewed_at: p.reviewedAt },
+    });
+    if (e2) throw new Error(`page check ${p.slug}: ${e2.message}`);
+    if (ev.ok) confirmed++; else failed[p.slug] = ev.failures;
+  }
+  return {
+    stats: { programs: programs.length, confirmed, failed, page_notes: notes },
+    cursor: { ...cursor, checked_at: new Date().toISOString() },
+    more: false,
+  };
+}
+
+ADAPTERS["ca-grants-portal"] = async ({ admin, source, fetchFn }) => {
+  const cursor = { ...source.sync_cursor };
+  if (hoursSince(cursor.listed_at) < LIST_INTERVAL_H) return { stats: { skipped: "not due" }, cursor, more: false };
+  const passStart = new Date().toISOString();
+  const { items, rows, open } = await listCaGrants(fetchFn);
+  const res = await ingest(admin, source.slug, items);
+  let closed = 0;
+  if (open > 0 && items.length === open) {   // complete pass: anything no longer active/forecasted is closed
+    const { data, error } = await admin.rpc("close_unseen_source_items", { _source_slug: source.slug, _seen_before: passStart });
+    if (error) throw new Error(`close_unseen failed: ${error.message}`);
+    closed = Number(data ?? 0);
+  }
+  return { stats: { rows, open, ...res, closed_no_longer_listed: closed }, cursor: { ...cursor, listed_at: passStart }, more: false };
+};
+ADAPTERS["curated-corporate"] = runCurated;
+ADAPTERS["curated-individual"] = runCurated;
+ADAPTERS["curated-foundation"] = runCurated;
 
 async function runSource(admin: Admin, source: Source, deadline: number) {
   const adapter = ADAPTERS[source.slug];

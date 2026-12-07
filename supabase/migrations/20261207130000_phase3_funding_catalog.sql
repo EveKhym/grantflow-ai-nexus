@@ -648,6 +648,7 @@ DECLARE
   opp_id uuid;
   act text;
   official boolean;
+  owns boolean;   -- this source created the canonical row, so its updates apply (lead or not)
   key text;
   col text;
   sets text[] := '{}';
@@ -708,22 +709,23 @@ BEGIN
   END IF;
 
   IF act <> 'unchanged' THEN
+    owns := act = 'inserted' OR EXISTS (SELECT 1 FROM public.funding_opportunities x WHERE x.id = opp_id AND x.primary_source_id = src.id);
     FOREACH col IN ARRAY allowed LOOP
       CONTINUE WHEN NOT (_record ? col);
-      IF official OR act = 'inserted' THEN
+      IF official OR owns THEN
         sets := sets || format('%I = r.%I', col, col);
       ELSE
-        -- Lead merging into an existing row: only fill gaps (NULL, 'unknown', empty array/object).
+        -- Lead merging into another source's row: only fill gaps (NULL, 'unknown', empty array/object).
         sets := sets || format('%I = CASE WHEN o.%I IS NULL OR o.%I::text IN (''unknown'', ''{}'', ''[]'') THEN r.%I ELSE o.%I END',
                                col, col, col, col, col);
       END IF;
     END LOOP;
     IF _record ? 'field_notes' THEN
-      sets := sets || CASE WHEN official OR act = 'inserted' THEN 'field_notes = o.field_notes || coalesce(r.field_notes, ''{}''::jsonb)'
+      sets := sets || CASE WHEN official OR owns THEN 'field_notes = o.field_notes || coalesce(r.field_notes, ''{}''::jsonb)'
                            ELSE 'field_notes = coalesce(r.field_notes, ''{}''::jsonb) || o.field_notes' END;
     END IF;
     IF _record ? 'requirement_citations' THEN
-      sets := sets || CASE WHEN official OR act = 'inserted' THEN 'requirement_citations = o.requirement_citations || coalesce(r.requirement_citations, ''{}''::jsonb)'
+      sets := sets || CASE WHEN official OR owns THEN 'requirement_citations = o.requirement_citations || coalesce(r.requirement_citations, ''{}''::jsonb)'
                            ELSE 'requirement_citations = coalesce(r.requirement_citations, ''{}''::jsonb) || o.requirement_citations' END;
     END IF;
     IF official THEN
@@ -993,7 +995,8 @@ SET search_path = public, pg_temp
 AS $$
 DECLARE
   q tsquery := CASE WHEN nullif(btrim(coalesce(_q, '')), '') IS NULL THEN NULL ELSE websearch_to_tsquery('english', _q) END;
-  statuses text[] := coalesce(_statuses, ARRAY['verified_open','upcoming','rolling','deadline_changed','incomplete_information','verification_pending']);
+  -- Default: only listings confirmed with the provider (§8.7). Pending/incomplete listings are an explicit opt-in.
+  statuses text[] := coalesce(_statuses, ARRAY['verified_open','upcoming','rolling','deadline_changed']);
   lim int := least(greatest(coalesce(_limit, 25), 1), 100);
   off int := least(greatest(coalesce(_offset, 0), 0), 10000);
   result jsonb;

@@ -3,6 +3,9 @@
 import { fetchGrantsGovDetail, listAllGrantsGov, normalizeSearchHit } from "../supabase/functions/_shared/discovery/grantsGov.ts";
 import { listFederalRegisterNotices } from "../supabase/functions/_shared/discovery/federalRegister.ts";
 import { chunk, IngestItem, mapLimit } from "../supabase/functions/_shared/discovery/util.ts";
+import { listCaGrants } from "../supabase/functions/_shared/discovery/caGrantsPortal.ts";
+import { CURATED_PROGRAMS, evaluateCuratedProgram } from "../supabase/functions/_shared/discovery/curated.ts";
+import { htmlToText, robotsAllows } from "../supabase/functions/_shared/discovery/robots.ts";
 
 const out = Deno.args[0];
 const detailCount = Number(Deno.args[1] ?? 60);
@@ -19,5 +22,27 @@ write("02-grants-gov-detail", details);
 const since = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
 const fr = await listFederalRegisterNotices(fetch, since);
 write("03-federal-register", fr.items);
+const ca = await listCaGrants(fetch);
+chunk(ca.items, 250).forEach((b, i) => write(`04-ca-grants-portal-${i}`, b));
+
+const urls = [...new Set(CURATED_PROGRAMS.flatMap((p) => [...p.markers.map((m) => m.url), ...(p.deadlineFrom ? [p.deadlineFrom.url] : [])]))];
+const pages: Record<string, string | null> = {};
+for (const url of urls) {
+  if (!(await robotsAllows(url, fetch))) { pages[url] = null; continue; }
+  const res = await fetch(url, { headers: { "User-Agent": "SynaraFundingOS-discovery/1.0" } }).catch(() => null);
+  pages[url] = res && res.ok ? htmlToText(await res.text()) : null;
+}
+const checks: { source: string; external_id: string; ok: boolean; failures: string[] }[] = [];
+for (const source of ["curated-corporate", "curated-individual"]) {
+  const items: IngestItem[] = [];
+  for (const p of CURATED_PROGRAMS.filter((x) => x.source === source)) {
+    const ev = evaluateCuratedProgram(p, pages);
+    items.push({ external_id: p.slug, record: ev.record, raw: { failures: ev.failures }, source_url: String(p.record.official_source_url), part: "list" });
+    checks.push({ source, external_id: p.slug, ok: ev.ok, failures: ev.failures });
+  }
+  write(`05-${source}`, items);
+}
+Deno.writeTextFileSync(`${out}/checks.jsonl`, JSON.stringify(checks));
+console.log(JSON.stringify({ ca_rows: ca.rows, ca_open: ca.open, curated: checks }));
 console.log(JSON.stringify({ grants_gov_hitCount: hitCount, grants_gov_listed: listItems.length, grants_gov_details: details.length,
   federal_register_scanned: fr.scanned, federal_register_funding_notices: fr.items.length, since }));

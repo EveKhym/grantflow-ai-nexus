@@ -2,7 +2,7 @@
 
 Branch: `claude/magical-wozniak-79hhdt` (from `main` @ `ffa1677`). **Nothing is merged to `main`.** Production and the Lovable app are untouched until the founder approves (checklist A1).
 
-## Status: Phases 0–3 done. Phase 4 (multi-source discovery) part 1 done: federal sources live; state/corporate/foundation sources next.
+## Status: Phases 0–4 done. The catalog runs four independent source categories (federal, state, corporate, individual). Next: Phase 5 Discover UI.
 
 | Date | Phase | Item | Status / evidence |
 |---|---|---|---|
@@ -18,6 +18,9 @@ Branch: `claude/magical-wozniak-79hhdt` (from `main` @ `ffa1677`). **Nothing is 
 | 2026-12-07 | 4a | Adapters (`_shared/discovery`): Grants.gov (listing + detail), Federal Register (funding notices as leads), link classifier. Workers `discovery-run` (leased, time-budgeted, self-chaining, backoff) and `link-check`. Cron: hourly discovery, 6-hourly link check (cron secret). | ✅ 17 Deno tests on captured real responses |
 | 2026-12-07 | 4a | **Live evidence** (`scripts/live-catalog-check.sh`, real APIs → production ingestion RPCs on a migrated local DB): Grants.gov 1,348/1,348 listed (774 posted, 574 forecasted); 200 detail-enriched, all `verified_open` with average completeness 91%; listing-only rows honestly show `incomplete_information` until enriched (the worker enriches the full backlog in about one run); Federal Register 17 notices scanned, 4 funding leads kept as `verification_pending`; 0 false legitimacy flags on real federal data; subscriber search for small business found 67 open federal opportunities. The run caught and fixed 2 real data bugs (contact name used as agency; undecoded `&rsquo;`). | ✅ |
 
+| 2026-12-07 | 4b | California Grants Portal adapter (state), curated official-page monitor with marker verification and monthly-deadline extraction, robots.txt support, CSV parser. Candidate and commercial sources registered with honest statuses. Default search shows verified listings only (D16). | ✅ 21 Deno tests, `020_catalog.test.sql` |
+| 2026-12-07 | 4b | **Live evidence**: federal 1,351, state 155 (124 rolling, 27 verified open, 4 upcoming), corporate 3, individual 1. All 4 curated programs confirmed against live official pages. Acceptance on real data: **#1** WA small business, King County shows nationwide corporate programs (Amber Grant, NASE) and federal programs, with California-only programs excluded; **#3/#7** FCA artist grant for individuals with no SAM.gov; **#8** private grants with registrations not applicable; **#9** Walmart FY27 expired with its reason; **#13** Amber Grant $15 fee disclosed as info, risk "none". | ✅ |
+
 ## Known limitations / follow-ups
 - When RLS silently updates 0 rows (e.g. for viewers), the UI should say "no permission" instead of showing success. This is tracked for Phase 5 UI work.
 - Dev-only `npm audit` findings remain (esbuild via vite 5, vitest). Production dependencies are clean.
@@ -25,12 +28,13 @@ Branch: `claude/magical-wozniak-79hhdt` (from `main` @ `ffa1677`). **Nothing is 
 - Migrations reach production only after the merge (A1). Lovable applies them; confirm in the Lovable dashboard.
 
 ## Next up
-1. Phase 4b: non-federal source categories (required for release, §8.16): state open-data grant portal(s) and curated official-page programs (corporate, foundation, individual), each licensing-reviewed in the registry. Admin source coverage dashboard.
-2. Phase 5: Discover search UI (ZIP via Census geocoder, city, county, state, industry) and the complete detail page with status, completeness, flags and Report Incorrect Information.
+1. Curate verified **private/community foundation** programs for nonprofits (acceptance #2) and healthcare programs (#5); add more state portals.
+2. Admin source coverage dashboard (§8.14).
+3. Phase 5: Discover search UI (ZIP via Census geocoder, city, county, state, industry) and the complete detail page with status, completeness, flags and Report Incorrect Information.
 3. Phase 6: applicant profiles (individuals without a company), Funding Readiness Center, deterministic eligibility checklist.
 
 ## Release gate reminder (§8.15/§8.16)
-Don't advertise nationwide or comprehensive coverage. The catalog currently holds **federal sources only**. The release needs at least one more independent source category live.
+Don't advertise nationwide or comprehensive coverage. Actual coverage is federal nationwide (Grants.gov), one state (California) and a small curated set of corporate and individual programs. The multi-category release requirement is met; breadth is not yet "nationwide".
 
 ## Open blockers (all in `FOUNDER_ACTION_CHECKLIST.md`)
 | Blocker | Needed for | Item |

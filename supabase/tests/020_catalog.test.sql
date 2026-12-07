@@ -217,6 +217,11 @@ BEGIN
   SELECT array_agg(x ->> 'title') INTO titles FROM jsonb_array_elements(r -> 'items') x;
   PERFORM tests.assert('Community Health Fund' = ANY(titles) AND NOT ('Main Street Rolling Microgrant' = ANY(titles)), 'search: industry filter (#5)');
 
+  r := public.search_funding_opportunities(_q => 'mystery');
+  PERFORM tests.assert((r ->> 'total')::int = 0, 'search: unverified leads hidden by default');
+  r := public.search_funding_opportunities(_q => 'mystery', _statuses => ARRAY['verification_pending']);
+  PERFORM tests.assert((r ->> 'total')::int = 1, 'search: unverified leads available on request');
+
   r := public.search_funding_opportunities(_statuses => ARRAY['expired']);
   PERFORM tests.assert((r ->> 'total')::int >= 1, 'search: expired available on request');
 END $$;
@@ -310,3 +315,18 @@ SELECT tests.assert((SELECT link_ok IS NULL AND last_link_check_at IS NOT NULL F
   'inconclusive link check does not mark the link broken');
 SELECT tests.assert((SELECT count(*) FROM cron.job WHERE jobname IN ('discovery-run-hourly', 'link-check-6h')
   AND command LIKE '%x-cron-secret%') = 2, 'discovery and link-check scheduled with cron secret');
+
+-- A lead source that created a row may update it (e.g. a curated monthly deadline moves) ───
+SELECT public.ingest_funding_opportunity('fixture-newsletter', 'own-1', jsonb_build_object('title', 'Owned Lead Program', 'close_date', current_date + 10));
+SELECT public.ingest_funding_opportunity('fixture-newsletter', 'own-1', jsonb_build_object('title', 'Owned Lead Program', 'close_date', current_date + 40));
+SELECT tests.assert((SELECT close_date FROM public.funding_opportunities WHERE title = 'Owned Lead Program') = current_date + 40, 'owning lead source updates its own row');
+SELECT tests.assert((SELECT amount_max FROM public.funding_opportunities WHERE dedupe_key = 'num:usdarbdg2027') = 500000, 'still cannot overwrite official rows');
+
+-- Official-page confirmation (curated sources) ────────────────────────────
+SELECT tests.assert((SELECT verification_status FROM public.funding_opportunities WHERE title = 'Owned Lead Program') = 'verification_pending', 'lead row pending before page check');
+SELECT public.record_official_page_check((SELECT id FROM public.funding_opportunities WHERE title = 'Owned Lead Program'), true, 200, '{}'::jsonb);
+SELECT tests.assert((SELECT verified_by = 'automated:official-page' FROM public.funding_opportunities WHERE title = 'Owned Lead Program'), 'page check confirms');
+SELECT public.record_official_page_check((SELECT id FROM public.funding_opportunities WHERE title = 'Owned Lead Program'), false, 200, '{"failures":["marker missing"]}'::jsonb);
+SELECT tests.assert((SELECT verification_status FROM public.funding_opportunities WHERE title = 'Owned Lead Program') = 'verification_pending', 'failed page check withdraws confirmation');
+SELECT tests.assert((SELECT count(DISTINCT category) FROM public.funding_sources WHERE ingestion_enabled) >= 4, 'federal, state, corporate and individual source categories enabled');
+SELECT tests.assert((SELECT NOT ingestion_enabled FROM public.funding_sources WHERE slug = 'grantwatch'), 'unlicensed commercial database stays disabled');

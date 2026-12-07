@@ -82,6 +82,9 @@ Sources: **[F1]** founder brief (2026-12-07, session 1) · **[F2]** founder inst
 | D10 | [X1] Records from web search, Federal Register notices, newsletters and user/provider submissions enter as **leads** (`verification_pending`). They only become *Verified and open* after confirmation against the provider's official page or an official API. | 2026-12-07 |
 | D11 | [X1] Unknown fields stay NULL, and `field_notes` records `unknown`, `not_published` or `not_applicable` per field. The UI renders those words and never invents values. | 2026-12-07 |
 | D12 | [X1] The scholarship module ships behind the `scholarships` feature flag (off), with minimal student fields. | 2026-12-07 |
+| D14 | [X1] Corporate, foundation and individual programs without an API are **curated from the provider's official pages** (facts only, with links back). They are ingested through a lead-trust source and become *verified* only when the automated monitor finds every recorded "marker" text on the live official pages. Any change withdraws the confirmation until re-curation. Recurring deadlines are read from the official page and never projected. | 2026-12-07 |
+| D15 | [X1] Automated fetching respects robots.txt (e.g. data.ca.gov disallows `/api/`, so the published CSV is used) and sites that refuse automated access (FedEx 403, Hello Alice 429) are registered as *blocked*, never worked around. | 2026-12-07 |
+| D16 | [X1] Subscriber search shows only provider-confirmed listings by default (verified open, upcoming, rolling, deadline changed). Pending, incomplete, expired and closed listings appear only when explicitly requested, and are labelled. | 2026-12-07 |
 | D13 | Cloud dev-session network: a personal environment `grantflow-ai-nexus` allows read access to official free US-government APIs for live adapter tests. Production ingestion runs in Supabase edge functions, which aren't affected by this. | 2026-12-07 |
 
 ## 7. Pending founder decisions

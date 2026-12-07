@@ -10,10 +10,15 @@ OUT="$(mktemp -d)"; chmod 755 "$OUT"
 load() {
   set -euo pipefail
   for f in "$OUT"/*.json; do
-    case "$(basename "$f")" in *grants-gov*) slug=grants-gov ;; *federal-register*) slug=federal-register-nofo ;; esac
+    case "$(basename "$f")" in *grants-gov*) slug=grants-gov ;; *federal-register*) slug=federal-register-nofo ;;
+      *ca-grants-portal*) slug=ca-grants-portal ;; *curated-corporate*) slug=curated-corporate ;; *curated-individual*) slug=curated-individual ;; esac
     printf '%s\n' "\\set items \`cat $f\`" "SELECT '$(basename "$f")' AS batch, public.ingest_funding_opportunities('$slug', :'items'::jsonb) - 'errors' AS result;" \
       | psql -q -X -t -v ON_ERROR_STOP=1
   done
+  # Official-page confirmations, exactly as the worker records them.
+  printf '%s\n' "\\set checks \`cat $OUT/checks.jsonl\`" "SELECT public.record_official_page_check(r.opportunity_id, (c ->> 'ok')::boolean, 200, jsonb_build_object('failures', c -> 'failures'))
+    FROM jsonb_array_elements(:'checks'::jsonb) c JOIN public.funding_sources s ON s.slug = c ->> 'source'
+    JOIN public.opportunity_source_records r ON r.source_id = s.id AND r.external_id = c ->> 'external_id';" | psql -q -X -t -v ON_ERROR_STOP=1 >/dev/null
   psql -X -v ON_ERROR_STOP=1 <<'SQL'
 \echo '== Catalog by verification status'
 SELECT verification_status, count(*) FROM public.funding_opportunities GROUP BY 1 ORDER BY 2 DESC;
@@ -33,8 +38,21 @@ SELECT tests.login((SELECT id FROM auth.users WHERE email = 'live-check@example.
 SELECT (public.search_funding_opportunities(_applicant_types => ARRAY['small_business'], _statuses => ARRAY['verified_open','deadline_changed'], _limit => 5)) ->> 'total' AS small_business_open_total;
 SELECT x ->> 'close_date' AS deadline, left(x ->> 'title', 70) AS title, x ->> 'provider_name' AS provider, x ->> 'completeness_score' AS completeness
   FROM jsonb_array_elements(public.search_funding_opportunities(_applicant_types => ARRAY['small_business'], _statuses => ARRAY['verified_open','deadline_changed'], _limit => 5) -> 'items') x;
-\echo '== Individuals (no SAM.gov needed when applying as an individual)'
-SELECT left(title, 70) AS title, registrations_required FROM public.funding_opportunities WHERE applicant_types = ARRAY['individual'] LIMIT 5;
+\echo '== Catalog by source category and status'
+SELECT s.category, o.verification_status, count(DISTINCT o.id) FROM public.funding_opportunities o
+  JOIN public.opportunity_source_records r ON r.opportunity_id = o.id JOIN public.funding_sources s ON s.id = r.source_id GROUP BY 1,2 ORDER BY 1,3 DESC;
+\echo '== Curated programs after official-page checks'
+SELECT left(title, 60) AS title, verification_status, close_date, application_fee, legitimacy_risk, completeness_score FROM public.funding_opportunities o
+ WHERE EXISTS (SELECT 1 FROM public.opportunity_source_records r JOIN public.funding_sources s ON s.id = r.source_id WHERE r.opportunity_id = o.id AND s.slug LIKE 'curated-%');
+\echo '== Acceptance #1: Washington small business, King County (ZIP 98004 → Census geocoder county FIPS 53033)'
+SELECT (public.search_funding_opportunities(_states => ARRAY['WA'], _county_fips => '53033', _applicant_types => ARRAY['small_business'])) ->> 'total' AS wa_small_business_total;
+SELECT x ->> 'verification_status' AS status, left(x ->> 'title', 60) AS title, x ->> 'source_categories' AS categories
+  FROM jsonb_array_elements(public.search_funding_opportunities(_states => ARRAY['WA'], _county_fips => '53033', _applicant_types => ARRAY['small_business'], _source_categories => ARRAY['corporate'], _limit => 5) -> 'items') x;
+\echo '== Acceptance #3: individual (no business), open or rolling'
+SELECT x ->> 'verification_status' AS status, left(x ->> 'title', 60) AS title, x ->> 'provider_type' AS provider
+  FROM jsonb_array_elements(public.search_funding_opportunities(_applicant_types => ARRAY['individual'], _statuses => ARRAY['verified_open','rolling'], _limit => 8) -> 'items') x;
+\echo '== Acceptance #9: expired (Walmart FY27 last day November 30)'
+SELECT left(title, 60) AS title, verification_status, status_reason FROM public.funding_opportunities WHERE title LIKE 'Walmart%';
 SQL
 }
 export OUT; export -f load

@@ -126,3 +126,72 @@ Deno.test("link check: only definitive failures mark a link broken (acceptance #
   assertEquals(classifyLinkResult(null, "TypeError: dns error: failed to lookup address"), false);
   assertEquals(classifyLinkResult(null, "AbortError: timed out"), null);
 });
+
+Deno.test("california: real portal rows normalize (state source)", async () => {
+  const { normalizeCaRow, parseCaAmounts, mapCaApplicantTypes, parseCaContact } = await import("./caGrantsPortal.ts");
+  const { parseCsv } = await import("./util.ts");
+  const rows = parseCsv(Deno.readTextFileSync(new URL("./fixtures/ca-grants-portal.csv", import.meta.url)));
+  assertEquals(rows.length, 7);
+  const items = rows.map(normalizeCaRow).filter((i): i is IngestItem => i !== null);
+  assertEquals(items.length, 7);
+  for (const it of items) {
+    assertEquals(it.record.geo_states, ["CA"]);
+    assertEquals(it.record.provider_type, "state_agency");
+  }
+  const ongoing = items.find((i) => i.record.is_rolling === true);
+  assert(ongoing && ongoing.record.close_date === undefined, "Ongoing → rolling, no invented deadline");
+  const business = items.find((i) => (i.record.applicant_types as string[]).includes("small_business"));
+  assert(business, "business-eligible state grant present");
+  assert(items.some((i) => i.record.source_state === "forecasted"));
+  assert(items.some((i) => i.record.source_state === "closed"));
+  const dated = items.find((i) => typeof i.record.close_date === "string")!;
+  assertEquals(dated.record.close_timezone, "America/Los_Angeles");
+  assertEquals(parseCaAmounts("Between $1.00 and $2,040,000.00"), { min: null, max: 2040000 });
+  assertEquals(parseCaAmounts("Between $10,000.00 and $300,000.00"), { min: 10000, max: 300000 });
+  assertEquals(parseCaAmounts("Dependant on number of submissions received"), { min: null, max: null });
+  assertEquals(mapCaApplicantTypes("Individual; Tribal Government"), ["individual", "tribal_government"]);
+  assertEquals(parseCaContact("name: SCDD Grants; email: grants@scdd.ca.gov; tel: 1-916-251-4482;"),
+    { name: "SCDD Grants", email: "grants@scdd.ca.gov", phone: "1-916-251-4482" });
+});
+
+Deno.test("csv: quoted fields with commas, quotes and newlines", async () => {
+  const { parseCsv } = await import("./util.ts");
+  assertEquals(parseCsv('﻿a,b\r\n"x, y","He said ""hi""\nnext"\n'), [{ a: "x, y", b: 'He said "hi"\nnext' }]);
+});
+
+Deno.test("robots.txt: longest match wins; data.ca.gov /api/ is disallowed", async () => {
+  const { isPathAllowed } = await import("./robots.ts");
+  const ca = "User-agent: *\nDisallow: /search?\nDisallow: /api/\nDisallow: /datastore/";
+  assert(!isPathAllowed(ca, "/api/3/action/datastore_search"));
+  assert(isPathAllowed(ca, "/dataset/e1b1/resource/111c/download/california-grants-portal-data.csv"));
+  assert(isPathAllowed("User-agent: *\nDisallow:", "/anything"));
+  assert(!isPathAllowed("User-agent: *\nDisallow: /\nAllow: /grants", "/other"));
+  assert(isPathAllowed("User-agent: *\nDisallow: /\nAllow: /grants", "/grants/x"));
+  assert(!isPathAllowed("User-agent: SynaraFundingOS\nDisallow: /\n\nUser-agent: *\nDisallow:", "/x"), "agent-specific group applies");
+});
+
+Deno.test("curated: confirmed only when every marker is on the live official page", async () => {
+  const { CURATED_PROGRAMS, evaluateCuratedProgram } = await import("./curated.ts");
+  const amber = CURATED_PROGRAMS.find((p) => p.slug === "womensnet-amber-grant-monthly")!;
+  const pages: Record<string, string> = {
+    "https://ambergrantsforwomen.com/grant-rules/": "Open to women whose business is at least 50% women-owned ... The $15 application fee is non-refundable, regardless of outcome.",
+    "https://ambergrantsforwomen.com/get-an-amber-grant/": "Hurry! The application cutoff for the next $15,000 Amber Grant is December 31, 2026 View",
+  };
+  const ok = evaluateCuratedProgram(amber, pages);
+  assertEquals(ok.failures, []);
+  assertEquals(ok.record.close_date, "2026-12-31");
+  assertEquals(ok.record.open_date, "2026-12-01");
+  assertEquals(ok.record.application_fee, 15, "#13 legitimate disclosed fee");
+  const changed = evaluateCuratedProgram(amber, { ...pages, "https://ambergrantsforwomen.com/grant-rules/": "New rules: $25 fee" });
+  assert(!changed.ok && changed.failures.length === 2);
+  const noDeadline = evaluateCuratedProgram(amber, { ...pages, "https://ambergrantsforwomen.com/get-an-amber-grant/": "$15,000 Amber Grant coming soon" });
+  assert(!noDeadline.ok);
+  assertEquals(noDeadline.record.close_date, undefined, "no deadline published when the page no longer states one");
+  const fca = CURATED_PROGRAMS.find((p) => p.slug === "fca-emergency-grants")!;
+  assertEquals(fca.record.applicant_types, ["individual", "artist"]);
+  assertEquals((fca.record.field_notes as Record<string, string>).registrations, "not_applicable", "#7/#8 no federal registration");
+  for (const p of CURATED_PROGRAMS) {
+    assert(p.markers.length >= 2, `${p.slug} has markers`);
+    assert(String(p.record.official_source_url).startsWith("https://"), `${p.slug} official URL`);
+  }
+});
