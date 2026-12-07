@@ -19,8 +19,8 @@ Audit date 2026-12-07. Status key: ✅ working in code · ⚠️ partial or misc
 | Lovable AI Gateway (Gemini) | Extraction, matching, drafting | ✅ / ❓ | `LOVABLE_API_KEY` is auto-provisioned; usage spends Lovable credits. One function uses a *preview* model. | Lovable (billing) |
 | Resend | Deadline alerts, daily briefing email | ⚠️ 🔒 | Sender is the sandbox `onboarding@resend.dev`, so mail only reaches the Resend account owner. Needs `RESEND_API_KEY` and a verified domain (`EMAIL_FROM`). | Founder (B1) |
 | Resend inbound (receiving) | Subscribers forward procurement notices to Synara | 🔒 off until configured | `email-intake` function built and tested (Svix signature, replay window, sender allow-list, attachment limits). Needs `RESEND_INBOUND_WEBHOOK_SECRET`, `INTAKE_EMAIL_DOMAIN`, `VITE_INTAKE_EMAIL_DOMAIN`. | Founder (B2) |
-| GoHighLevel → Stripe | Checkout and subscription | ⚠️ 🔒 | Webhook exists (`ghl-billing-webhook`). Checkout URLs are **placeholders** (`src/lib/plans.ts`). `GHL_WEBHOOK_SECRET` is ❓. Test or live mode is decided in GHL and can't be seen from code. | Founder |
-| Stripe (direct) | — | ❌ | Not in the code. Decision needed: keep GHL or go native Stripe (see checklist). | Founder |
+| GoHighLevel | Checkout (retired) | ⛔ | Replaced by Stripe (D24). The webhook function remains for old events; leave `GHL_WEBHOOK_SECRET` unset. | — |
+| Stripe (direct) | Checkout, portal, subscriptions | ✅ built, test mode 🔒 | `billing-checkout`, `billing-portal` and `stripe-webhook`. Tested locally against a Stripe stand-in (`scripts/billing-sim.ts`). Waiting for the test key and webhook secret (checklist B6). Live mode is refused without approval. | Founder |
 | Leads ingest API | Curated/foundation leads | ✅ 🔒 | Needs `LEADS_INGEST_API_KEY` set | Founder (or engineering generates it) |
 | SAM.gov Opportunities API | Government procurement | ❌ 🔒 | Not built. Needs a free SAM.gov public API key (requires a login.gov account). | Founder |
 | SAM.gov Entity API | UEI/CAGE validation, registration status | ❌ 🔒 | Same key as above | Founder |

@@ -95,7 +95,7 @@ Fixes audit findings S1–S7. Small diff, large risk reduction.
   - Queues them as `source_candidates` for automatic or admin promotion.
 - An authorized web-search API plugs in as another candidate feed once approved (checklist D). Never scrapes search engines.
 
-## Phase 5b — Admin coverage + operations dashboard [§8.14, §9.5]
+## Phase 5b — Admin coverage + operations dashboard [§8.14, §9.5] ✅ coverage dashboard done 2026-12-07 (/admin/coverage)
 - Coverage by category, state and kind; source health, freshness and failures.
 - Report and lead review queue; candidate promotion; cost and usage meters.
 
@@ -112,7 +112,7 @@ Fixes audit findings S1–S7. Small diff, large risk reduction.
 - Daily personalized briefing and a "ready to apply" list.
 - Job monitoring, retries, dead-letter, alerting, and cost controls (per-day AI and API budgets).
 
-## Phase 8 — Application preparation and tracking [§9.4, §8.11, §10] ✅ core done 2026-12-07
+## Phase 8 — Application preparation and tracking [§9.4, §8.11, §10] ✅ done 2026-12-07 (Q&A with limits, Word/ZIP export; live AI test pending B4)
 - ✅ Private opportunities: import by link, document or pasted text; email forwarding address (needs B2); duplicates; deterministic eligibility; never in the shared catalog (D21, D22).
 - ✅ Requirements: eligibility rows, listed documents, quoted solicitation requirements, deadline, optional AI pass with verbatim quotes → compliance matrix and missing-document checklist.
 - ✅ Grant and contract drafting sections (incl. capability statement, technical approach, pricing narrative), budget/pricing with ceiling warning, official submission route.
@@ -120,7 +120,7 @@ Fixes audit findings S1–S7. Small diff, large risk reduction.
 - ✅ Source partnership registry and outreach drafts (D20).
 - Next: DOCX export; a "questions/answers" step for application forms; re-verifying a catalog listing's status right before approval (today: date-based status + link check); notification when a forwarded notice matches.
 
-## Phase 9 — Accounts, subscriptions and billing verification
+## Phase 9 — Accounts, subscriptions and billing verification ✅ Stripe built in test mode 2026-12-07 (live verification pending B6; live payments need approval A8)
 - `accounts`/seats, usage quotas and a billing page.
 - Provider per founder decision A2, test mode first. **Live billing needs approval.**
 

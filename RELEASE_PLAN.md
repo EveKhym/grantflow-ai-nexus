@@ -47,12 +47,13 @@ The hotfix contains no other features: no catalog, no new sources, no billing pr
 2. **Check for real paying customers.** In Lovable → Cloud → Database → `profiles`, filter `subscription_status = active`.
    - Existing active subscribers keep access.
    - Anyone who gave themselves a plan through S1 also shows as active. Review that list.
+   - For the later full release: active accounts whose `plan_tier` isn't individual, team or agency (for example `none` or an older name) keep access as Individual until Stripe or an admin grant sets their plan. This is migration `20261207255000`, tested by `140_legacy_tier_access`.
 3. **Take a backup.** See §6.
 
 ## 4. What happens to dependent changes
 
 - **Hotfix:** its two migrations depend only on what is already in production.
-- **Full branch:** 21 migrations after the hotfix (for the catalog, profiles, matching, briefings, imports, the application workspace, sources and billing). They depend on the hotfix migration, so it must go first. They are timestamped, so a merge of the full branch applies them in the right order even if the hotfix was never merged separately.
+- **Full branch:** 23 migrations after the hotfix (for the catalog, profiles, matching, briefings, imports, the application workspace, sources and billing). They depend on the hotfix migration, so it must go first. They are timestamped, so a merge of the full branch applies them in the right order even if the hotfix was never merged separately.
 - Every migration is additive. None deletes or rewrites customer rows. Each file starts with a ROLLBACK note.
 - The full branch already contains all of `main`, so merging it later causes no conflicts.
 
@@ -94,6 +95,7 @@ The hotfix contains no other features: no catalog, no new sources, no billing pr
 | 7ba6bef | ✅ | ✅ | ✅ | ✅ |
 | 74fd4ad | ✅ | ✅ | ✅ | ✅ |
 | e54176f | ✅ | ✅ | ✅ | ✅ |
+| 1e82f52, 66f34be, f872218, 59a06a7 | ✅ | ✅ | ✅ | ✅ (Vercel deployment completed) |
 | Hotfix (local, on top of `main`) | ✅ (types, unit tests, build) | ✅ (010, 015) | ✅ | — |
 
 The commits pushed in this block are listed in `PROJECT_PROGRESS.md` with their CI results.
