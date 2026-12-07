@@ -1,3 +1,5 @@
+import { requireCronOrPlatformAdmin } from "../_shared/auth.ts";
+import { errorResponse } from "../_shared/http.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -43,6 +45,9 @@ async function finish(status: string, patch: Record<string, unknown>) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  // Audit S3: only the scheduler (x-cron-secret) or a platform admin may run this job.
+  try { await requireCronOrPlatformAdmin(req); } catch (e) { return errorResponse(e); }
 
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });

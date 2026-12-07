@@ -4,9 +4,9 @@ import { usePlatformAdmin } from "@/hooks/usePlatformAdmin";
 import Subscribe from "@/pages/Subscribe";
 
 /**
- * Paid-only model: no feature access until the account's subscription is
- * active. Status is set by GoHighLevel through the billing webhook.
- * Internal team members bypass the gate.
+ * Paid-only model: no feature access until the user has access through their
+ * own subscription, a paid company they belong to, or internal staff status.
+ * This is UX only — RLS and edge functions enforce the same rule server-side.
  */
 export function SubscriptionGate({ children }: { children: React.ReactNode }) {
   const { active, loading } = useSubscription();
@@ -14,7 +14,7 @@ export function SubscriptionGate({ children }: { children: React.ReactNode }) {
 
   if (loading || adminLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-screen items-center justify-center bg-background" role="status" aria-label="Loading">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );

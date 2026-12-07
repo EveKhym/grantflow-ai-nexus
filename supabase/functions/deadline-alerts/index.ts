@@ -1,3 +1,5 @@
+import { requireCronOrPlatformAdmin } from "../_shared/auth.ts";
+import { errorResponse } from "../_shared/http.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -40,6 +42,9 @@ async function sendEmail(apiKey: string, to: string, subject: string, html: stri
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  // Audit S3: only the scheduler (x-cron-secret) or a platform admin may run this job.
+  try { await requireCronOrPlatformAdmin(req); } catch (e) { return errorResponse(e); }
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -94,7 +99,9 @@ Deno.serve(async (req) => {
     const { data: profiles } = userIds.size
       ? await admin.from("profiles").select("id, email, display_name").in("id", [...userIds])
       : { data: [] as any[] };
-    const emailOf = new Map((profiles ?? []).map((p: any) => [p.id, p.email]).filter(([, e]) => Boolean(e)));
+    const emailOf = new Map<string, string>(
+      (profiles ?? []).filter((p: any) => Boolean(p.email)).map((p: any) => [p.id as string, p.email as string] as [string, string]),
+    );
 
     type Item = { entityType: "grant" | "task"; id: string; companyId: string; title: string; subtitle: string; date: string; days: number; recipients: string[]; link: string };
     const items: Item[] = [];

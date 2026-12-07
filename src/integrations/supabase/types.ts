@@ -421,6 +421,42 @@ export type Database = {
           },
         ]
       }
+      billing_events: {
+        Row: {
+          email: string | null
+          event_type: string | null
+          id: string
+          idempotency_key: string
+          plan_tier: string | null
+          provider: string
+          received_at: string
+          result: string | null
+          subscription_status: string | null
+        }
+        Insert: {
+          email?: string | null
+          event_type?: string | null
+          id?: string
+          idempotency_key: string
+          plan_tier?: string | null
+          provider: string
+          received_at?: string
+          result?: string | null
+          subscription_status?: string | null
+        }
+        Update: {
+          email?: string | null
+          event_type?: string | null
+          id?: string
+          idempotency_key?: string
+          plan_tier?: string | null
+          provider?: string
+          received_at?: string
+          result?: string | null
+          subscription_status?: string | null
+        }
+        Relationships: []
+      }
       notification_log: {
         Row: {
           channel: string
@@ -702,7 +738,47 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      add_company_member: {
+        Args: {
+          _company_id: string
+          _email: string
+          _role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: string
+      }
+      apply_billing_event: {
+        Args: {
+          _email: string
+          _event_type: string
+          _idempotency_key: string
+          _plan_tier: string
+          _provider: string
+          _status: string
+        }
+        Returns: string
+      }
+      company_directory: {
+        Args: { _company_id: string }
+        Returns: {
+          display_name: string | null
+          email: string | null
+          joined_at: string
+          member_id: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }[]
+      }
+      my_access: {
+        Args: never
+        Returns: {
+          active: boolean
+          is_platform_admin: boolean
+          plan_tier: string
+          subscription_status: string
+          via: string | null
+        }[]
+      }
+      verify_cron_secret: { Args: { _secret: string }; Returns: boolean }
     }
     Enums: {
       app_role:
