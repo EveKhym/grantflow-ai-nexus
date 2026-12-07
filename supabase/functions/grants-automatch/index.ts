@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
 
     let companyQuery = admin
       .from("companies")
-      .select("id, owner_id, name, entity_type, mission, programs, target_population, funding_needs, focus_categories, auto_import_enabled, auto_import_min_score")
+      .select("id, owner_id, name, entity_type, niche, mission, programs, target_population, funding_needs, focus_categories, auto_import_enabled, auto_import_min_score")
       .eq("auto_import_enabled", true)
       .limit(MAX_COMPANIES);
     if (onlyCompanyId) companyQuery = companyQuery.eq("id", onlyCompanyId);
@@ -154,6 +154,7 @@ Deno.serve(async (req) => {
         `Name: ${scrub(company.name, 200)}`,
         `Entity type: ${company.entity_type}`,
         `Maps to eligibility categories: ${(ENTITY_TO_CATEGORY[company.entity_type] ?? ["other"]).join(", ")}`,
+        `Required grant niche: ${scrub(company.niche, 200) || "unspecified"}`,
         `Focus categories: ${(company.focus_categories ?? []).join(", ") || "unspecified"}`,
         `Mission: ${scrub(company.mission, 1500) || "unspecified"}`,
         `Programs: ${scrub(company.programs, 1500) || "unspecified"}`,

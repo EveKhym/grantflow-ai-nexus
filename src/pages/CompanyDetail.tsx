@@ -14,14 +14,18 @@ import { CompanyTeam } from "@/components/CompanyTeam";
 import { CompanyGrantsList } from "@/components/CompanyGrantsList";
 import { AutoImportSettings } from "@/components/AutoImportSettings";
 import { ApplicantProfileEditor } from "@/components/ApplicantProfileEditor";
+import { BusinessProfileReview } from "@/components/BusinessProfileReview";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { useCompanyRole } from "@/hooks/useCompanyRole";
+import { canEditBusinessProfile } from "@/lib/businessProfile";
 
 export default function CompanyDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { refresh } = useCompanies();
+  const { role, loading: roleLoading } = useCompanyRole(id);
   const [company, setCompany] = useState<Company | null>(null);
   const [loading, setLoading] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
@@ -112,6 +116,7 @@ export default function CompanyDetail() {
           <Card>
             <CardContent className="grid md:grid-cols-2 gap-x-6 gap-y-4 p-6 text-sm">
               <Field label="Founder / owner" value={company.founder_name} />
+              <Field label="EIN" value={company.ein} />
               <Field label="Contact email" value={company.contact_email} />
               <Field label="Phone" value={company.phone} />
               <Field label="Website" value={company.website} link />
@@ -122,6 +127,15 @@ export default function CompanyDetail() {
               <Field label="Funding needs" value={company.funding_needs} />
             </CardContent>
           </Card>
+          <BusinessProfileReview
+            companyId={company.id}
+            value={company.profile_data}
+            niche={company.niche}
+            ein={company.ein}
+            canEdit={!roleLoading && canEditBusinessProfile(role)}
+            onEdit={() => setEditOpen(true)}
+            onSaved={load}
+          />
           <AutoImportSettings
             companyId={company.id}
             enabled={company.auto_import_enabled ?? true}

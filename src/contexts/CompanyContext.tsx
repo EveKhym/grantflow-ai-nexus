@@ -22,6 +22,7 @@ export type Company = {
   auto_import_enabled: boolean;
   auto_import_min_score: number;
   profile_kind?: string;
+  profile_data: unknown;
   created_at: string;
 };
 
