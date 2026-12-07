@@ -67,7 +67,7 @@ export function parseBusinessProfile(value: unknown): BusinessProfile | null {
     return [{
       label: source.label,
       url: source.url,
-      status: source.status,
+      status: source.status as ProfileSource["status"],
       note: typeof source.note === "string" ? source.note : undefined,
     }];
   }) : [];
