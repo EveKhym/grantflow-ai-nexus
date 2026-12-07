@@ -353,3 +353,25 @@ SELECT tests.assert(public.get_funding_opportunity(gen_random_uuid()) IS NULL, '
 SELECT tests.logout();
 SELECT tests.assert(NOT has_function_privilege('anon', 'public.get_funding_opportunity(uuid)', 'EXECUTE')
                     AND NOT has_function_privilege('anon', 'public.resolve_zip(text)', 'EXECUTE'), 'anon cannot read detail or resolve ZIPs');
+
+-- ── Contracts & Projects (Phase 4c) ─────────────────────────────────────────
+SELECT tests.assert((SELECT action FROM public.ingest_funding_opportunity('wa-webs', 'webs-1', jsonb_build_object(
+  'title', 'Temporary Staffing Services', 'opportunity_number', 'RFP-2026-011', 'provider_name', 'Washington State Lottery',
+  'provider_type', 'state_agency', 'category', 'contract', 'solicitation_type', 'rfp', 'close_date', (current_date + 20)::text,
+  'questions_due_date', (current_date + 5)::text, 'geo_scope', 'state', 'geo_states', jsonb_build_array('WA'),
+  'official_source_url', 'https://pr-webs-vendor.des.wa.gov/Search_BidDetails.aspx?ID=1', 'source_state', 'open',
+  'set_asides', jsonb_build_array('inclusion_plan'),
+  'eligibility_text', 'Open to vendors registered in WEBS; qualifications are in the solicitation documents.'), '{}'::jsonb, NULL, 'list')) = 'inserted', 'WEBS contract ingests');
+SELECT tests.assert((SELECT action FROM public.ingest_funding_opportunity('wa-webs', 'webs-2', jsonb_build_object(
+  'title', 'Conference venues', 'opportunity_number', 'RFP-2026-011', 'provider_name', 'Administrative Office of the Courts',
+  'category', 'contract', 'source_state', 'open'), '{}'::jsonb, NULL, 'list')) = 'inserted',
+  'same solicitation number at a different agency is a different contract');
+SELECT tests.assert((SELECT opportunity_kind = 'contract' AND solicitation_type = 'rfp' AND verification_status = 'verified_open'
+                       AND questions_due_date IS NOT NULL FROM public.funding_opportunities WHERE title = 'Temporary Staffing Services'),
+  'contract kind derived, solicitation facts stored, official source verified');
+SELECT tests.login('00000000-0000-0000-0000-0000000000f1');
+SELECT tests.assert((public.search_funding_opportunities(_kinds => ARRAY['contract'], _states => ARRAY['WA'])) -> 'items' @> '[{"title":"Temporary Staffing Services","opportunity_kind":"contract","solicitation_type":"rfp"}]',
+  'Contracts tab finds the WA solicitation');
+SELECT tests.assert(NOT ((public.search_funding_opportunities(_kinds => ARRAY['grant'], _limit => 100)) -> 'items' @> '[{"opportunity_kind":"contract"}]'),
+  'Grants tab excludes contracts');
+SELECT tests.logout();

@@ -268,7 +268,7 @@ It handles RFPs, RFQs, tenders, invitations to bid, sources sought and RFIs.
 - CelluRae Health.
 - Quaint Management & Staffing.
 
-Use verified business information only and never fabricate. Profiles are built from facts the founder has supplied. Unknown facts stay unknown, and the founder confirms them in checklist C7.
+Use verified business information only and never fabricate. Official websites: sweetprivatecare.org, pathwaysofhope.life, quaintmanagement.com, synthbridgeai.com (branding and printing, promotional products, school and sports uniforms, scrubs and professional apparel, marketing, consulting, AI solutions, automation, digital systems, professional development and corporate training) and cellurae.com (screening, specimen collection, workforce compliance, diagnostic collection and wellness; the site must be checked for active vs planned services). These profiles also test the **AI Business Profile Assistant** that subscribers will use. NAICS and PSC codes are recommended from authoritative datasets. EIN, UBI, UEI, CAGE, revenue, certifications, licenses and capabilities are never invented; missing facts are marked as needing founder confirmation. Profiles are built from facts the founder has supplied. Unknown facts stay unknown, and the founder confirms them in checklist C7.
 
 **9.7 Quality controls.**
 - A feature is never marked complete without working, tested functionality.
