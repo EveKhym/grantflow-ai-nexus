@@ -2,7 +2,7 @@
 
 This is the single source of truth for **approved requirements**. Anything recorded here as approved stays approved unless the founder changes it. Add new requirements as they arrive. Never delete one silently: mark it *superseded* and give the date.
 
-Sources: **[F1]** founder brief (2026-12-07, session 1) · **[F2]** founder instruction (2026-12-07, session 1, persistence and phase execution) · **[R]** original Lovable build spec in `README.md` (still binding unless superseded) · **[X1]** founder spec "Nationwide Funding Intelligence Expansion and Data Quality Requirements" (2026-12-07, session 1): an extension of the approved production specification, recorded in §8.
+Sources: **[F1]** founder brief (2026-12-07, session 1) · **[F2]** founder instruction (2026-12-07, session 1, persistence and phase execution) · **[R]** original Lovable build spec in `README.md` (still binding unless superseded) · **[X1]** founder spec "Nationwide Funding Intelligence Expansion and Data Quality Requirements" (2026-12-07, session 1): an extension of the approved production specification, recorded in §8. · **[X2]** founder Funding & Opportunity OS instruction (2026-12-07), recorded in §9 · **[X3]** founder instruction "alternative discovery, email intelligence, manual import, source partnerships, application preparation" (2026-12-07), recorded in §10.
 
 ---
 
@@ -86,6 +86,13 @@ Sources: **[F1]** founder brief (2026-12-07, session 1) · **[F2]** founder inst
 | D15 | [X1] Automated fetching respects robots.txt (e.g. data.ca.gov disallows `/api/`, so the published CSV is used) and sites that refuse automated access (FedEx 403, Hello Alice 429) are registered as *blocked*, never worked around. | 2026-12-07 |
 | D16 | [X1] Subscriber search shows only provider-confirmed listings by default (verified open, upcoming, rolling, deadline changed). Pending, incomplete, expired and closed listings appear only when explicitly requested, and are labelled. | 2026-12-07 |
 | D13 | Cloud dev-session network: a personal environment `grantflow-ai-nexus` allows read access to official free US-government APIs for live adapter tests. Production ingestion runs in Supabase edge functions, which aren't affected by this. | 2026-12-07 |
+| D17 | [X2] Every profile is an **organization or an individual** (`companies.profile_kind`). Individuals are never asked for business registrations. *(Recorded retroactively; used since Phase 6.)* | 2026-12-07 |
+| D18 | [X2] Founder and test profiles hold only founder-stated facts or facts quoted from the official website. Identifiers, revenue, certifications, licenses and ownership stay unconfirmed until the person confirms them. *(Recorded retroactively.)* | 2026-12-07 |
+| D19 | [X2] Every profile field keeps its provenance (`field_provenance`: founder-stated, website quote, AI suggestion, confirmed). Unconfirmed AI suggestions never count in eligibility. *(Recorded retroactively.)* | 2026-12-07 |
+| D20 | [X3] **robots.txt permission alone is not authorization.** An enabled source must record an `authorization_basis` (government public notice, open-data licence, API terms, written permission, commercial licence, or facts-with-link curation), and its redistribution terms must not be prohibited, private-use-only or awaiting permission. The database enforces this (`funding_sources_authorization_gate`). Requests for feeds or permission are drafted in the Source registry and sent only by a person. *(Migration `20261207242000` and test 090 call this "D17"; it is D20.)* | 2026-12-07 |
+| D21 | [X3] **Private opportunities** (pasted, uploaded, linked or forwarded by a subscriber) live in `private_opportunities`, are visible only to that organization's members, and never enter the shared catalog or search. They link to a catalog listing when one matches. | 2026-12-07 |
+| D22 | [X3] Imported text is **data, never instructions.** Facts are extracted by rules first; AI only fills gaps with verbatim quotes, and rule values win. Sentences that read like instructions to an AI are dropped from extraction, quotes, requirements and drafting prompts, with a warning. URLs are fetched once with an honest User-Agent and robots.txt; logins, 401/403/429, CAPTCHAs and private addresses are refused, never worked around. | 2026-12-07 |
+| D23 | [X3] **Application approval is server-owned.** Only `approve_application` (Owner/Admin/Grant Manager) records it, after deterministic eligibility, deadline and blocked-item checks and an explicit acknowledgement of each open mandatory item. Any later edit withdraws it (content hash). A prepared application can't be marked Submitted without a current approval. Synara never submits on anyone's behalf; it shows only the official route (an email address only when the official text states it). | 2026-12-07 |
 
 ## 7. Pending founder decisions
 These are tracked in `FOUNDER_ACTION_CHECKLIST.md`: billing provider (Stripe or GoHighLevel), pricing confirmation, testimonials, staging project, credentials, domain, and the production specification.
@@ -274,3 +281,69 @@ Use verified business information only and never fabricate. Official websites: s
 - A feature is never marked complete without working, tested functionality.
 - No live billing, no merge to `main` and no production infrastructure change without approval.
 - Interrupt the founder only for credentials, authorization, payment, licensing approval or a production release decision.
+
+## 10. Authorized alternative discovery, private intake and application preparation [X3] (approved 2026-12-07)
+
+### 10.1 Alternative opportunity discovery
+Where a procurement portal restricts automated access, it is never bypassed. Authorized routes, in order of preference:
+- official APIs and public data feeds;
+- authorized web-search APIs (paid; checklist D);
+- publicly indexed official solicitation announcements and official PDF documents;
+- authorized RSS feeds;
+- procurement notification emails and grant newsletters forwarded by subscribers;
+- direct provider partnerships;
+- licensed commercial data;
+- subscriber-submitted URLs and documents.
+
+robots.txt permission alone is not authorization for commercial collection or redistribution (D20).
+
+### 10.2 Opportunity email intelligence (optional per organization)
+Each organization can turn on a private forwarding address (`opps+<token>@<INTAKE_EMAIL_DOMAIN>`). The system:
+- classifies grant and procurement notices;
+- extracts title, number, issuer, deadline, instructions and official links;
+- reads PDF, DOCX and TXT attachments (at most 5, 10 MB each);
+- detects duplicates;
+- assesses eligibility per organization;
+- includes new private opportunities in the daily briefing.
+
+Safeguards:
+- **Senders:** only team members' addresses or listed senders are accepted.
+- **Webhooks:** they are signature-verified with replay protection.
+- **Prompt injection:** email content is data only (D22).
+- **Privacy:** private opportunities stay out of the shared catalog (D21).
+
+Connecting a mailbox by OAuth is prepared, not built (third-party security assessment required; checklist D).
+
+### 10.3 Manual opportunity import
+Subscribers can paste a URL or text, or upload an announcement, RFP, RFQ, IFB or solicitation (PDF, DOCX, TXT). Synara:
+- extracts what is stated (each fact with its sentence);
+- identifies requirements;
+- assesses eligibility deterministically;
+- lists missing documents;
+- starts an application.
+
+This works whether or not the opportunity is in the catalog.
+
+### 10.4 Source partnership management
+The source registry records, for each source:
+- issuer and official website;
+- procurement portal;
+- public data, API and email notification availability;
+- vendor registration requirements;
+- licensing and redistribution terms;
+- authorization basis;
+- partnership contact;
+- integration status;
+- last verification date.
+
+Draft requests for data feeds or written permission are generated for admins. They are never sent by the system; a person approves, sends and records the reply.
+
+### 10.5 Application preparation (priority; not blocked by source coverage)
+- grant and contract proposal drafting, including the capability statement;
+- budget and pricing;
+- a compliance matrix and missing-document checklist;
+- official instructions, with direct-to-source application links;
+- submission email shown only when quoted from the official text;
+- exportable package (print/PDF, Markdown, CSV);
+- human approval before anything is marked submitted (D23).
+

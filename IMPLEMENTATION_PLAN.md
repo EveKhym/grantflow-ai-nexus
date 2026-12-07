@@ -112,9 +112,13 @@ Fixes audit findings S1–S7. Small diff, large risk reduction.
 - Daily personalized briefing and a "ready to apply" list.
 - Job monitoring, retries, dead-letter, alerting, and cost controls (per-day AI and API budgets).
 
-## Phase 8 — Application preparation and tracking [§9.4, §8.11]
-- Requirements extraction → gap analysis → missing-document checklist → answers → proposal and budget → completeness review → export (DOCX/PDF).
-- Application tracking in the pipeline. Verification is re-checked before preparation and before submission. A human approval gate applies, and Synara never auto-submits.
+## Phase 8 — Application preparation and tracking [§9.4, §8.11, §10] ✅ core done 2026-12-07
+- ✅ Private opportunities: import by link, document or pasted text; email forwarding address (needs B2); duplicates; deterministic eligibility; never in the shared catalog (D21, D22).
+- ✅ Requirements: eligibility rows, listed documents, quoted solicitation requirements, deadline, optional AI pass with verbatim quotes → compliance matrix and missing-document checklist.
+- ✅ Grant and contract drafting sections (incl. capability statement, technical approach, pricing narrative), budget/pricing with ceiling warning, official submission route.
+- ✅ Approval gate (D23) and export (print/PDF, Markdown, compliance CSV).
+- ✅ Source partnership registry and outreach drafts (D20).
+- Next: DOCX export; a "questions/answers" step for application forms; re-verifying a catalog listing's status right before approval (today: date-based status + link check); notification when a forwarded notice matches.
 
 ## Phase 9 — Accounts, subscriptions and billing verification
 - `accounts`/seats, usage quotas and a billing page.

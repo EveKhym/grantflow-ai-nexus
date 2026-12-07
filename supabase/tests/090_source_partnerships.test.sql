@@ -1,4 +1,4 @@
--- Source partnership registry: an authorization basis beyond robots.txt for every enabled source (D17), outreach drafts
+-- Source partnership registry: an authorization basis beyond robots.txt for every enabled source (D20; the migration comment calls it D17), outreach drafts
 -- that are never sent by the system, admin-only access.
 SET client_min_messages = warning;
 
