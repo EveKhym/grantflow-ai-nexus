@@ -339,3 +339,17 @@ SELECT tests.assert(public.resolve_zip('98004-1234') ->> 'zip' = '98004', 'ZIP+4
 SELECT tests.assert(public.resolve_zip('00000') IS NULL AND public.resolve_zip('abc') IS NULL, 'unknown ZIP resolves to nothing');
 SELECT tests.assert(jsonb_array_length(public.resolve_zip('30005') -> 'counties') >= 1, 'multi-county ZIPs list all counties');
 SELECT tests.logout();
+
+-- ── Detail read (Phase 5) ───────────────────────────────────────────────────
+SELECT tests.login('00000000-0000-0000-0000-0000000000f1');
+SELECT tests.assert((SELECT public.get_funding_opportunity(id) #>> '{opportunity,title}' FROM public.funding_opportunities
+                      WHERE opportunity_number = 'USDA-RBDG-2027') IS NOT NULL, 'subscriber reads the detail record');
+SELECT tests.assert((SELECT NOT (public.get_funding_opportunity(id) -> 'opportunity' ?| ARRAY['search_tsv','dedupe_key','primary_source_id'])
+                       FROM public.funding_opportunities WHERE opportunity_number = 'USDA-RBDG-2027'), 'detail hides internal columns');
+SELECT tests.assert((SELECT jsonb_array_length(public.get_funding_opportunity(id) -> 'sources') >= 1
+                       AND NOT (public.get_funding_opportunity(id) #> '{sources,0}' ? 'raw')
+                       FROM public.funding_opportunities WHERE opportunity_number = 'USDA-RBDG-2027'), 'detail lists provenance without raw payloads');
+SELECT tests.assert(public.get_funding_opportunity(gen_random_uuid()) IS NULL, 'unknown id returns nothing');
+SELECT tests.logout();
+SELECT tests.assert(NOT has_function_privilege('anon', 'public.get_funding_opportunity(uuid)', 'EXECUTE')
+                    AND NOT has_function_privilege('anon', 'public.resolve_zip(text)', 'EXECUTE'), 'anon cannot read detail or resolve ZIPs');

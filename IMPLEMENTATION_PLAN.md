@@ -67,7 +67,7 @@ Fixes audit findings S1–S7. Small diff, large risk reduction.
 - `discovery-run` edge function: iterates enabled sources by schedule, with a lease, retries, rate limits and incremental cursors. `link-check` worker. Cron schedules.
 - Admin **source coverage dashboard**: counts by status/category/state, freshness, errors, enable/disable (§8.14).
 
-## Phase 5 — Discover search and complete detail pages [priorities 3, 4, 15]
+## Phase 5 — Discover search and complete detail pages [priorities 3, 4, 15] — ✅ done 2026-12-07
 - Discover page:
   - Keyword, ZIP (geocoded to state/county/city through the Census geocoder, D6), city, county, state, industry/NAICS, applicant type, category, amount, deadline, status, source category.
   - Sorting and pagination.

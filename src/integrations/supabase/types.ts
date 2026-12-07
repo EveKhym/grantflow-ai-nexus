@@ -768,6 +768,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_funding_opportunity: { Args: { _id: string }; Returns: Json }
       my_access: {
         Args: never
         Returns: {
@@ -777,6 +778,37 @@ export type Database = {
           subscription_status: string
           via: string | null
         }[]
+      }
+      resolve_zip: { Args: { _zip: string }; Returns: Json }
+      search_funding_opportunities: {
+        Args: {
+          _amount_min?: number
+          _applicant_types?: string[]
+          _categories?: string[]
+          _city?: string
+          _county_fips?: string
+          _deadline_before?: string
+          _include_national?: boolean
+          _industries?: string[]
+          _limit?: number
+          _naics?: string
+          _offset?: number
+          _provider_types?: string[]
+          _q?: string
+          _sort?: string
+          _source_categories?: string[]
+          _states?: string[]
+          _statuses?: string[]
+        }
+        Returns: Json
+      }
+      submit_opportunity_lead: {
+        Args: { _notes?: string; _title?: string; _url: string }
+        Returns: string
+      }
+      submit_opportunity_report: {
+        Args: { _details?: string; _opportunity_id: string; _reason: string }
+        Returns: string
       }
       verify_cron_secret: { Args: { _secret: string }; Returns: boolean }
     }

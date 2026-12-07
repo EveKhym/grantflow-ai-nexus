@@ -57,5 +57,8 @@ SQL
 }
 export OUT; export -f load
 INSERTED_USER=$(cat /proc/sys/kernel/random/uuid)
-bash "$ROOT/scripts/db-test.sh" bash -c "psql -q -X -c \"INSERT INTO auth.users (id, email, email_confirmed_at) VALUES ('$INSERTED_USER', 'live-check@example.invalid', now())\"; load"
+# AFTER_LOAD (optional) runs against the loaded database, e.g. the UI evidence run:
+#   AFTER_LOAD="node scripts/ui-e2e-discover.mjs /tmp/shots" scripts/live-catalog-check.sh
+export E2E_USER_ID="$INSERTED_USER"
+bash "$ROOT/scripts/db-test.sh" bash -c "psql -q -X -c \"INSERT INTO auth.users (id, email, email_confirmed_at) VALUES ('$INSERTED_USER', 'live-check@example.invalid', now())\"; load; ${AFTER_LOAD:-true}"
 rm -rf "$OUT"

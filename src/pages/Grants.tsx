@@ -53,8 +53,8 @@ export default function Grants() {
     <div className="space-y-6 max-w-7xl">
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-serif text-3xl font-semibold">Grant Discovery</h1>
-          <p className="text-muted-foreground text-sm mt-1">Find, add, and track funding opportunities.</p>
+          <h1 className="font-serif text-3xl font-semibold">My Grants</h1>
+          <p className="text-muted-foreground text-sm mt-1">Opportunities your companies are tracking. Find new ones in <Link to="/discover" className="text-primary underline">Discover Funding</Link>.</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setImportOpen(true)}>

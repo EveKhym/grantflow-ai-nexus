@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard, Building2, FileLock2, Search, Workflow, CheckSquare, Users, Settings, ShieldCheck, Sparkles, BarChart3, ArrowUpRight,
+  LayoutDashboard, Building2, Compass, FileLock2, Search, Workflow, CheckSquare, Users, Settings, ShieldCheck, Sparkles, BarChart3, ArrowUpRight,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -17,7 +17,8 @@ const mainItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Companies", url: "/companies", icon: Building2 },
   { title: "Document Vault", url: "/vault", icon: FileLock2 },
-  { title: "Grant Discovery", url: "/grants", icon: Search },
+  { title: "Discover Funding", url: "/discover", icon: Compass },
+  { title: "My Grants", url: "/grants", icon: Search },
   { title: "Pipeline", url: "/pipeline", icon: Workflow },
   { title: "Tasks", url: "/tasks", icon: CheckSquare },
 ];

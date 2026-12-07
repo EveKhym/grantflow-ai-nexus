@@ -2,7 +2,7 @@
 
 Branch: `claude/magical-wozniak-79hhdt` (from `main` @ `ffa1677`). **Nothing is merged to `main`.** Production and the Lovable app are untouched until the founder approves (checklist A1).
 
-## Status: Phases 0–4 done. The catalog runs four independent source categories (federal, state, corporate, individual). Next: Phase 5 Discover UI.
+## Status: Phases 0–5 done. Subscribers can search the verified catalog by ZIP, state, county, city, applicant type and source, and open full detail pages. Next: foundation/healthcare curation, admin coverage dashboard, Phase 6.
 
 | Date | Phase | Item | Status / evidence |
 |---|---|---|---|
@@ -20,8 +20,13 @@ Branch: `claude/magical-wozniak-79hhdt` (from `main` @ `ffa1677`). **Nothing is 
 
 | 2026-12-07 | 4b | California Grants Portal adapter (state), curated official-page monitor with marker verification and monthly-deadline extraction, robots.txt support, CSV parser. Candidate and commercial sources registered with honest statuses. Default search shows verified listings only (D16). | ✅ 21 Deno tests, `020_catalog.test.sql` |
 | 2026-12-07 | 4b | **Live evidence**: federal 1,351, state 155 (124 rolling, 27 verified open, 4 upcoming), corporate 3, individual 1. All 4 curated programs confirmed against live official pages. Acceptance on real data: **#1** WA small business, King County shows nationwide corporate programs (Amber Grant, NASE) and federal programs, with California-only programs excluded; **#3/#7** FCA artist grant for individuals with no SAM.gov; **#8** private grants with registrations not applicable; **#9** Walmart FY27 expired with its reason; **#13** Amber Grant $15 fee disclosed as info, risk "none". | ✅ |
+| 2026-12-07 | 5 | ZIP search: Census 2020 ZCTA→county relationship file (public domain, 33,791 ZIPs, 3,235 counties) in `geo_zcta_counties` with `resolve_zip()`. `get_funding_opportunity()` detail read (invoker, RLS, hides internal columns and raw payloads). | ✅ `020_catalog.test.sql` (98004 → King County WA, ZIP+4, unknown ZIP, anon denied) |
+| 2026-12-07 | 5 | UI: **Discover Funding** (`/discover`: keyword, ZIP, state, city, applicant type, source category, funding type, minimum award, deadline, nationwide toggle, opt-in for unconfirmed listings, sorting, paging, shareable URL filters, honest coverage notice) and **opportunity detail** (`/discover/:id`: status with reason, award, deadline with time zone and change history, completeness with missing fields, eligibility, registrations, how to apply, fee, matching, contacts, warnings vs informational flags, provenance, verification history, Report Incorrect Information, Save to pipeline). Unknown, not published and not applicable are shown differently. Only http(s) links are rendered. "Grant Discovery" renamed "My Grants". | ✅ 7 vitest tests (`src/test/catalog.test.ts`) |
+| 2026-12-07 | 5 | **UI evidence on live data** (`AFTER_LOAD="node scripts/ui-e2e-discover.mjs <dir>" scripts/live-catalog-check.sh`): built app in Chromium as a signed-in subscriber, with every Supabase call answered by the real SQL functions on the live-loaded local DB (nothing reaches production). **17/17 checks pass**: 792 confirmed listings by default; ZIP 98004 → King County WA (state WA, county 53033 sent); WA small-business results include Amber Grant/NASE and no California-only programs (#1); individuals find the FCA artist grant (#3); Amber Grant detail shows the $15 fee as information, not a warning (#13); federal detail lists SAM.gov and Grants.gov provenance; a report is stored under the reporter's account (§8.15); Walmart FY27 shows Expired (#9); no page errors. The run caught a card that said "Closed" while the status said open (time-zone edge); fixed and unit-tested. | ✅ |
 
 ## Known limitations / follow-ups
+- Discover is available to every signed-in user who passes the existing subscription gate; plan-based limits come with billing (Phase 9).
+- Admin review screen for submitted reports and leads comes with the coverage dashboard.
 - When RLS silently updates 0 rows (e.g. for viewers), the UI should say "no permission" instead of showing success. This is tracked for Phase 5 UI work.
 - Dev-only `npm audit` findings remain (esbuild via vite 5, vitest). Production dependencies are clean.
 - `bun.lockb` can't be regenerated here because Lovable's private mirror returns 403. Lovable regenerates it on sync.
@@ -30,7 +35,6 @@ Branch: `claude/magical-wozniak-79hhdt` (from `main` @ `ffa1677`). **Nothing is 
 ## Next up
 1. Curate verified **private/community foundation** programs for nonprofits (acceptance #2) and healthcare programs (#5); add more state portals.
 2. Admin source coverage dashboard (§8.14).
-3. Phase 5: Discover search UI (ZIP via Census geocoder, city, county, state, industry) and the complete detail page with status, completeness, flags and Report Incorrect Information.
 3. Phase 6: applicant profiles (individuals without a company), Funding Readiness Center, deterministic eligibility checklist.
 
 ## Release gate reminder (§8.15/§8.16)

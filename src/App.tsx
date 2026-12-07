@@ -23,6 +23,8 @@ const Companies = lazy(() => import("./pages/Companies"));
 const CompanyDetail = lazy(() => import("./pages/CompanyDetail"));
 const Vault = lazy(() => import("./pages/Vault"));
 const Grants = lazy(() => import("./pages/Grants"));
+const Discover = lazy(() => import("./pages/Discover"));
+const OpportunityDetail = lazy(() => import("./pages/OpportunityDetail"));
 const GrantDetail = lazy(() => import("./pages/GrantDetail"));
 const Pipeline = lazy(() => import("./pages/Pipeline"));
 const Tasks = lazy(() => import("./pages/Tasks"));
@@ -59,6 +61,8 @@ const App = () => (
               <Route path="/companies" element={<Companies />} />
               <Route path="/companies/:id" element={<CompanyDetail />} />
               <Route path="/vault" element={<Vault />} />
+              <Route path="/discover" element={<Discover />} />
+              <Route path="/discover/:id" element={<OpportunityDetail />} />
               <Route path="/grants" element={<Grants />} />
               <Route path="/grants/:id" element={<GrantDetail />} />
               <Route path="/pipeline" element={<Pipeline />} />
