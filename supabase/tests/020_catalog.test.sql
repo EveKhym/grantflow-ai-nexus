@@ -8,11 +8,11 @@ INSERT INTO auth.users (id, email, email_confirmed_at) VALUES
   ('00000000-0000-0000-0000-0000000000f2', 'gil@example.com',  now());
 
 -- Fixture sources in independent categories
-INSERT INTO public.funding_sources (slug, name, category, access_method, trust_level, licensing_status, technical_status, ingestion_enabled, jurisdiction_states) VALUES
-  ('fixture-wa-commerce', 'Fixture: WA state program page', 'state', 'official_page', 'official', 'permitted_by_terms', 'ok', true, '{WA}'),
-  ('fixture-foundation', 'Fixture: community foundation page', 'foundation', 'official_page', 'official', 'permitted_by_terms', 'ok', true, '{}'),
-  ('fixture-corporate', 'Fixture: corporate small-business grant page', 'corporate', 'official_page', 'official', 'permitted_by_terms', 'ok', true, '{}'),
-  ('fixture-unreviewed', 'Fixture: unreviewed aggregator', 'commercial_database', 'licensed_database', 'lead', 'not_reviewed', 'not_tested', false, '{}');
+INSERT INTO public.funding_sources (slug, name, category, access_method, trust_level, licensing_status, technical_status, ingestion_enabled, jurisdiction_states, authorization_basis, redistribution) VALUES
+  ('fixture-wa-commerce', 'Fixture: WA state program page', 'state', 'official_page', 'official', 'permitted_by_terms', 'ok', true, '{WA}', 'government_public_notice', 'facts_with_link'),
+  ('fixture-foundation', 'Fixture: community foundation page', 'foundation', 'official_page', 'official', 'permitted_by_terms', 'ok', true, '{}', 'written_permission', 'permitted'),
+  ('fixture-corporate', 'Fixture: corporate small-business grant page', 'corporate', 'official_page', 'official', 'permitted_by_terms', 'ok', true, '{}', 'written_permission', 'permitted'),
+  ('fixture-unreviewed', 'Fixture: unreviewed aggregator', 'commercial_database', 'licensed_database', 'lead', 'not_reviewed', 'not_tested', false, '{}', 'none', 'unknown');
 
 -- ── Ingestion gate (D8) ─────────────────────────────────────────────────────
 DO $$ BEGIN
@@ -82,8 +82,8 @@ SELECT tests.assert((SELECT action FROM public.ingest_funding_opportunity('grant
   'registrations_required', jsonb_build_array('sam', 'uei', 'grants_gov'), 'source_state', 'open'))) = 'unchanged', 'identical re-ingest unchanged');
 
 -- ── #11 Duplicates across sources: a lead with the same opportunity number merges, without overwriting official data ──
-INSERT INTO public.funding_sources (slug, name, category, access_method, trust_level, licensing_status, technical_status, ingestion_enabled)
-VALUES ('fixture-newsletter', 'Fixture: newsletter', 'federal', 'newsletter', 'lead', 'permitted_by_terms', 'ok', true);
+INSERT INTO public.funding_sources (slug, name, category, access_method, trust_level, licensing_status, technical_status, ingestion_enabled, authorization_basis, redistribution)
+VALUES ('fixture-newsletter', 'Fixture: newsletter', 'federal', 'newsletter', 'lead', 'permitted_by_terms', 'ok', true, 'written_permission', 'facts_with_link');
 SELECT tests.assert((SELECT action FROM public.ingest_funding_opportunity('fixture-newsletter', 'nl-7', jsonb_build_object(
   'title', 'USDA rural grant (newsletter copy)', 'opportunity_number', 'usda rbdg 2027', 'amount_max', 9999999,
   'contact_email', 'rd.grants@usda.gov'))) = 'merged', 'duplicate merged across sources');
