@@ -34,6 +34,7 @@ const Settings = lazy(() => import("./pages/Settings"));
 const AdminOrgs = lazy(() => import("./pages/AdminOrgs"));
 const AdminSources = lazy(() => import("./pages/AdminSources"));
 const AdminBilling = lazy(() => import("./pages/AdminBilling"));
+const AdminCoverage = lazy(() => import("./pages/AdminCoverage"));
 const Imports = lazy(() => import("./pages/Imports"));
 const ImportDetail = lazy(() => import("./pages/ImportDetail"));
 const ApplicationPackage = lazy(() => import("./pages/ApplicationPackage"));
@@ -82,6 +83,7 @@ const App = () => (
               <Route path="/admin/organizations" element={<AdminOrgs />} />
               <Route path="/admin/sources" element={<AdminSources />} />
               <Route path="/admin/billing" element={<AdminBilling />} />
+              <Route path="/admin/coverage" element={<AdminCoverage />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

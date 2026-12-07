@@ -135,6 +135,15 @@ function SourceDetail({ s, onChanged }: { s: Source; onChanged: () => void }) {
         <div><span className="text-muted-foreground">Technical: </span>{label(s.technical_status)}{s.technical_notes ? ` — ${s.technical_notes}` : ""}</div>
         {s.required_secret && <div><span className="text-muted-foreground">Needs secret: </span><code>{s.required_secret}</code></div>}
         {s.last_error && <div className="text-destructive text-xs">Last error: {s.last_error}</div>}
+        <div className="pt-2">
+          <Button size="sm" variant={s.ingestion_enabled ? "outline" : "default"} data-testid={`toggle-${s.slug}`} onClick={async () => {
+            const { error } = await supabase.rpc("set_source_enabled", { _slug: s.slug, _enabled: !s.ingestion_enabled });
+            if (error) { toast.error(error.message); return; }
+            toast.success(s.ingestion_enabled ? "Collection switched off" : "Collection switched on; it runs with the next hourly job");
+            onChanged();
+          }}>{s.ingestion_enabled ? "Stop collecting" : "Start collecting"}</Button>
+          <p className="text-xs text-muted-foreground mt-1">Only sources with a recorded authorization basis and permitted redistribution can be switched on.</p>
+        </div>
       </div>
       <div className="space-y-3">
         <div className="flex gap-2 items-center">

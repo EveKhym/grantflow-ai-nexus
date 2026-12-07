@@ -1092,6 +1092,8 @@ export type Database = {
       match_opportunities: { Args: { _company_id: string; _kinds?: string[]; _limit?: number }; Returns: Json }
       my_briefing_schedule: { Args: never; Returns: Json }
       my_billing: { Args: never; Returns: Json }
+      coverage_report: { Args: never; Returns: Json }
+      set_source_enabled: { Args: { _slug: string; _enabled: boolean }; Returns: Json }
       grant_entitlement: { Args: { _email: string; _plan_tier: string; _reason: string; _expires_at?: string | null }; Returns: string }
       revoke_entitlement: { Args: { _user_id: string }; Returns: undefined }
       admin_entitlements: {
