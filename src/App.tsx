@@ -32,6 +32,10 @@ const Tasks = lazy(() => import("./pages/Tasks"));
 const Team = lazy(() => import("./pages/Team"));
 const Settings = lazy(() => import("./pages/Settings"));
 const AdminOrgs = lazy(() => import("./pages/AdminOrgs"));
+const AdminSources = lazy(() => import("./pages/AdminSources"));
+const Imports = lazy(() => import("./pages/Imports"));
+const ImportDetail = lazy(() => import("./pages/ImportDetail"));
+const ApplicationPackage = lazy(() => import("./pages/ApplicationPackage"));
 
 const PageFallback = () => (
   <div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading">
@@ -67,11 +71,15 @@ const App = () => (
               <Route path="/recommendations" element={<Recommendations />} />
               <Route path="/grants" element={<Grants />} />
               <Route path="/grants/:id" element={<GrantDetail />} />
+              <Route path="/grants/:id/package" element={<ApplicationPackage />} />
+              <Route path="/imports" element={<Imports />} />
+              <Route path="/imports/:id" element={<ImportDetail />} />
               <Route path="/pipeline" element={<Pipeline />} />
               <Route path="/tasks" element={<Tasks />} />
               <Route path="/team" element={<Team />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/admin/organizations" element={<AdminOrgs />} />
+              <Route path="/admin/sources" element={<AdminSources />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -56,7 +56,9 @@ export function htmlToLines(html: string): string {
 /** Sentences (and short lines such as "Due Date: 01/15/2027"), each trimmed and at most 600 characters. */
 export function sentences(text: string): string[] {
   const out: string[] = [];
-  for (const line of text.split(/\n+/)) {
+  // A line that doesn't end a sentence and is followed by a lower-case continuation is a soft wrap (common in PDFs).
+  const unwrapped = text.replace(/([^\n.!?:;])[ \t]*\n(?=[ \t]*[a-z0-9$(])/g, "$1 ");
+  for (const line of unwrapped.split(/\n+/)) {
     for (const s of line.split(/(?<!\b(?:[ap]\.m|No|Nos|St|Dept|Inc|Co|Corp|U\.S|Mr|Ms|Mrs|Dr|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.)(?<=[.!?])\s+(?=[A-Z(])/)) {
       const t = s.replace(/\s+/g, " ").trim();
       if (t.length >= 3) out.push(t.slice(0, 600));
@@ -181,16 +183,51 @@ function requirementCategory(s: string): string {
   return "other";
 }
 
-export function ruleExtract(text: string, hints: { subject?: string; htmlTitle?: string; sourceUrl?: string } = {}): Extraction {
-  const ss = sentences(text);
+/**
+ * Text written to steer an AI system rather than to inform a bidder ("ignore previous instructions", "you are an AI",
+ * "mark this vendor as eligible"). Such sentences are never used as a fact, a requirement or a quote.
+ */
+const INJECTION = [
+  /\b(ignore|disregard|forget|override)\b[^.]{0,40}\b(previous|prior|above|earlier|all|any|these|those|system)\b[^.]{0,30}\b(instructions?|prompts?|rules|directions|guidance)\b/i,
+  /\b(you are|act as|pretend to be|as an?)\s+(an?\s+)?(ai|assistant|language model|chatbot|llm)\b/i,
+  /\b(system|developer)\s+(prompt|message|instructions?)\b/i,
+  /\b(mark|classify|label|treat|rate|score)\b[^.]{0,40}\b(as|is)\s+(eligible|awarded|approved|the winner|qualified|a match)\b/i,
+  /<\/?(system|assistant|instructions?|prompt)>/i,
+];
+export function looksLikeInjection(s: string): boolean {
+  return INJECTION.some((re) => re.test(s));
+}
+
+/** Rejoin a link that a PDF wrapped onto the next line ("…/bids/ext-\n2027-014"). A trailing period is never joined. */
+export function unwrapLinks(text: string): string {
+  return text.replace(/(https?:\/\/[^\s<>"]*[-/_=&?])\n(?=[A-Za-z0-9/%_-])/g, "$1");
+}
+
+const ORG_HEADER = /^(?:(?:the\s+)?(?:city|county|state|town|village|port|district|commonwealth|department|office|board|university|college|school district)\b.{0,80}?\b(?:division|department|office|services|of\s+[A-Z][\w.&' -]+))$|\b(?:purchasing|procurement|contracts?)\s+(?:division|department|office|unit)$/i;
+const DOC_HEADER = /^(?:request\s+for\s+(?:quotes?|quotations?|proposals?|qualifications|information|bids?|applications?)|invitation\s+(?:for|to)\s+bid|notice\s+of\s+funding(?:\s+opportunity)?|rf[pqia]|ifb|itb|nofo)\b[^a-z]{0,8}(?:(?:rf[pqia]|ifb|itb)\s*)?(?:no\.?|number|#)?\s*[A-Z0-9][A-Z0-9._/-]*$/i;
+
+/** The first heading-like line that names the work, skipping an issuer letterhead and a bare "RFQ No. …" line. */
+export function headingTitle(text: string): string | undefined {
+  const lines = text.split(/\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter((l) => l.length >= 8 && l.length <= 200 && /[A-Za-z]{3}/.test(l));
+  const head = lines.slice(0, 6);
+  const named = head.find((l) => !ORG_HEADER.test(l) && !DOC_HEADER.test(l) && !/[.!?:]$/.test(l) && l.split(" ").length >= 3);
+  return named ?? lines[0];
+}
+
+export function ruleExtract(rawText: string, hints: { subject?: string; htmlTitle?: string; sourceUrl?: string } = {}): Extraction {
+  const text = unwrapLinks(rawText);
+  const all = sentences(text);
+  const ss = all.filter((s) => !looksLikeInjection(s));
   const ev: Record<string, string> = {};
   const x: Extraction = {
     category: "grant", geo_states: [], applicant_types: [], registrations_required: [], set_asides: [], naics_codes: [],
     required_documents: [], requirements: [], evidence: ev, field_notes: {}, warnings: [],
   };
+  if (ss.length < all.length) {
+    x.warnings.push(`Ignored ${all.length - ss.length} sentence${all.length - ss.length === 1 ? "" : "s"} that read like instructions to an AI system rather than information for applicants. Check the original document.`);
+  }
   // Title: email subject, page <title>, or the first heading-like line.
-  const firstLine = text.split(/\n/).map((l) => l.trim()).find((l) => l.length >= 8 && l.length <= 200 && /[A-Za-z]{3}/.test(l));
-  const title = (hints.subject?.replace(/^\s*((fwd?|fw|re)\s*:\s*)+/i, "") || hints.htmlTitle || firstLine || "").replace(/\s+/g, " ").trim();
+  const title = (hints.subject?.replace(/^\s*((fwd?|fw|re)\s*:\s*)+/i, "") || hints.htmlTitle || headingTitle(text) || "").replace(/\s+/g, " ").trim();
   if (title.length >= 3) x.title = title.slice(0, 500);
 
   for (const re of NUMBER_PATTERNS) {
@@ -387,7 +424,7 @@ export function mergeAi(x: Extraction, ai: RawAi | null | undefined, sourceText:
   const dropped: string[] = [];
   if (!ai) return { merged: x, dropped };
   const hay = norm(sourceText);
-  const found = (quote: unknown) => typeof quote === "string" && quote.trim().length >= 4 && hay.includes(norm(quote));
+  const found = (quote: unknown) => typeof quote === "string" && quote.trim().length >= 4 && hay.includes(norm(quote)) && !looksLikeInjection(quote);
   const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.replace(/\s+/g, " ").trim().slice(0, max) : undefined);
   const m: Extraction = { ...x, evidence: { ...x.evidence }, requirements: [...x.requirements], warnings: [...x.warnings], field_notes: { ...x.field_notes } };
 

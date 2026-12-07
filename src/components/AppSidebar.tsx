@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard, Building2, Compass, FileLock2, Search, Workflow, CheckSquare, Users, Settings, ShieldCheck, Sparkles, BarChart3, ArrowUpRight,
+  LayoutDashboard, Building2, Compass, FileLock2, Search, Workflow, CheckSquare, Users, Settings, ShieldCheck, Sparkles, BarChart3, ArrowUpRight, FileInput, Database,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -19,6 +19,7 @@ const mainItems = [
   { title: "Document Vault", url: "/vault", icon: FileLock2 },
   { title: "Recommendations", url: "/recommendations", icon: Sparkles },
   { title: "Discover Funding", url: "/discover", icon: Compass },
+  { title: "Import Opportunity", url: "/imports", icon: FileInput },
   { title: "My Grants", url: "/grants", icon: Search },
   { title: "Pipeline", url: "/pipeline", icon: Workflow },
   { title: "Tasks", url: "/tasks", icon: CheckSquare },
@@ -99,6 +100,14 @@ export function AppSidebar() {
                     <NavLink to="/admin/organizations">
                       <BarChart3 className="h-4 w-4" />
                       {!collapsed && <span>Org accountability</span>}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={isActive("/admin/sources")}>
+                    <NavLink to="/admin/sources">
+                      <Database className="h-4 w-4" />
+                      {!collapsed && <span>Source registry</span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

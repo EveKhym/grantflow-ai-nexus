@@ -397,6 +397,8 @@ function SaveDialog({ open, onOpenChange, opportunity: o, userId, companies, def
       required_documents: o.required_documents.length ? o.required_documents : null,
       source: "synara_catalog",
       source_opportunity_id: o.id,
+      opportunity_id: o.id,
+      application_kind: o.opportunity_kind === "contract" ? "contract" : "grant",
     }).select("id").maybeSingle();
     setBusy(false);
     if (error) {

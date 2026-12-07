@@ -2,7 +2,7 @@
 // AI-extracted requirements. The model drafts text for a person to review; it never decides eligibility, never invents
 // facts (missing facts become [bracketed placeholders]), and never promises an award.
 import type { ToolSpec } from "./ai.ts";
-import { norm } from "./intake/extract.ts";
+import { looksLikeInjection, norm } from "./intake/extract.ts";
 
 export type SectionKind = "grant" | "contract" | "both";
 export const SECTIONS: Record<string, { label: string; kind: SectionKind; prompt: string }> = {
@@ -131,6 +131,7 @@ export async function validateRequirements(raw: unknown, source: string, existin
     const text = typeof rr.text === "string" ? rr.text.replace(/\s+/g, " ").trim().slice(0, 1000) : "";
     if (quote.length < 8 || !hay.includes(norm(quote))) { dropped.push("quote not found in the source"); continue; }
     if (text.length < 3 || PROMISE.test(text)) { dropped.push("empty or promising text"); continue; }
+    if (looksLikeInjection(quote) || looksLikeInjection(text)) { dropped.push("reads like an instruction to an AI system"); continue; }
     if (have.has(norm(quote))) continue;
     have.add(norm(quote));
     accepted.push({ id: `ai:${await shortHash(quote)}`, text, category: cats.has(String(rr.category)) ? String(rr.category) : "other",

@@ -7,7 +7,7 @@ import { adminClient, requireCompanyRole, requireUser } from "../_shared/auth.ts
 import { corsHeaders, errorResponse, HttpError, isUuid, json } from "../_shared/http.ts";
 import { AI_MODEL, callTool } from "../_shared/ai.ts";
 import { EXTRACT_TOOL, type RawAi } from "../_shared/intake/extract.ts";
-import { documentText, DocumentRefused } from "../_shared/intake/documents.ts";
+import { documentText, requireReadable, DocumentRefused } from "../_shared/intake/documents.ts";
 import { FetchRefused, safeFetch } from "../_shared/intake/fetchGuard.ts";
 import { extractOpportunity } from "../_shared/intake/pipeline.ts";
 import { toPrivateRow } from "../_shared/intake/record.ts";
@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
         if (typeof body.url !== "string" || body.url.length > 2000) throw new HttpError(400, "invalid link");
         const fetched = await safeFetch(body.url);
         const doc = await documentText(fetched.bytes);
-        text = doc.text; htmlTitle = doc.htmlTitle; originUrl = fetched.finalUrl; linkOk = true;
+        text = requireReadable(doc.text); htmlTitle = doc.htmlTitle; originUrl = fetched.finalUrl; linkOk = true;
       } else if (mode === "text") {
         text = typeof body.text === "string" ? body.text.slice(0, 200_000) : "";
         if (text.replace(/\s/g, "").length < 80) throw new HttpError(400, "Paste the full announcement text (at least a few sentences).");
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
         const bytes = new Uint8Array(await blob.arrayBuffer());
         if (bytes.byteLength > MAX_UPLOAD) throw new HttpError(413, "That file is too large to import (15 MB maximum).");
         const doc = await documentText(bytes);
-        text = doc.text; htmlTitle = doc.htmlTitle; documentId = d.id;
+        text = requireReadable(doc.text); htmlTitle = doc.htmlTitle; documentId = d.id;
       }
     } catch (e) {
       if (e instanceof FetchRefused || e instanceof DocumentRefused) return json({ error: e.message, reason: (e as FetchRefused).reason ?? "document" }, 422);

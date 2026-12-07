@@ -14,6 +14,9 @@ import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 import { GrantDialog } from "@/components/GrantDialog";
 import { useCompanyRole } from "@/hooks/useCompanyRole";
+import { ApplicationWorkspace } from "@/components/ApplicationWorkspace";
+import { sectionsFor } from "@/lib/application";
+import { callFunction } from "@/lib/functions";
 import { fitChip, stageChip } from "@/lib/statusStyles";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
@@ -22,16 +25,6 @@ const STAGES = [
   ["drafting_application","Drafting Application"],["ready_for_review","Ready for Review"],
   ["submitted","Submitted"],["follow_up_needed","Follow-up Needed"],
   ["approved","Approved"],["rejected","Rejected"],["archived","Archived"],
-] as const;
-
-const SECTIONS = [
-  ["executive_summary","Executive Summary"],
-  ["statement_of_need","Statement of Need"],
-  ["program_description","Program Description"],
-  ["budget_narrative","Budget Narrative"],
-  ["impact_statement","Impact Statement"],
-  ["founder_bio","Founder Bio"],
-  ["sustainability_plan","Sustainability Plan"],
 ] as const;
 
 export default function GrantDetail() {
@@ -46,10 +39,13 @@ export default function GrantDetail() {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const { role, canSubmit } = useCompanyRole(grant?.company_id);
+  const canEdit = !!role && ["owner", "admin", "grant_manager", "grant_writer"].includes(role);
+  const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
+  const [tab, setTab] = useState("overview");
 
   const load = async () => {
     if (!id) return;
-    setLoading(true);
+    // Reloads after a save keep the page (and the open tab) in place; only the first load shows the skeleton.
     const { data: g } = await supabase.from("grants").select("*").eq("id", id).maybeSingle();
     if (g) {
       setGrant(g);
@@ -74,6 +70,7 @@ export default function GrantDetail() {
     if (stage === "submitted") {
       if (!canSubmit) { toast.error("Only an Owner, Admin or Grant Manager can submit a grant."); return; }
       if (grant.stage !== "ready_for_review") { toast.error("Move the grant to Ready for Review first."); return; }
+      if (grant.prepared_at && !grant.approved_at) { toast.error("Approve the final package in the Application tab first."); return; }
       setConfirmSubmit(true);
       return;
     }
@@ -91,11 +88,16 @@ export default function GrantDetail() {
 
   const generateSection = async (section: string) => {
     setGenerating(section);
-    const { data, error } = await supabase.functions.invoke("proposal-generate", { body: { grantId: id, section } });
+    let data: { content?: string; placeholders?: number; removed_promises?: number };
+    try { data = await callFunction("proposal-generate", { grantId: id, section }); }
+    catch (e) { setGenerating(null); toast.error((e as Error).message); return; }
     setGenerating(null);
-    if (error) { toast.error(error.message); return; }
     setDraft(prev => ({ ...prev, [section]: data?.content ?? "" }));
-    toast.success("Draft generated");
+    const notes: string[] = [];
+    if (data?.placeholders) notes.push(`${data.placeholders} [placeholder${data.placeholders === 1 ? "" : "s"}] need your information`);
+    if (data?.removed_promises) notes.push(`${data.removed_promises} sentence${data.removed_promises === 1 ? "" : "s"} promising an outcome removed`);
+    setDraftNotes(prev => ({ ...prev, [section]: notes.join("; ") }));
+    toast.success("Draft generated. Review it and save.");
   };
 
   const saveDraft = async () => {
@@ -133,7 +135,7 @@ export default function GrantDetail() {
             </div>
             <div className="flex flex-col gap-2 items-end">
               <Select value={grant.stage} onValueChange={updateStage}>
-                <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-48" aria-label="Stage"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {STAGES.map(([v,l]) => (
                     <SelectItem key={v} value={v} disabled={v === "submitted" && (!canSubmit || (grant.stage !== "ready_for_review" && grant.stage !== "submitted"))}>
@@ -162,11 +164,12 @@ export default function GrantDetail() {
         </CardHeader>
       </Card>
 
-      <Tabs defaultValue="overview">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="application">Application</TabsTrigger>
+          <TabsTrigger value="draft">{grant.application_kind === "contract" ? "Proposal drafts" : "Draft sections"}</TabsTrigger>
           <TabsTrigger value="match">AI Match</TabsTrigger>
-          <TabsTrigger value="draft">Draft Proposal</TabsTrigger>
           <TabsTrigger value="notes">Notes</TabsTrigger>
         </TabsList>
 
@@ -176,6 +179,10 @@ export default function GrantDetail() {
             <div><div className="text-xs uppercase tracking-wider text-muted-foreground">Focus area</div><div className="mt-1">{grant.focus_area || <span className="italic text-muted-foreground">Not set</span>}</div></div>
             <div><div className="text-xs uppercase tracking-wider text-muted-foreground">Description</div><div className="mt-1 whitespace-pre-wrap">{grant.description || <span className="italic text-muted-foreground">Not set</span>}</div></div>
           </CardContent></Card>
+        </TabsContent>
+
+        <TabsContent value="application" className="space-y-3">
+          <ApplicationWorkspace key={grant.updated_at} grant={grant} canEdit={canEdit} canApprove={canSubmit} onChanged={load} />
         </TabsContent>
 
         <TabsContent value="match" className="space-y-3">
@@ -193,17 +200,21 @@ export default function GrantDetail() {
         </TabsContent>
 
         <TabsContent value="draft" className="space-y-3">
-          <div className="flex justify-end"><Button onClick={saveDraft} variant="outline">Save draft</Button></div>
-          {SECTIONS.map(([key, label]) => (
+          <div className="flex justify-between items-center gap-3 flex-wrap">
+            <p className="text-xs text-muted-foreground max-w-xl">Drafts use only your profile, the listing and your budget. Missing facts appear as [placeholders]; nothing is invented and no award is promised. Editing a draft after approval withdraws the approval.</p>
+            <Button onClick={saveDraft} variant="outline">Save drafts</Button>
+          </div>
+          {sectionsFor(grant.application_kind).map(({ key, label }) => (
             <Card key={key}>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-base font-serif flex items-center gap-2"><FileText className="h-4 w-4 text-primary" />{label}</CardTitle>
-                <Button size="sm" variant="outline" onClick={() => generateSection(key)} disabled={generating === key}>
+                <Button size="sm" variant="outline" onClick={() => generateSection(key)} disabled={generating !== null || !canEdit}>
                   {generating === key ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-1.5 h-3.5 w-3.5" />}Generate
                 </Button>
               </CardHeader>
               <CardContent>
                 <Textarea rows={6} value={draft[key] ?? ""} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} placeholder="AI-generated text will appear here. Edit freely before saving." />
+                {draftNotes[key] && <p className="text-xs text-amber-700 dark:text-amber-400 mt-1.5">{draftNotes[key]}</p>}
               </CardContent>
             </Card>
           ))}
@@ -224,7 +235,7 @@ export default function GrantDetail() {
           <AlertDialogHeader>
             <AlertDialogTitle>Submit this grant to the funder?</AlertDialogTitle>
             <AlertDialogDescription>
-              Confirm that a human has reviewed the final application for {grant.name}. Marking it Submitted records you as the approver and can't be undone automatically.
+              Confirm that you submitted {grant.name} yourself through the official route. Synara doesn't submit on your behalf. Marking it Submitted records you as the approver and can't be undone automatically.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

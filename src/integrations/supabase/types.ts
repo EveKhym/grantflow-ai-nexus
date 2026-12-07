@@ -517,6 +517,16 @@ export type Database = {
       }
       grants: {
         Row: {
+          application_kind: string
+          approval: Json | null
+          approved_at: string | null
+          approved_by: string | null
+          budget: Json
+          opportunity_id: string | null
+          prepared_at: string | null
+          private_opportunity_id: string | null
+          requirements: Json
+          submission_plan: Json
           amount: number | null
           application_url: string | null
           assigned_to: string | null
@@ -549,6 +559,16 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          application_kind?: string
+          approval?: Json | null
+          approved_at?: string | null
+          approved_by?: string | null
+          budget?: Json
+          opportunity_id?: string | null
+          prepared_at?: string | null
+          private_opportunity_id?: string | null
+          requirements?: Json
+          submission_plan?: Json
           amount?: number | null
           application_url?: string | null
           assigned_to?: string | null
@@ -581,6 +601,16 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          application_kind?: string
+          approval?: Json | null
+          approved_at?: string | null
+          approved_by?: string | null
+          budget?: Json
+          opportunity_id?: string | null
+          prepared_at?: string | null
+          private_opportunity_id?: string | null
+          requirements?: Json
+          submission_plan?: Json
           amount?: number | null
           application_url?: string | null
           assigned_to?: string | null
@@ -621,6 +651,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      private_opportunities: {
+        Row: { amount_max: number | null; amount_min: number | null; applicant_types: string[]; application_fee: number | null; application_fee_notes: string | null; application_instructions: string | null; application_url: string | null; archived: boolean; catalog_opportunity_id: string | null; category: string; close_date: string | null; close_time: string | null; close_timezone: string | null; company_id: string; created_at: string; created_by: string | null; dedupe_key: string | null; eligibility_text: string | null; evidence: Json; extraction: Json; field_notes: Json; geo_cities: string[]; geo_county_fips: string[]; geo_scope: string; geo_states: string[]; id: string; inbound_message_id: string | null; is_rolling: boolean; link_checked_at: string | null; link_status: string; matching_details: string | null; matching_required: boolean | null; membership_details: string | null; membership_required: boolean | null; naics_codes: string[]; official_source_url: string | null; opportunity_kind: string | null; opportunity_number: string | null; origin: string; origin_document_id: string | null; origin_url: string | null; ownership_requirements: string[]; provider_name: string | null; provider_type: string; questions_due_date: string | null; registrations_required: string[]; required_documents: string[]; requirements: Json; set_asides: string[]; solicitation_type: string | null; source_text: string | null; submission_email: string | null; submission_method: string | null; summary: string | null; title: string; updated_at: string }
+        Insert: { amount_max?: number | null; amount_min?: number | null; applicant_types?: string[]; application_fee?: number | null; application_fee_notes?: string | null; application_instructions?: string | null; application_url?: string | null; archived?: boolean; catalog_opportunity_id?: string | null; category?: string; close_date?: string | null; close_time?: string | null; close_timezone?: string | null; company_id: string; created_at?: string; created_by?: string | null; dedupe_key?: string | null; eligibility_text?: string | null; evidence?: Json; extraction?: Json; field_notes?: Json; geo_cities?: string[]; geo_county_fips?: string[]; geo_scope?: string; geo_states?: string[]; id?: string; inbound_message_id?: string | null; is_rolling?: boolean; link_checked_at?: string | null; link_status?: string; matching_details?: string | null; matching_required?: boolean | null; membership_details?: string | null; membership_required?: boolean | null; naics_codes?: string[]; official_source_url?: string | null; opportunity_number?: string | null; origin: string; origin_document_id?: string | null; origin_url?: string | null; ownership_requirements?: string[]; provider_name?: string | null; provider_type?: string; questions_due_date?: string | null; registrations_required?: string[]; required_documents?: string[]; requirements?: Json; set_asides?: string[]; solicitation_type?: string | null; source_text?: string | null; submission_email?: string | null; submission_method?: string | null; summary?: string | null; title: string; updated_at?: string }
+        Update: { amount_max?: number | null; amount_min?: number | null; applicant_types?: string[]; application_fee?: number | null; application_fee_notes?: string | null; application_instructions?: string | null; application_url?: string | null; archived?: boolean; catalog_opportunity_id?: string | null; category?: string; close_date?: string | null; close_time?: string | null; close_timezone?: string | null; company_id?: string; created_at?: string; created_by?: string | null; dedupe_key?: string | null; eligibility_text?: string | null; evidence?: Json; extraction?: Json; field_notes?: Json; geo_cities?: string[]; geo_county_fips?: string[]; geo_scope?: string; geo_states?: string[]; id?: string; inbound_message_id?: string | null; is_rolling?: boolean; link_checked_at?: string | null; link_status?: string; matching_details?: string | null; matching_required?: boolean | null; membership_details?: string | null; membership_required?: boolean | null; naics_codes?: string[]; official_source_url?: string | null; opportunity_number?: string | null; origin?: string; origin_document_id?: string | null; origin_url?: string | null; ownership_requirements?: string[]; provider_name?: string | null; provider_type?: string; questions_due_date?: string | null; registrations_required?: string[]; required_documents?: string[]; requirements?: Json; set_asides?: string[]; solicitation_type?: string | null; source_text?: string | null; submission_email?: string | null; submission_method?: string | null; summary?: string | null; title?: string; updated_at?: string }
+        Relationships: []
+      }
+      intake_addresses: {
+        Row: { allowed_senders: string[]; company_id: string; created_at: string; created_by: string | null; enabled: boolean; token: string; updated_at: string }
+        Insert: { allowed_senders?: string[]; company_id: string; created_at?: string; created_by?: string | null; enabled?: boolean; token: string; updated_at?: string }
+        Update: { allowed_senders?: string[]; company_id?: string; created_at?: string; created_by?: string | null; enabled?: boolean; token?: string; updated_at?: string }
+        Relationships: []
+      }
+      inbound_messages: {
+        Row: { attachments: Json; classification: Json; company_id: string | null; created_at: string; from_address: string | null; id: string; private_opportunity_id: string | null; provider: string; provider_message_id: string; received_at: string; status: string; status_detail: string | null; subject: string | null }
+        Insert: { attachments?: Json; classification?: Json; company_id?: string | null; created_at?: string; from_address?: string | null; id?: string; private_opportunity_id?: string | null; provider?: string; provider_message_id: string; received_at?: string; status?: string; status_detail?: string | null; subject?: string | null }
+        Update: { attachments?: Json; classification?: Json; company_id?: string | null; created_at?: string; from_address?: string | null; id?: string; private_opportunity_id?: string | null; provider?: string; provider_message_id?: string; received_at?: string; status?: string; status_detail?: string | null; subject?: string | null }
+        Relationships: []
+      }
+      source_outreach: {
+        Row: { approved_at: string | null; approved_by: string | null; body: string; created_at: string; created_by: string | null; id: string; recipient_hint: string | null; request_kind: string; sent_at: string | null; source_id: string; status: string; status_note: string | null; subject: string; updated_at: string }
+        Insert: { approved_at?: string | null; approved_by?: string | null; body: string; created_at?: string; created_by?: string | null; id?: string; recipient_hint?: string | null; request_kind: string; sent_at?: string | null; source_id: string; status?: string; status_note?: string | null; subject: string; updated_at?: string }
+        Update: { approved_at?: string | null; approved_by?: string | null; body?: string; created_at?: string; created_by?: string | null; id?: string; recipient_hint?: string | null; request_kind?: string; sent_at?: string | null; source_id?: string; status?: string; status_note?: string | null; subject?: string; updated_at?: string }
+        Relationships: []
       }
       billing_events: {
         Row: {
@@ -1035,6 +1089,14 @@ export type Database = {
         Args: { _details?: string; _opportunity_id: string; _reason: string }
         Returns: string
       }
+      assess_private_opportunity: { Args: { _id: string }; Returns: Json }
+      set_intake_address: { Args: { _company_id: string; _enabled?: boolean; _allowed_senders?: string[] }; Returns: Database["public"]["Tables"]["intake_addresses"]["Row"] }
+      prepare_application: { Args: { _grant_id: string }; Returns: Database["public"]["Tables"]["grants"]["Row"] }
+      approve_application: { Args: { _grant_id: string; _acknowledged?: string[] }; Returns: Database["public"]["Tables"]["grants"]["Row"] }
+      revoke_application_approval: { Args: { _grant_id: string }; Returns: undefined }
+      draft_source_outreach: { Args: { _slug: string; _kind?: string }; Returns: Database["public"]["Tables"]["source_outreach"]["Row"] }
+      set_source_outreach_status: { Args: { _id: string; _status: string; _note?: string }; Returns: Database["public"]["Tables"]["source_outreach"]["Row"] }
+      source_registry: { Args: never; Returns: Json }
       verify_cron_secret: { Args: { _secret: string }; Returns: boolean }
     }
     Enums: {

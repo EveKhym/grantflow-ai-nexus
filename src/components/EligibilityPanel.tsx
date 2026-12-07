@@ -42,9 +42,6 @@ export function EligibilityPanel({ opportunityId, companies, defaultCompanyId }:
   }
 
   const r = q.data;
-  const meta = r ? OVERALL_META[r.overall] : null;
-  const order: CheckStatus[] = ["fail", "action_needed", "needs_confirmation", "pass", "info", "not_applicable"];
-  const checks = r ? [...r.checks].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status)) : [];
 
   return (
     <Card className="border-hairline" data-testid="eligibility">
@@ -62,39 +59,47 @@ export function EligibilityPanel({ opportunityId, companies, defaultCompanyId }:
       <CardContent className="space-y-3 text-sm">
         {q.isLoading && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
         {q.isError && <p className="text-destructive">Couldn't check eligibility: {(q.error as Error).message}</p>}
-        {r && meta && (
-          <>
-            <div className="flex items-center gap-3 flex-wrap">
-              <Badge variant="outline" className={meta.chip} data-testid="eligibility-overall" data-overall={r.overall}>{meta.label}</Badge>
-              <span className="text-muted-foreground">{meta.help}</span>
-            </div>
-            {!r.profile_complete && (
-              <p className="text-xs rounded-md bg-muted/50 p-2">
-                The funding profile is incomplete, so some checks can't be decided.{" "}
-                <Link to={`/companies/${companyId}`} className="text-primary hover:underline">Complete the profile</Link>.
-              </p>
-            )}
-            <ul className="divide-y divide-border">
-              {checks.map((c) => {
-                const Icon = ICON[c.status];
-                const url = safeUrl(c.action_url ?? null);
-                return (
-                  <li key={c.key} className="py-2 flex gap-3" data-testid={`check-${c.key}`} data-status={c.status}>
-                    <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${CHECK_META[c.status].tone}`} aria-label={CHECK_META[c.status].label} />
-                    <div className="min-w-0">
-                      <div className="font-medium">{c.label} <span className={`text-xs font-normal ${CHECK_META[c.status].tone}`}>· {CHECK_META[c.status].label}</span></div>
-                      <div className="text-muted-foreground">{c.detail}</div>
-                      {url && <a href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline inline-flex items-center gap-1">Official registration page<ExternalLink className="h-3 w-3" /></a>}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="text-xs text-muted-foreground">{r.note} The funder decides eligibility and awards; confirm on the official listing.</p>
-          </>
-        )}
+        {r && <EligibilityChecklist r={r} companyId={companyId} />}
         {!q.isLoading && !q.isError && !r && <p className="text-muted-foreground">You don't have access to that profile.</p>}
       </CardContent>
     </Card>
+  );
+}
+
+/** The checklist body for one eligibility result (catalog listing or private import). */
+export function EligibilityChecklist({ r, companyId }: { r: Eligibility; companyId: string | null }) {
+  const meta = OVERALL_META[r.overall];
+  const order: CheckStatus[] = ["fail", "action_needed", "needs_confirmation", "pass", "info", "not_applicable"];
+  const checks = [...r.checks].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-3 flex-wrap">
+        <Badge variant="outline" className={meta.chip} data-testid="eligibility-overall" data-overall={r.overall}>{meta.label}</Badge>
+        <span className="text-muted-foreground">{meta.help}</span>
+      </div>
+      {!r.profile_complete && (
+        <p className="text-xs rounded-md bg-muted/50 p-2">
+          The funding profile is incomplete, so some checks can't be decided.{" "}
+          <Link to={`/companies/${companyId}`} className="text-primary hover:underline">Complete the profile</Link>.
+        </p>
+      )}
+      <ul className="divide-y divide-border">
+        {checks.map((c) => {
+          const Icon = ICON[c.status];
+          const url = safeUrl(c.action_url ?? null);
+          return (
+            <li key={c.key} className="py-2 flex gap-3" data-testid={`check-${c.key}`} data-status={c.status}>
+              <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${CHECK_META[c.status].tone}`} aria-label={CHECK_META[c.status].label} />
+              <div className="min-w-0">
+                <div className="font-medium">{c.label} <span className={`text-xs font-normal ${CHECK_META[c.status].tone}`}>· {CHECK_META[c.status].label}</span></div>
+                <div className="text-muted-foreground">{c.detail}</div>
+                {url && <a href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline inline-flex items-center gap-1">Official registration page<ExternalLink className="h-3 w-3" /></a>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-xs text-muted-foreground">{r.note} The funder decides eligibility and awards; confirm on the official listing.</p>
+    </div>
   );
 }

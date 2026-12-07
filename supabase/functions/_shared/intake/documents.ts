@@ -22,6 +22,14 @@ export function sniff(bytes: Uint8Array): DocKind {
 
 export class DocumentRefused extends Error {}
 
+/** Refuses a document with too little readable text to describe an opportunity (empty file, image-only page, cover sheet). */
+export function requireReadable(text: string): string {
+  if (text.replace(/\s/g, "").length < 80) {
+    throw new DocumentRefused("This file has almost no readable text (it may be empty, scanned or image-only). Paste the announcement text instead.");
+  }
+  return text;
+}
+
 export async function documentText(bytes: Uint8Array): Promise<{ kind: DocKind; text: string; pages?: number; htmlTitle?: string }> {
   const kind = sniff(bytes);
   if (kind === "pdf") {
