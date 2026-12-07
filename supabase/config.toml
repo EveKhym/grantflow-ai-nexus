@@ -25,3 +25,6 @@ verify_jwt = false
 
 [functions.link-check]
 verify_jwt = false
+
+[functions.profile-assistant]
+verify_jwt = true

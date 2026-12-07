@@ -131,3 +131,17 @@ SELECT tests.assert((SELECT public.assess_eligibility('66666666-0000-0000-0000-0
 SELECT tests.logout();
 SELECT tests.assert(NOT has_function_privilege('anon', 'public.assess_eligibility(uuid, uuid)', 'EXECUTE')
                 AND NOT has_function_privilege('anon', 'public.recommend_classification_codes(text, integer)', 'EXECUTE'), 'anon has no access');
+
+-- AI cost controls
+SELECT tests.assert(public.claim_ai_budget('66666666-0000-0000-0000-000000000001', NULL, 'profile_assistant', 1, 2, 1000), 'first AI call within budget');
+SELECT tests.assert(public.claim_ai_budget('66666666-0000-0000-0000-000000000001', NULL, 'profile_assistant', 1, 2, 1000), 'second AI call within budget');
+SELECT tests.assert(NOT public.claim_ai_budget('66666666-0000-0000-0000-000000000001', NULL, 'profile_assistant', 1, 2, 1000), 'third call over the per-organization budget');
+SELECT tests.assert(NOT public.claim_ai_budget('66666666-0000-0000-0000-000000000003', NULL, 'matching', 1, 100, 2), 'platform-wide daily cap applies');
+SELECT tests.login('00000000-0000-0000-0000-0000000006a1');
+DO $$ BEGIN
+  BEGIN PERFORM public.claim_ai_budget('66666666-0000-0000-0000-000000000001', NULL, 'profile_assistant', 1, 1000, 100000);
+    RAISE EXCEPTION 'ASSERTION FAILED: subscriber can claim AI budget';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+SELECT tests.assert((SELECT count(*) FROM public.ai_usage_events) = 2, 'owner sees their organization usage only');
+SELECT tests.logout();
