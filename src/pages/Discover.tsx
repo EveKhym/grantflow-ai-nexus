@@ -10,11 +10,12 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertTriangle, Calendar, DollarSign, Info, Loader2, MapPin, Search, ShieldAlert } from "lucide-react";
 import {
   APPLICANT_TYPES, CATEGORIES, DEFAULT_STATUSES, SOURCE_CATEGORIES, STATUS_META, UNCONFIRMED_STATUSES, US_STATES,
-  categoryLabel, deadlineText, formatAward, geographyText, todayIso,
-  type SearchResult, type ZipResolution,
+  TAB_KINDS, categoryLabel, deadlineText, formatAward, geographyText, solicitationShort, todayIso,
+  type OpportunityTab, type SearchResult, type ZipResolution,
 } from "@/lib/catalog";
 
 const PAGE_SIZE = 25;
@@ -22,7 +23,7 @@ const ANY = "any";
 
 type Filters = {
   q: string; zip: string; state: string; city: string; applicant: string; source: string; category: string;
-  min: string; before: string; sort: string; unconfirmed: boolean; national: boolean; page: number;
+  min: string; before: string; sort: string; unconfirmed: boolean; national: boolean; page: number; tab: OpportunityTab;
 };
 
 function readFilters(p: URLSearchParams): Filters {
@@ -32,6 +33,7 @@ function readFilters(p: URLSearchParams): Filters {
     min: p.get("min") ?? "", before: p.get("before") ?? "", sort: p.get("sort") ?? "deadline",
     unconfirmed: p.get("unconfirmed") === "1", national: p.get("national") !== "0",
     page: Math.max(0, Number(p.get("page") ?? 0) || 0),
+    tab: (["grants", "contracts"] as const).find((t) => t === p.get("tab")) ?? "all",
   };
 }
 
@@ -50,6 +52,7 @@ function writeFilters(f: Filters): URLSearchParams {
   if (f.unconfirmed) p.set("unconfirmed", "1");
   if (!f.national) p.set("national", "0");
   if (f.page) p.set("page", String(f.page));
+  if (f.tab !== "all") p.set("tab", f.tab);
   return p;
 }
 
@@ -92,7 +95,8 @@ export default function Discover() {
         _include_national: applied.national,
         _applicant_types: applied.applicant !== ANY ? [applied.applicant] : undefined,
         _source_categories: applied.source !== ANY ? [applied.source] : undefined,
-        _categories: applied.category !== ANY ? [applied.category] : undefined,
+        _kinds: TAB_KINDS[applied.tab],
+        _categories: applied.category !== ANY && applied.tab !== "contracts" ? [applied.category] : undefined,
         _amount_min: applied.min && Number.isFinite(amount) && amount > 0 ? amount : undefined,
         _deadline_before: applied.before || undefined,
         _statuses: applied.unconfirmed ? [...DEFAULT_STATUSES, ...UNCONFIRMED_STATUSES] : undefined,
@@ -106,7 +110,7 @@ export default function Discover() {
   });
 
   const apply = (next: Partial<Filters> = {}) => setParams(writeFilters({ ...draft, ...next, page: next.page ?? 0 }));
-  const reset = () => setParams(new URLSearchParams());
+  const reset = () => setParams(writeFilters({ ...readFilters(new URLSearchParams()), tab: applied.tab }));
   const today = todayIso();
   const total = search.data?.total ?? 0;
   const pages = Math.ceil(total / PAGE_SIZE);
@@ -116,15 +120,25 @@ export default function Discover() {
       <div>
         <h1 className="font-serif text-3xl font-semibold">Discover Funding</h1>
         <p className="text-muted-foreground text-sm mt-1">
-          Search grants and funding programs confirmed with their providers. Every listing links to the official source.
+          Grants, contracts and projects, confirmed with the organizations that issue them. Every listing links to the issuer's own
+          application or submission destination.
         </p>
       </div>
+
+      <Tabs value={applied.tab} onValueChange={(v) => setParams(writeFilters({ ...applied, tab: v as OpportunityTab, page: 0 }))}>
+        <TabsList>
+          <TabsTrigger value="all">All Opportunities</TabsTrigger>
+          <TabsTrigger value="grants">Grants</TabsTrigger>
+          <TabsTrigger value="contracts">Contracts &amp; Projects</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       <Alert>
         <Info className="h-4 w-4" />
         <AlertDescription className="text-xs">
-          Current coverage: all federal grants posted on Grants.gov, the California Grants Portal, and a reviewed set of corporate,
-          foundation and individual programs checked against their official pages. We're adding sources; not every US program is listed yet.
+          Current coverage: all federal grants posted on Grants.gov, Washington State solicitations on WEBS, the California Grants Portal,
+          and a reviewed set of corporate, foundation and individual programs checked against their official pages. Federal contracts
+          (SAM.gov) are being connected. We're adding sources; not every US program is listed yet.
           Always confirm details with the provider before applying. Listings are information, not a promise of an award.
         </AlertDescription>
       </Alert>
@@ -179,7 +193,7 @@ export default function Discover() {
             </div>
             <div>
               <Label className="text-xs">Type of funding</Label>
-              <Select value={draft.category} onValueChange={(v) => setDraft({ ...draft, category: v })}>
+              <Select value={draft.category} onValueChange={(v) => setDraft({ ...draft, category: v })} disabled={applied.tab === "contracts"}>
                 <SelectTrigger aria-label="Type of funding"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value={ANY}>All types</SelectItem>
@@ -280,12 +294,17 @@ export default function Discover() {
                         </div>
                         {o.summary && <p className="text-sm text-muted-foreground line-clamp-2">{o.summary}</p>}
                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1"><DollarSign className="h-3 w-3" />{award ?? "Amount not published"}</span>
+                          <span className="flex items-center gap-1"><DollarSign className="h-3 w-3" />{award ?? (o.opportunity_kind === "contract" ? "Value not published" : "Amount not published")}</span>
                           <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{deadlineText(o, today)}</span>
                           <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{geographyText(o)}</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <Badge variant="outline" className="chip-muted">{categoryLabel(o.category)}</Badge>
+                          <Badge variant="outline" className={o.opportunity_kind === "contract" ? "chip-amethyst" : "chip-muted"}>
+                            {o.opportunity_kind === "contract" ? solicitationShort(o.solicitation_type) : categoryLabel(o.category)}
+                          </Badge>
+                          {o.opportunity_kind === "contract" && o.opportunity_number && (
+                            <span className="text-[11px] text-muted-foreground">Ref {o.opportunity_number}</span>
+                          )}
                           {o.source_categories.map((c) => (
                             <Badge key={c} variant="outline" className="chip-muted capitalize">{c}</Badge>
                           ))}

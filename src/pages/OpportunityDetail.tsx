@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ArrowLeft, ExternalLink, Flag, Info, Loader2, Plus, ShieldAlert, ShieldCheck } from "lucide-react";
 import {
-  PROVIDER_TYPE_LABEL, REGISTRATION_LABEL, REPORT_REASONS, STATUS_META,
+  PROVIDER_TYPE_LABEL, REGISTRATION_LABEL, REPORT_REASONS, SET_ASIDE_LABEL, SOLICITATION_LABEL, STATUS_META,
   applicantLabel, categoryLabel, completenessFieldLabel, deadlineText, fieldNoteText, formatAward, formatUsd, geographyText,
   isConfirmed, safeUrl, todayIso,
   type FieldNote, type Opportunity, type OpportunityDetail as Detail,
@@ -115,7 +115,7 @@ export default function OpportunityDetail() {
         <div className="flex flex-wrap gap-2">
           {officialUrl && (
             <Button asChild className="gradient-brand text-primary-foreground hover:opacity-90">
-              <a href={officialUrl} target="_blank" rel="noopener noreferrer">View official listing<ExternalLink className="h-4 w-4 ml-1.5" /></a>
+              <a href={officialUrl} target="_blank" rel="noopener noreferrer">{o.opportunity_kind === "contract" ? "Go to the issuer's solicitation" : "View official listing"}<ExternalLink className="h-4 w-4 ml-1.5" /></a>
             </Button>
           )}
           {applyUrl && applyUrl !== officialUrl && (
@@ -183,6 +183,28 @@ export default function OpportunityDetail() {
         <Card className="border-hairline">
           <CardHeader className="pb-2"><CardTitle className="text-base">About this opportunity</CardTitle></CardHeader>
           <CardContent><p className="text-sm whitespace-pre-line">{o.summary}</p></CardContent>
+        </Card>
+      )}
+
+      {o.opportunity_kind === "contract" && (
+        <Card className="border-hairline">
+          <CardHeader className="pb-2"><CardTitle className="text-base">Solicitation</CardTitle></CardHeader>
+          <CardContent><dl>
+            <Field label="Type" value={o.solicitation_type ? SOLICITATION_LABEL[o.solicitation_type] ?? o.solicitation_type : null} />
+            <Field label="Reference number" value={o.opportunity_number} />
+            <Field label="Issuing organization" value={[o.provider_name, o.issuing_office].filter(Boolean).join(" · ") || null} />
+            <Field label="Responses due" value={o.close_date ? `${fmtDate(o.close_date)}${o.close_time ? ` ${o.close_time.slice(0, 5)}` : ""}${o.close_timezone ? ` (${o.close_timezone})` : ""}` : null} />
+            {o.questions_due_date && <Field label="Questions due" value={fmtDate(o.questions_due_date)} />}
+            {o.prebid_conference && <Field label="Pre-bid conference" value={o.prebid_conference} />}
+            {o.set_asides.length > 0 && <Field label="Set-asides and plans" value={<List items={o.set_asides.map((a) => SET_ASIDE_LABEL[a] ?? a)} />} />}
+            {o.place_of_performance && <Field label="Place of performance" value={o.place_of_performance} />}
+            {o.psc_codes.length > 0 && <Field label="Product/service codes" value={o.psc_codes.join(", ")} />}
+            <Field label="Estimated value" note={notes.amount} value={award} />
+          </dl>
+          <p className="text-xs text-muted-foreground mt-3">
+            Responses go directly to the issuing organization through its own system. Synara helps you prepare; you review and submit.
+          </p>
+          </CardContent>
         </Card>
       )}
 

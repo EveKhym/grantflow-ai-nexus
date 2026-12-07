@@ -10,6 +10,8 @@ import { listFederalRegisterNotices } from "../_shared/discovery/federalRegister
 import { listCaGrants } from "../_shared/discovery/caGrantsPortal.ts";
 import { CURATED_PROGRAMS, evaluateCuratedProgram } from "../_shared/discovery/curated.ts";
 import { htmlToText, robotsAllows } from "../_shared/discovery/robots.ts";
+import { listWebsSolicitations } from "../_shared/discovery/waWebs.ts";
+import { runSamBudget, type SamCursor } from "../_shared/discovery/samGov.ts";
 
 type Admin = ReturnType<typeof adminClient>;
 type Source = {
@@ -169,6 +171,34 @@ ADAPTERS["ca-grants-portal"] = async ({ admin, source, fetchFn }) => {
     closed = Number(data ?? 0);
   }
   return { stats: { rows, open, ...res, closed_no_longer_listed: closed }, cursor: { ...cursor, listed_at: passStart }, more: false };
+};
+// Washington WEBS: the public bid calendar, one organization filter at a time (~1 request/second).
+ADAPTERS["wa-webs"] = async ({ admin, source, deadline }) => {
+  const cursor = { ...source.sync_cursor };
+  if (hoursSince(cursor.listed_at) < LIST_INTERVAL_H) return { stats: { skipped: "not due" }, cursor, more: false };
+  const passStart = new Date().toISOString();
+  const { items, complete, organizations } = await listWebsSolicitations({ deadline: deadline - 15_000 });
+  const res = await ingest(admin, source.slug, items);
+  let closed = 0;
+  if (complete && items.length > 0) {   // solicitations no longer on the calendar have closed (awarded or cancelled)
+    const { data, error } = await admin.rpc("close_unseen_source_items", { _source_slug: source.slug, _seen_before: passStart });
+    if (error) throw new Error(`close_unseen failed: ${error.message}`);
+    closed = Number(data ?? 0);
+  }
+  return {
+    stats: { organizations, solicitations: items.length, complete, ...res, closed_no_longer_listed: closed },
+    cursor: complete ? { ...cursor, listed_at: passStart } : cursor,
+    more: false,
+  };
+};
+// SAM.gov contract opportunities. Free keys allow ~10 requests/day: spend at most SAM_DAILY_REQUESTS (default 8).
+ADAPTERS["sam-gov-opportunities"] = async ({ admin, source, deadline }) => {
+  const key = Deno.env.get("SAM_GOV_API_KEY");
+  if (!key) throw new Error("SAM_GOV_API_KEY is not configured (founder checklist B3)");
+  const budget = Math.max(1, Math.min(Number(Deno.env.get("SAM_DAILY_REQUESTS") ?? 8) || 8, 900));
+  const { items, cursor, calls } = await runSamBudget(key, source.sync_cursor as SamCursor, { budget, deadline: deadline - 20_000 });
+  const res = items.length ? await ingest(admin, source.slug, items) : { inserted: 0, updated: 0, merged: 0, unchanged: 0, failed: 0, errors: [] };
+  return { stats: { calls, notices: items.length, ...res }, cursor: cursor as Record<string, unknown>, more: false };
 };
 ADAPTERS["curated-corporate"] = runCurated;
 ADAPTERS["curated-individual"] = runCurated;

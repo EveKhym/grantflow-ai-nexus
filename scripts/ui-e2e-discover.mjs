@@ -109,6 +109,7 @@ try {
   await page.getByRole("option", { name: "Small business", exact: true }).click();
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByText(/ZIP 98004: King County, WA/).waitFor();
+  await page.getByRole("tab", { name: "Grants" }).click();
   await resultsReady();
   const titles = await page.locator("a[href^='/discover/'] h3").allInnerTexts();
   const zipCall = rpcLog.filter((c) => c.fn === "search_funding_opportunities").pop();
@@ -164,6 +165,24 @@ try {
     await page.getByRole("heading", { level: 1 }).waitFor();
     check("Expired program is labelled Expired", await page.getByText("Expired", { exact: true }).isVisible());
   }
+  // 8. Contracts & Projects tab (§9.2): Washington WEBS solicitations, linked to the issuer's own system.
+  await page.goto(`${BASE}/discover?tab=contracts&state=WA`);
+  await resultsReady();
+  const contractCards = page.locator("a[href^='/discover/']");
+  const contractCount = await contractCards.count();
+  const kinds = await contractCards.locator(".chip-amethyst").allInnerTexts();
+  check("Contracts tab lists WA solicitations", contractCount > 0 && kinds.length === contractCount, `${contractCount} cards; types ${[...new Set(kinds)].join(", ")}`);
+  await page.screenshot({ path: `${OUT}/06-contracts-tab-wa.png`, fullPage: false });
+  await contractCards.first().click();
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  const issuerLink = await page.getByRole("link", { name: /Go to the issuer's solicitation/ }).getAttribute("href");
+  check("Contract detail links to the issuer's own system (WEBS)", issuerLink?.startsWith("https://pr-webs-vendor.des.wa.gov/") === true, issuerLink ?? "");
+  check("Contract detail shows the Solicitation section", await page.getByText("Solicitation", { exact: true }).isVisible());
+  await page.screenshot({ path: `${OUT}/07-contract-detail.png`, fullPage: true });
+  await page.goto(`${BASE}/discover?tab=grants&state=WA`);
+  await resultsReady();
+  check("Grants tab shows no contracts", (await page.locator("a[href^='/discover/'] .chip-amethyst").count()) === 0);
+
   check("No uncaught page errors", errors.length === 0, errors.join("; "));
 } finally {
   await browser.close();

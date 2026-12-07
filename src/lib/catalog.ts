@@ -29,6 +29,9 @@ export type SearchItem = {
   last_verified_at: string | null;
   official_source_url: string | null;
   source_categories: string[];
+  opportunity_kind: "grant" | "contract";
+  solicitation_type: string | null;
+  opportunity_number: string | null;
 };
 
 export type SearchResult = { total: number; items: SearchItem[] };
@@ -36,7 +39,6 @@ export type SearchResult = { total: number; items: SearchItem[] };
 export type FieldNote = "unknown" | "not_published" | "not_applicable";
 
 export type Opportunity = SearchItem & {
-  opportunity_number: string | null;
   provider_website: string | null;
   funding_categories: string[];
   cfda_numbers: string[];
@@ -86,6 +88,13 @@ export type Opportunity = SearchItem & {
   completeness_missing: string[];
   first_seen_at: string;
   last_seen_at: string;
+  issuing_office: string | null;
+  set_asides: string[];
+  psc_codes: string[];
+  place_of_performance: string | null;
+  questions_due_date: string | null;
+  prebid_conference: string | null;
+  submission_method_notes: string | null;
 };
 
 export type OpportunityDetail = {
@@ -300,3 +309,19 @@ export function safeUrl(u: string | null | undefined): string | null {
 }
 
 export const isConfirmed = (s: VerificationStatus) => DEFAULT_STATUSES.includes(s);
+
+export const SOLICITATION_LABEL: Record<string, string> = {
+  rfp: "Request for proposals (RFP)", rfq: "Request for quotes (RFQ)", ifb: "Invitation for bids (IFB)", rfi: "Request for information (RFI)",
+  sources_sought: "Sources sought", presolicitation: "Presolicitation notice", combined_synopsis: "Combined synopsis/solicitation",
+  sole_source: "Sole-source notice", special_notice: "Special notice", tender: "Tender", rfa: "Request for applications (RFA)", other: "Solicitation",
+};
+export const solicitationShort = (t: string | null) => (t ? (/\(([^)]+)\)/.exec(SOLICITATION_LABEL[t] ?? "")?.[1] ?? SOLICITATION_LABEL[t] ?? t) : "Solicitation");
+
+export const SET_ASIDE_LABEL: Record<string, string> = {
+  inclusion_plan: "Inclusion plan required (WA diverse-business inclusion)", total_small_business: "Total small business set-aside",
+  sba_8a: "8(a) set-aside", hubzone: "HUBZone set-aside", sdvosb: "Service-disabled veteran-owned set-aside", wosb: "Women-owned small business set-aside",
+  edwosb: "Economically disadvantaged WOSB set-aside", vosb: "Veteran-owned set-aside", sdb: "Small disadvantaged business",
+};
+
+export type OpportunityTab = "grants" | "contracts" | "all";
+export const TAB_KINDS: Record<OpportunityTab, ("grant" | "contract")[] | undefined> = { grants: ["grant"], contracts: ["contract"], all: undefined };

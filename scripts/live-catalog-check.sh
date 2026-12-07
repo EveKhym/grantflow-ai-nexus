@@ -11,7 +11,7 @@ load() {
   set -euo pipefail
   for f in "$OUT"/*.json; do
     case "$(basename "$f")" in *grants-gov*) slug=grants-gov ;; *federal-register*) slug=federal-register-nofo ;;
-      *ca-grants-portal*) slug=ca-grants-portal ;; *curated-corporate*) slug=curated-corporate ;; *curated-individual*) slug=curated-individual ;; esac
+      *ca-grants-portal*) slug=ca-grants-portal ;; *curated-corporate*) slug=curated-corporate ;; *curated-individual*) slug=curated-individual ;; *wa-webs*) slug=wa-webs ;; esac
     printf '%s\n' "\\set items \`cat $f\`" "SELECT '$(basename "$f")' AS batch, public.ingest_funding_opportunities('$slug', :'items'::jsonb) - 'errors' AS result;" \
       | psql -q -X -t -v ON_ERROR_STOP=1
   done
@@ -51,6 +51,12 @@ SELECT x ->> 'verification_status' AS status, left(x ->> 'title', 60) AS title, 
 \echo '== Acceptance #3: individual (no business), open or rolling'
 SELECT x ->> 'verification_status' AS status, left(x ->> 'title', 60) AS title, x ->> 'provider_type' AS provider
   FROM jsonb_array_elements(public.search_funding_opportunities(_applicant_types => ARRAY['individual'], _statuses => ARRAY['verified_open','rolling'], _limit => 8) -> 'items') x;
+\echo '== Contracts & Projects: Washington WEBS (official State procurement)'
+SELECT solicitation_type, count(*) FROM public.funding_opportunities WHERE opportunity_kind = 'contract' GROUP BY 1 ORDER BY 2 DESC;
+SELECT left(provider_name, 40) AS issuer, count(*) FROM public.funding_opportunities WHERE opportunity_kind = 'contract' GROUP BY 1 ORDER BY 2 DESC LIMIT 10;
+SELECT close_date, left(title, 55) AS title, left(provider_name, 30) AS issuer, solicitation_type, verification_status FROM public.funding_opportunities
+ WHERE opportunity_kind = 'contract' AND (title ~* 'staff|health|care|train|uniform|print|promot|screen|consult' OR summary ~* 'staffing|caregiv|home care|uniform|printing|promotional|drug (and|&) alcohol|screening')
+ ORDER BY close_date LIMIT 15;
 \echo '== Acceptance #9: expired (Walmart FY27 last day November 30)'
 SELECT left(title, 60) AS title, verification_status, status_reason FROM public.funding_opportunities WHERE title LIKE 'Walmart%';
 SQL

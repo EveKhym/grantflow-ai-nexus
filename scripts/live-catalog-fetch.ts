@@ -6,6 +6,7 @@ import { chunk, IngestItem, mapLimit } from "../supabase/functions/_shared/disco
 import { listCaGrants } from "../supabase/functions/_shared/discovery/caGrantsPortal.ts";
 import { CURATED_PROGRAMS, evaluateCuratedProgram } from "../supabase/functions/_shared/discovery/curated.ts";
 import { htmlToText, robotsAllows } from "../supabase/functions/_shared/discovery/robots.ts";
+import { listWebsSolicitations } from "../supabase/functions/_shared/discovery/waWebs.ts";
 
 const out = Deno.args[0];
 const detailCount = Number(Deno.args[1] ?? 60);
@@ -22,6 +23,9 @@ write("02-grants-gov-detail", details);
 const since = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
 const fr = await listFederalRegisterNotices(fetch, since);
 write("03-federal-register", fr.items);
+const webs = await listWebsSolicitations({ deadline: Date.now() + 240_000 });
+write("50-wa-webs", webs.items);
+console.log(JSON.stringify({ webs_organizations: webs.organizations, webs_solicitations: webs.items.length, webs_complete: webs.complete }));
 const ca = await listCaGrants(fetch);
 chunk(ca.items, 250).forEach((b, i) => write(`04-ca-grants-portal-${i}`, b));
 

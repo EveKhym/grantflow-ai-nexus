@@ -22,7 +22,7 @@ Enter secrets in **Lovable → Cloud → Secrets**, never in chat or in the repo
 - [ ] **B2. Billing**, depending on A2:
   - Stripe: give engineering access to Stripe in **test mode** first (restricted key, set as the `STRIPE_SECRET_KEY` secret). Live keys come only after you sign off on testing.
   - GoHighLevel: send the real checkout page URLs for each plan and set `GHL_WEBHOOK_SECRET`.
-- [ ] **B3. SAM.gov API key** for government procurement. Sign in at sam.gov with login.gov, open Account Details, and request a Public API Key. Set it as `SAM_GOV_API_KEY`. (10 min, free.)
+- [ ] **B3. SAM.gov API key** for government procurement. Sign in at sam.gov with login.gov, open Account Details, and request a Public API Key. Set it as `SAM_GOV_API_KEY` in Lovable → Cloud → Secrets. (10 min, free.) **Now high priority:** federal contracts are a core launch requirement (§9.2) and the SAM.gov adapter is built and tested, waiting only for this key. A free key allows about 10 requests a day, which covers daily new notices; a SAM.gov *system account* key (also free, but it needs an approval process) raises that to 1,000/day if you want faster national backfill.
 - [ ] **B4. Domain:** confirm the production domain for Synara (e.g. `app.synara.ai`) and connect it in Lovable → Settings → Domains.
 - [x] ~~**B5. Set `CRON_SECRET`.**~~ **No longer needed.** The database generates the secret itself (decision D4).
 - [ ] **B6. *(Optional, free tier)* Error monitoring account** (Sentry), then share its DSN.

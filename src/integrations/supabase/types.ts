@@ -790,6 +790,7 @@ export type Database = {
           _deadline_before?: string
           _include_national?: boolean
           _industries?: string[]
+          _kinds?: string[]
           _limit?: number
           _naics?: string
           _offset?: number

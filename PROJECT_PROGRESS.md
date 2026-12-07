@@ -2,7 +2,9 @@
 
 Branch: `claude/magical-wozniak-79hhdt` (from `main` @ `ffa1677`). **Nothing is merged to `main`.** Production and the Lovable app are untouched until the founder approves (checklist A1).
 
-## Status: Phases 0–5 done. Subscribers can search the verified catalog by ZIP, state, county, city, applicant type and source, and open full detail pages. Next: foundation/healthcare curation, admin coverage dashboard, Phase 6.
+## Status: Phases 0–5 and 4c done. Grants **and** contracts are live in the catalog (Washington WEBS). SAM.gov is built and waits for its free key (B3).
+
+<!-- previous status: Phases 0–5 done. --> Subscribers can search the verified catalog by ZIP, state, county, city, applicant type and source, and open full detail pages. Next: foundation/healthcare curation, admin coverage dashboard, Phase 6.
 
 | Date | Phase | Item | Status / evidence |
 |---|---|---|---|
@@ -23,6 +25,12 @@ Branch: `claude/magical-wozniak-79hhdt` (from `main` @ `ffa1677`). **Nothing is 
 | 2026-12-07 | 5 | ZIP search: Census 2020 ZCTA→county relationship file (public domain, 33,791 ZIPs, 3,235 counties) in `geo_zcta_counties` with `resolve_zip()`. `get_funding_opportunity()` detail read (invoker, RLS, hides internal columns and raw payloads). | ✅ `020_catalog.test.sql` (98004 → King County WA, ZIP+4, unknown ZIP, anon denied) |
 | 2026-12-07 | 5 | UI: **Discover Funding** (`/discover`: keyword, ZIP, state, city, applicant type, source category, funding type, minimum award, deadline, nationwide toggle, opt-in for unconfirmed listings, sorting, paging, shareable URL filters, honest coverage notice) and **opportunity detail** (`/discover/:id`: status with reason, award, deadline with time zone and change history, completeness with missing fields, eligibility, registrations, how to apply, fee, matching, contacts, warnings vs informational flags, provenance, verification history, Report Incorrect Information, Save to pipeline). Unknown, not published and not applicable are shown differently. Only http(s) links are rendered. "Grant Discovery" renamed "My Grants". | ✅ 7 vitest tests (`src/test/catalog.test.ts`) |
 | 2026-12-07 | 5 | **UI evidence on live data** (`AFTER_LOAD="node scripts/ui-e2e-discover.mjs <dir>" scripts/live-catalog-check.sh`): built app in Chromium as a signed-in subscriber, with every Supabase call answered by the real SQL functions on the live-loaded local DB (nothing reaches production). **17/17 checks pass**: 792 confirmed listings by default; ZIP 98004 → King County WA (state WA, county 53033 sent); WA small-business results include Amber Grant/NASE and no California-only programs (#1); individuals find the FCA artist grant (#3); Amber Grant detail shows the $15 fee as information, not a warning (#13); federal detail lists SAM.gov and Grants.gov provenance; a report is stored under the reporter's account (§8.15); Walmart FY27 shows Expired (#9); no page errors. The run caught a card that said "Closed" while the status said open (time-zone edge); fixed and unit-tested. | ✅ |
+| 2026-12-07 | Spec | Founder Funding & Opportunity OS instruction [X2] recorded as `PROJECT_REQUIREMENTS §9`. Roadmap re-phased: 4c contracts + WA, 4d source discovery, 5b admin/ops. Checklist C6/C7. Founder test-organization websites recorded. | ✅ |
+| 2026-12-07 | 4c | Contracts in the shared catalog: `opportunity_kind` (derived), solicitation type, issuer office, set-asides, PSC, place of performance, Q&A deadline, pre-bid conference. Contracts deduplicate on issuer + reference number. Search `_kinds` filter. | ✅ `020_catalog.test.sql` (contract ingest, cross-agency same-number kept separate, Grants/Contracts tab filters) |
+| 2026-12-07 | 4c | **Washington WEBS adapter** (official State procurement system; public bid calendar only, organization filter + pager via the calendar's own form, ~1 req/s, never logs in; documents need free WEBS vendor registration, linked as the destination). Worker closes solicitations that leave the calendar after a complete pass. | ✅ 6 Deno tests on captured live pages |
+| 2026-12-07 | 4c | **SAM.gov adapter** (official API; daily request budget for free keys, new notices first, then Washington-first 90-day backfill; set-asides, NAICS, PSC, place of performance, deadline with offset). | ✅ 4 Deno tests on a *simulated* fixture in the documented shape. ⏳ **Live run blocked on the free SAM.gov key (B3).** |
+| 2026-12-07 | 4c | UI: **All Opportunities / Grants / Contracts & Projects** tabs; contract cards (solicitation type, reference); contract detail "Solicitation" section; the main button goes to the issuer's own system. | ✅ |
+| 2026-12-07 | 4c | **Live evidence**: WEBS listed **104 open solicitations from all 30 Washington issuers** (DES 34, WSDOT 13, DSHS 7, UW 5, DCYF 4, HCA 3…; RFQ 17, RFP 9, RFI 6, IFB 3, sole source 2; 67 with type only in documents, shown as "Solicitation"). Founder-relevant live examples: UW *RFQQ Promotional & Branded Products* (SynthBridge), DSHS *RHTP ASL Caregiver Training* (Pathways of Hope), EWU *Student Health Services* RFP, Spokane Transit *Bus Schedule Printing*, DSHS *ESA Medical/Psychological Consultative* RFQ. UI run **21/21 checks** (adds: Contracts tab lists WA solicitations; contract detail links to WEBS; Grants tab has no contracts). | ✅ |
 
 ## Known limitations / follow-ups
 - Discover is available to every signed-in user who passes the existing subscription gate; plan-based limits come with billing (Phase 9).
@@ -33,6 +41,7 @@ Branch: `claude/magical-wozniak-79hhdt` (from `main` @ `ffa1677`). **Nothing is 
 - Migrations reach production only after the merge (A1). Lovable applies them; confirm in the Lovable dashboard.
 
 ## Next up
+0. SAM.gov goes live as soon as the key arrives (B3): set the secret, then a platform admin enables the source (admin switch comes with the dashboard, 5b).
 1. Curate verified **private/community foundation** programs for nonprofits (acceptance #2) and healthcare programs (#5); add more state portals.
 2. Admin source coverage dashboard (§8.14).
 3. Phase 6: applicant profiles (individuals without a company), Funding Readiness Center, deterministic eligibility checklist.
