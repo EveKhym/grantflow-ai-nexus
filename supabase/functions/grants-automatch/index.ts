@@ -1,3 +1,5 @@
+import { hasValidCronSecret, isPlatformAdmin, requireCompanyRole, requireUser } from "../_shared/auth.ts";
+import { errorResponse, HttpError, isUuid } from "../_shared/http.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -79,6 +81,22 @@ Deno.serve(async (req) => {
     const body = await req.json();
     if (typeof body?.companyId === "string") onlyCompanyId = body.companyId;
   } catch { /* no body */ }
+
+  // Audit S3: scheduler (x-cron-secret) runs all companies; a signed-in user may
+  // only trigger a run for a company they administer (and that is paid up).
+  try {
+    if (!(await hasValidCronSecret(req))) {
+      const user = await requireUser(req);
+      if (!(await isPlatformAdmin(user.id))) {
+        if (!isUuid(onlyCompanyId)) throw new HttpError(400, "companyId must be a UUID");
+        await requireCompanyRole(onlyCompanyId, user.id, "admin");
+      } else if (onlyCompanyId !== null && !isUuid(onlyCompanyId)) {
+        throw new HttpError(400, "companyId must be a UUID");
+      }
+    }
+  } catch (e) {
+    return errorResponse(e);
+  }
 
   try {
     const { data: job } = await admin.from("sync_jobs").select("*").eq("job_name", JOB).maybeSingle();

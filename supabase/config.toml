@@ -1,1 +1,21 @@
 project_id = "cespjhumhcutpqhnkbmk"
+# Functions that authenticate callers themselves (cron secret, webhook secret,
+# API key, or an in-function user/tenant check). The platform JWT gate is off
+# so the scheduler and external webhooks can reach them. See _shared/auth.ts.
+[functions.grants-gov-sync]
+verify_jwt = false
+
+[functions.grants-extract]
+verify_jwt = false
+
+[functions.grants-automatch]
+verify_jwt = false
+
+[functions.deadline-alerts]
+verify_jwt = false
+
+[functions.ghl-billing-webhook]
+verify_jwt = false
+
+[functions.leads-ingest]
+verify_jwt = false

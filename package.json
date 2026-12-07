@@ -10,7 +10,10 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:db": "bash scripts/db-test.sh",
+    "test:functions": "deno test --allow-env --no-lock supabase/functions/",
+    "check:functions": "deno check --no-lock supabase/functions/*/index.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
