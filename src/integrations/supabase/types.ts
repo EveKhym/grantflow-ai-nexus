@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      briefing_deliveries: {
+        Row: {
+          attempts: number
+          briefing_date: string
+          claimed_at: string | null
+          company_ids: string[]
+          deliver_at: string
+          id: string
+          last_error: string | null
+          next_attempt_at: string | null
+          prepared_at: string
+          provider_message_id: string | null
+          sent_at: string | null
+          status: string
+          timezone: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          briefing_date: string
+          claimed_at?: string | null
+          company_ids?: string[]
+          deliver_at: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string | null
+          prepared_at?: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status?: string
+          timezone: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          briefing_date?: string
+          claimed_at?: string | null
+          company_ids?: string[]
+          deliver_at?: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string | null
+          prepared_at?: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status?: string
+          timezone?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_briefings: {
         Row: { briefing_date: string; company_id: string; content: Json; created_at: string }
         Insert: { briefing_date: string; company_id: string; content: Json; created_at?: string }
@@ -754,6 +805,9 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          briefing_email: boolean
+          briefing_local_time: string
+          briefing_timezone: string
           created_at: string
           display_name: string | null
           email: string | null
@@ -765,6 +819,9 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          briefing_email?: boolean
+          briefing_local_time?: string
+          briefing_timezone?: string
           created_at?: string
           display_name?: string | null
           email?: string | null
@@ -776,6 +833,9 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          briefing_email?: boolean
+          briefing_local_time?: string
+          briefing_timezone?: string
           created_at?: string
           display_name?: string | null
           email?: string | null
@@ -924,8 +984,11 @@ export type Database = {
         }[]
       }
       get_funding_opportunity: { Args: { _id: string }; Returns: Json }
+      claim_briefing_deliveries: { Args: { _limit?: number }; Returns: Json }
+      finish_briefing_delivery: { Args: { _id: string; _status: string; _error?: string; _provider_id?: string }; Returns: undefined }
       job_health: { Args: never; Returns: Json }
       match_opportunities: { Args: { _company_id: string; _kinds?: string[]; _limit?: number }; Returns: Json }
+      my_briefing_schedule: { Args: never; Returns: Json }
       my_access: {
         Args: never
         Returns: {

@@ -280,6 +280,23 @@ try {
   const scoreTamper = (() => { try { asUser(`UPDATE public.profile_matches SET score = 100 WHERE company_id = '${COMPANY_ID}'; SELECT 1;`); return "allowed"; } catch (e) { return pgError(e); } })();
   check("Subscribers can't change their own scores", /permission denied/.test(scoreTamper), scoreTamper);
 
+  // 9. Daily briefing schedule: founder default 06:00 Pacific; the subscriber changes it; DST-aware next delivery.
+  await page.goto(`${BASE}/settings`);
+  await page.getByTestId("briefing-next").waitFor({ timeout: 20000 });
+  const nextDefault = await page.getByTestId("briefing-next").innerText();
+  check("Default briefing is 6:00 AM Pacific", /6:00 AM P[SD]T/.test(nextDefault), nextDefault);
+  await page.getByRole("combobox", { name: "Delivery time" }).click();
+  await page.getByRole("option", { name: "7:30 AM", exact: true }).click();
+  await page.getByRole("combobox", { name: "Time zone" }).click();
+  await page.getByRole("option", { name: "Eastern (New York)" }).click();
+  await page.getByRole("button", { name: "Save schedule" }).click();
+  await page.getByText("Briefing schedule saved").waitFor();
+  const stored = psql(`SELECT briefing_timezone || ' ' || to_char(briefing_local_time, 'HH24:MI') FROM public.profiles WHERE id = '${USER_ID}'`);
+  await page.waitForFunction(() => /7:30 AM E[SD]T/.test(document.querySelector("[data-testid=briefing-next]")?.textContent ?? ""));
+  check("Schedule saved through RLS and shown in the subscriber's zone", stored === "America/New_York 07:30", `${stored} · ${await page.getByTestId("briefing-next").innerText()}`);
+  await page.getByTestId("briefing-settings").screenshot({ path: `${OUT}/p06-briefing-settings.png` });
+  psql(`UPDATE public.profiles SET briefing_timezone = 'America/Los_Angeles', briefing_local_time = '06:00' WHERE id = '${USER_ID}'`);
+
   check("No browser errors", errors.length === 0, errors.join(" | "));
 } catch (e) {
   check("Run completed", false, String(e.message ?? e).split("\n")[0]);

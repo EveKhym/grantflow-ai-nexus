@@ -92,21 +92,21 @@ SELECT tests.assert(NOT has_function_privilege('anon', 'public.match_opportuniti
                 AND NOT has_function_privilege('authenticated', 'app_private.compute_matches(uuid, text[], integer)', 'EXECUTE'), 'internal functions not exposed');
 
 -- The daily job (as pg_cron runs it)
-SELECT tests.assert((SELECT count(*) FROM cron.job WHERE jobname = 'daily-matching' AND command LIKE '%run_daily_matching%') = 1, 'daily matching is scheduled');
+SELECT tests.assert((SELECT count(*) FROM cron.job WHERE jobname = 'daily-matching') = 0 AND (SELECT count(*) FROM cron.job WHERE jobname = 'briefing-prep' AND command LIKE '%prepare_briefings%') = 1, 'daily matching runs inside the per-user briefing pipeline (050)');
 SELECT app_private.run_daily_matching();
 SELECT tests.assert((SELECT status FROM public.job_runs WHERE job = 'daily-matching' ORDER BY started_at DESC LIMIT 1) = 'ok', 'job run recorded ok');
 SELECT tests.assert((SELECT (stats ->> 'profiles_failed')::int FROM public.job_runs WHERE job = 'daily-matching' ORDER BY started_at DESC LIMIT 1) = 0
                 AND (SELECT count(*) FROM public.daily_briefings WHERE company_id IN ('77777777-0000-0000-0000-0000000000a1', '77777777-0000-0000-0000-0000000000a2')
-                       AND briefing_date = current_date) = 2
+                       AND briefing_date = (now() AT TIME ZONE 'America/Los_Angeles')::date) = 2
                 AND NOT EXISTS (SELECT 1 FROM public.daily_briefings WHERE company_id = '77777777-0000-0000-0000-0000000000a3'),
   'job covered both profiles, none failed (the outsider has no profile)');
 SELECT tests.assert((SELECT content -> 'ready_to_apply' -> 0 ->> 'opportunity_id' FROM public.daily_briefings
-                      WHERE company_id = '77777777-0000-0000-0000-0000000000a1' AND briefing_date = current_date) = (SELECT id::text FROM ids WHERE n = 'M1'),
+                      WHERE company_id = '77777777-0000-0000-0000-0000000000a1' AND briefing_date = (now() AT TIME ZONE 'America/Los_Angeles')::date) = (SELECT id::text FROM ids WHERE n = 'M1'),
   'briefing: the registered, eligible printing contract is ready to apply');
 SELECT tests.assert((SELECT jsonb_array_length(content -> 'ready_to_apply') FROM public.daily_briefings
-                      WHERE company_id = '77777777-0000-0000-0000-0000000000a2' AND briefing_date = current_date) = 0
+                      WHERE company_id = '77777777-0000-0000-0000-0000000000a2' AND briefing_date = (now() AT TIME ZONE 'America/Los_Angeles')::date) = 0
                 AND (SELECT content -> 'registration_gaps' FROM public.daily_briefings
-                      WHERE company_id = '77777777-0000-0000-0000-0000000000a2' AND briefing_date = current_date) IS NOT NULL,
+                      WHERE company_id = '77777777-0000-0000-0000-0000000000a2' AND briefing_date = (now() AT TIME ZONE 'America/Los_Angeles')::date) IS NOT NULL,
   'briefing: nothing is called ready when requirements still need review');
 
 -- Stored matches: members read; members may only change status; outsiders see nothing

@@ -10,6 +10,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { tierChip } from "@/lib/statusStyles";
 import { PLANS_URL } from "@/lib/plans";
 import { PlanLink } from "@/components/PlanLink";
+import { BriefingSettingsCard } from "@/components/BriefingSettingsCard";
 
 const INTEGRATIONS = [
   "GrantWatch", "Grants.gov", "SAM.gov", "Google Drive", "Dropbox", "Gmail", "Zapier", "Stripe", "Twilio SMS",
@@ -46,6 +47,8 @@ export default function Settings() {
           ))}
         </CardContent>
       </Card>
+
+      <BriefingSettingsCard />
 
       <Card>
         <CardHeader><CardTitle className="font-serif text-lg">Account</CardTitle></CardHeader>
