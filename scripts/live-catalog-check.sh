@@ -11,7 +11,7 @@ load() {
   set -euo pipefail
   for f in "$OUT"/*.json; do
     case "$(basename "$f")" in *grants-gov*) slug=grants-gov ;; *federal-register*) slug=federal-register-nofo ;;
-      *ca-grants-portal*) slug=ca-grants-portal ;; *curated-corporate*) slug=curated-corporate ;; *curated-individual*) slug=curated-individual ;; *wa-webs*) slug=wa-webs ;; esac
+      *ca-grants-portal*) slug=ca-grants-portal ;; *curated-corporate*) slug=curated-corporate ;; *curated-individual*) slug=curated-individual ;; *wa-webs*) slug=wa-webs ;; *agency-*) slug="$(basename "$f" .json | sed 's/^51-agency-//')" ;; esac
     printf '%s\n' "\\set items \`cat $f\`" "SELECT '$(basename "$f")' AS batch, public.ingest_funding_opportunities('$slug', :'items'::jsonb) - 'errors' AS result;" \
       | psql -q -X -t -v ON_ERROR_STOP=1
   done

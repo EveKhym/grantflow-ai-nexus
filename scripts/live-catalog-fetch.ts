@@ -7,6 +7,7 @@ import { listCaGrants } from "../supabase/functions/_shared/discovery/caGrantsPo
 import { CURATED_PROGRAMS, evaluateCuratedProgram } from "../supabase/functions/_shared/discovery/curated.ts";
 import { htmlToText, robotsAllows } from "../supabase/functions/_shared/discovery/robots.ts";
 import { listWebsSolicitations } from "../supabase/functions/_shared/discovery/waWebs.ts";
+import { AGENCY_TABLES, listAgencyTable } from "../supabase/functions/_shared/discovery/agencyTables.ts";
 
 const out = Deno.args[0];
 const detailCount = Number(Deno.args[1] ?? 60);
@@ -26,6 +27,15 @@ write("03-federal-register", fr.items);
 const webs = await listWebsSolicitations({ deadline: Date.now() + 240_000 });
 write("50-wa-webs", webs.items);
 console.log(JSON.stringify({ webs_organizations: webs.organizations, webs_solicitations: webs.items.length, webs_complete: webs.complete }));
+for (const cfg of AGENCY_TABLES) {
+  const res = await listAgencyTable(cfg, async (url) => {
+    await new Promise((r) => setTimeout(r, 1000));
+    const r = await fetch(url, { headers: { "User-Agent": "SynaraFundingOS-discovery/1.0", Accept: "text/html" } });
+    return { status: r.status, html: r.status === 200 ? await r.text() : "" };
+  }, (u) => robotsAllows(u, fetch));
+  write(`51-agency-${cfg.slug}`, res.items);
+  console.log(JSON.stringify({ source: cfg.slug, complete: res.complete, pages: res.pages }));
+}
 const ca = await listCaGrants(fetch);
 chunk(ca.items, 250).forEach((b, i) => write(`04-ca-grants-portal-${i}`, b));
 

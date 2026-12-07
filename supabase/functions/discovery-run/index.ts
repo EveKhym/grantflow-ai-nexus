@@ -12,6 +12,7 @@ import { CURATED_PROGRAMS, evaluateCuratedProgram } from "../_shared/discovery/c
 import { htmlToText, robotsAllows } from "../_shared/discovery/robots.ts";
 import { listWebsSolicitations } from "../_shared/discovery/waWebs.ts";
 import { runSamBudget, type SamCursor } from "../_shared/discovery/samGov.ts";
+import { AGENCY_TABLES, type AgencyTableConfig, listAgencyTable } from "../_shared/discovery/agencyTables.ts";
 
 type Admin = ReturnType<typeof adminClient>;
 type Source = {
@@ -200,6 +201,30 @@ ADAPTERS["sam-gov-opportunities"] = async ({ admin, source, deadline }) => {
   const res = items.length ? await ingest(admin, source.slug, items) : { inserted: 0, updated: 0, merged: 0, unchanged: 0, failed: 0, errors: [] };
   return { stats: { calls, notices: items.length, ...res }, cursor: cursor as Record<string, unknown>, more: false };
 };
+// Official agency solicitation tables (City of Tacoma, WA Department of Health, …): daily, ~1 request/second per page.
+function agencyTableAdapter(cfg: AgencyTableConfig) {
+  return async ({ admin, source, fetchFn }: Ctx): Promise<RunResult> => {
+    const cursor = { ...source.sync_cursor };
+    if (hoursSince(cursor.listed_at) < LIST_INTERVAL_H) return { stats: { skipped: "not due" }, cursor, more: false };
+    const passStart = new Date().toISOString();
+    const { items, complete, pages } = await listAgencyTable(cfg, async (url) => {
+      await new Promise((r) => setTimeout(r, 1000));
+      const res = await fetchFn(url, { headers: { Accept: "text/html" } });
+      return { status: res.status, html: res.status === 200 ? await res.text() : "" };
+    }, (u) => robotsAllows(u, fetchFn));
+    const res = items.length ? await ingest(admin, source.slug, items) : { inserted: 0, updated: 0, merged: 0, unchanged: 0, failed: 0, errors: [] };
+    let closed = 0;
+    if (complete) {   // every page read: solicitations no longer listed have closed (awarded or cancelled)
+      const { data, error } = await admin.rpc("close_unseen_source_items", { _source_slug: source.slug, _seen_before: passStart });
+      if (error) throw new Error(`close_unseen failed: ${error.message}`);
+      closed = Number(data ?? 0);
+    }
+    if (!complete && items.length === 0) throw new Error(`no page could be read: ${JSON.stringify(pages)}`);
+    return { stats: { pages, solicitations: items.length, complete, ...res, closed_no_longer_listed: closed },
+             cursor: complete ? { ...cursor, listed_at: passStart } : cursor, more: false };
+  };
+}
+for (const cfg of AGENCY_TABLES) ADAPTERS[cfg.slug] = agencyTableAdapter(cfg);
 ADAPTERS["curated-corporate"] = runCurated;
 ADAPTERS["curated-individual"] = runCurated;
 ADAPTERS["curated-foundation"] = runCurated;
