@@ -1,8 +1,12 @@
-import { ExternalLink, Globe, CheckCircle2, AlertTriangle, Code2, Target, ClipboardCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ExternalLink, Globe, CheckCircle2, AlertTriangle, Code2, Target, ClipboardCheck, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { founderChecklist, parseBusinessProfile, type ClassificationCode } from "@/lib/businessProfile";
+import { founderChecklist, parseBusinessProfile, setFounderConfirmation, type BusinessProfile, type ClassificationCode } from "@/lib/businessProfile";
 
 const serviceLabels = {
   website_verified: "Website verified",
@@ -27,11 +31,51 @@ function CodeList({ codes }: { codes: ClassificationCode[] }) {
   );
 }
 
-export function BusinessProfileReview({ value }: { value: unknown }) {
-  const profile = parseBusinessProfile(value);
+export function BusinessProfileReview({
+  companyId,
+  value,
+  canEdit,
+  onSaved,
+}: {
+  companyId: string;
+  value: unknown;
+  canEdit: boolean;
+  onSaved: () => void;
+}) {
+  const parsed = parseBusinessProfile(value);
+  const [profile, setProfile] = useState<BusinessProfile | null>(parsed);
+  const [saving, setSaving] = useState<string | null>(null);
+
+  useEffect(() => { setProfile(parseBusinessProfile(value)); }, [value]);
+
   if (!profile) return null;
 
   const checklist = founderChecklist(profile);
+  const confirmedCount = checklist.filter((item) => profile.founder_confirmed_items.includes(item)).length;
+
+  const saveConfirmation = async (item: string, confirmed: boolean) => {
+    if (!canEdit || saving) return;
+    const previous = profile;
+    const next = setFounderConfirmation(profile, item, confirmed);
+    if (next === previous) return;
+
+    setSaving(item);
+    setProfile(next);
+    const raw = value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+    const { error } = await supabase
+      .from("companies")
+      .update({ profile_data: { ...raw, ...next } })
+      .eq("id", companyId);
+
+    setSaving(null);
+    if (error) {
+      setProfile(previous);
+      toast.error(error.message);
+      return;
+    }
+    if (next.review_status === "founder_reviewed") toast.success("Business profile marked founder reviewed");
+    onSaved();
+  };
 
   return (
     <Card className="border-hairline">
@@ -115,14 +159,32 @@ export function BusinessProfileReview({ value }: { value: unknown }) {
         </Accordion>
 
         <section className="space-y-3">
-          <h3 className="text-sm font-semibold">Founder confirmation checklist</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold">Founder confirmation checklist</h3>
+            <span className="text-xs text-muted-foreground">{confirmedCount} of {checklist.length} confirmed</span>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {canEdit
+              ? "Check an item only after verifying it. Completing every item marks the profile founder reviewed; unchecking one reopens review."
+              : "Only an organization owner or admin can record founder confirmations."}
+          </p>
           <div className="grid gap-2 md:grid-cols-2">
-            {checklist.map((item) => (
-              <div key={item} className="flex items-start gap-2 rounded-md border border-dashed border-border p-3 text-sm">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                <span>{item}</span>
-              </div>
-            ))}
+            {checklist.map((item) => {
+              const checked = profile.founder_confirmed_items.includes(item);
+              return (
+                <label key={item} className="flex items-start gap-3 rounded-md border border-dashed border-border p-3 text-sm">
+                  <Checkbox
+                    checked={checked}
+                    disabled={!canEdit || saving !== null}
+                    onCheckedChange={(state) => void saveConfirmation(item, state === true)}
+                    aria-label={`Confirm: ${item}`}
+                    className="mt-0.5"
+                  />
+                  <span className="flex-1">{item}</span>
+                  {saving === item && <Loader2 className="mt-0.5 h-4 w-4 animate-spin text-muted-foreground" />}
+                </label>
+              );
+            })}
           </div>
         </section>
 

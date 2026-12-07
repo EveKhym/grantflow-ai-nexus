@@ -29,6 +29,7 @@ export type BusinessProfile = {
   naics: ClassificationCode[];
   psc: ClassificationCode[];
   founder_confirmation_required: string[];
+  founder_confirmed_items: string[];
   notes: string[];
 };
 
@@ -44,8 +45,32 @@ export const BASE_FOUNDER_CONFIRMATIONS = [
   "Funding needs and target award range",
 ] as const;
 
+export const canEditBusinessProfile = (role: string | null): boolean => role === "owner" || role === "admin";
+
 export function founderChecklist(profile: BusinessProfile | null): string[] {
   return [...new Set([...BASE_FOUNDER_CONFIRMATIONS, ...(profile?.founder_confirmation_required ?? [])])];
+}
+
+export function setFounderConfirmation(
+  profile: BusinessProfile,
+  item: string,
+  confirmed: boolean,
+): BusinessProfile {
+  const checklist = founderChecklist(profile);
+  if (!checklist.includes(item)) return profile;
+
+  const confirmedItems = new Set(
+    profile.founder_confirmed_items.filter((confirmedItem) => checklist.includes(confirmedItem)),
+  );
+  if (confirmed) confirmedItems.add(item);
+  else confirmedItems.delete(item);
+
+  const founderConfirmedItems = checklist.filter((checklistItem) => confirmedItems.has(checklistItem));
+  return {
+    ...profile,
+    founder_confirmed_items: founderConfirmedItems,
+    review_status: founderConfirmedItems.length === checklist.length ? "founder_reviewed" : "needs_founder_review",
+  };
 }
 
 const record = (value: unknown): Record<string, unknown> | null =>
@@ -106,6 +131,7 @@ export function parseBusinessProfile(value: unknown): BusinessProfile | null {
     naics: classifications(input.naics),
     psc: classifications(input.psc),
     founder_confirmation_required: strings(input.founder_confirmation_required),
+    founder_confirmed_items: strings(input.founder_confirmed_items),
     notes: strings(input.notes),
   };
 }

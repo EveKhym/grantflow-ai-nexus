@@ -16,11 +16,14 @@ import { BusinessProfileReview } from "@/components/BusinessProfileReview";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { useCompanyRole } from "@/hooks/useCompanyRole";
+import { canEditBusinessProfile } from "@/lib/businessProfile";
 
 export default function CompanyDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { refresh } = useCompanies();
+  const { role, loading: roleLoading } = useCompanyRole(id);
   const [company, setCompany] = useState<Company | null>(null);
   const [loading, setLoading] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
@@ -120,7 +123,12 @@ export default function CompanyDetail() {
               <Field label="Funding needs" value={company.funding_needs} />
             </CardContent>
           </Card>
-          <BusinessProfileReview value={company.profile_data} />
+          <BusinessProfileReview
+            companyId={company.id}
+            value={company.profile_data}
+            canEdit={!roleLoading && canEditBusinessProfile(role)}
+            onSaved={load}
+          />
           <AutoImportSettings
             companyId={company.id}
             enabled={(company as any).auto_import_enabled ?? true}
