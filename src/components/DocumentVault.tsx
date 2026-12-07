@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { DocAccess, DocCategory } from "@/lib/db";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -165,8 +166,8 @@ function UploadDialog({ open, onOpenChange, companyId, userId, onUploaded }: { o
     const { error } = await supabase.from("documents").insert({
       id: docId, company_id: companyId, uploaded_by: userId, file_name: file.name,
       storage_path: path, file_size: file.size, mime_type: file.type,
-      category: category as any, access_level: access as any,
-    } as any);
+      category: category as DocCategory, access_level: access as DocAccess,
+    });
     setBusy(false);
     if (error) {
       await supabase.storage.from("vault").remove([path]);

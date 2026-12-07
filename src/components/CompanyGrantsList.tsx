@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { GrantRow } from "@/lib/db";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,7 +15,7 @@ const STAGE_LABELS: Record<string, string> = {
 };
 
 export function CompanyGrantsList({ companyId }: { companyId: string }) {
-  const [grants, setGrants] = useState<any[]>([]);
+  const [grants, setGrants] = useState<GrantRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

@@ -52,9 +52,9 @@ export default function Dashboard() {
         applied,
         approved,
         pending,
-        upcoming: (upcomingRes.data ?? []) as any,
+        upcoming: (upcomingRes.data ?? []).filter((g): g is Stats["upcoming"][number] => Boolean(g.deadline)),
         tasksDue: tasksRes.data?.length ?? 0,
-        activity: (activityRes.data ?? []) as any,
+        activity: activityRes.data ?? [],
       });
       setLoading(false);
     };
@@ -150,14 +150,14 @@ export default function Dashboard() {
               <div className="space-y-2">
                 {stats!.upcoming.slice(0, 6).map((g) => {
                   const days = differenceInDays(parseISO(g.deadline), new Date());
-                  const tone = days <= 7 ? "destructive" : days <= 14 ? "default" : "secondary";
+                  const tone: "destructive" | "default" | "secondary" = days <= 7 ? "destructive" : days <= 14 ? "default" : "secondary";
                   return (
                     <Link key={g.id} to={`/grants/${g.id}`} className="flex items-center justify-between p-3 rounded-md border border-hairline hover:border-primary/40 hover:bg-muted/30 transition">
                       <div className="min-w-0">
                         <div className="font-medium truncate">{g.name}</div>
                         <div className="text-xs text-muted-foreground">{format(parseISO(g.deadline), "MMM d, yyyy")}</div>
                       </div>
-                      <Badge variant={tone as any}>{days === 0 ? "Today" : days < 0 ? "Overdue" : `${days}d`}</Badge>
+                      <Badge variant={tone}>{days === 0 ? "Today" : days < 0 ? "Overdue" : `${days}d`}</Badge>
                     </Link>
                   );
                 })}

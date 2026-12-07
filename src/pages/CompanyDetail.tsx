@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { safeExternalLink } from "@/lib/url";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useCompanies, type Company } from "@/contexts/CompanyContext";
@@ -121,8 +122,8 @@ export default function CompanyDetail() {
           </Card>
           <AutoImportSettings
             companyId={company.id}
-            enabled={(company as any).auto_import_enabled ?? true}
-            minScore={(company as any).auto_import_min_score ?? 70}
+            enabled={company.auto_import_enabled ?? true}
+            minScore={company.auto_import_min_score ?? 70}
             onSaved={load}
           />
         </TabsContent>
@@ -142,7 +143,7 @@ function Field({ label, value, link, className }: { label: string; value: string
     <div className={className}>
       <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="mt-1">
-        {value ? (link ? <a href={value} target="_blank" rel="noreferrer" className="text-primary hover:underline">{value}</a> : value) : <span className="text-muted-foreground italic">Not set</span>}
+        {value ? (link && safeExternalLink(value) ? <a href={safeExternalLink(value)!} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{value}</a> : value) : <span className="text-muted-foreground italic">Not set</span>}
       </div>
     </div>
   );

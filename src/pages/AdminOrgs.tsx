@@ -45,13 +45,13 @@ export default function AdminOrgs() {
       const matches = matchesRes.data ?? [];
       const profiles = profilesRes.data ?? [];
 
-      const out: Row[] = (companiesRes.data ?? []).map((c: any) => {
-        const cg = grants.filter((g: any) => g.company_id === c.id);
+      const out: Row[] = (companiesRes.data ?? []).map((c) => {
+        const cg = grants.filter((g) => g.company_id === c.id);
         const stages: Record<string, number> = {};
-        cg.forEach((g: any) => { stages[g.stage] = (stages[g.stage] ?? 0) + 1; });
-        const cm = matches.filter((m: any) => m.company_id === c.id);
-        const profile = profiles.find((p: any) => p.id === c.owner_id);
-        const times = [c.updated_at, ...cg.map((g: any) => g.updated_at), ...cm.map((m: any) => m.created_at)]
+        cg.forEach((g) => { stages[g.stage] = (stages[g.stage] ?? 0) + 1; });
+        const cm = matches.filter((m) => m.company_id === c.id);
+        const profile = profiles.find((p) => p.id === c.owner_id);
+        const times = [c.updated_at, ...cg.map((g) => g.updated_at), ...cm.map((m) => m.created_at)]
           .filter(Boolean)
           .sort();
         return {
@@ -64,7 +64,7 @@ export default function AdminOrgs() {
           plan_tier: profile?.plan_tier ?? "none",
           subscription_status: profile?.subscription_status ?? "inactive",
           matched: cm.length || cg.length,
-          submitted: cg.filter((g: any) => ["submitted", "follow_up_needed", "approved", "rejected"].includes(g.stage)).length,
+          submitted: cg.filter((g) => ["submitted", "follow_up_needed", "approved", "rejected"].includes(g.stage)).length,
           stages,
           lastActivity: times.length ? times[times.length - 1] : null,
         };

@@ -7,23 +7,33 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { SubscriptionGate } from "@/components/SubscriptionGate";
-import AppLayout from "@/components/AppLayout";
 import Landing from "./pages/Landing";
 import { Privacy, Terms } from "./pages/Legal";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
-import Dashboard from "./pages/Dashboard";
-import Companies from "./pages/Companies";
-import CompanyDetail from "./pages/CompanyDetail";
-import Vault from "./pages/Vault";
-import Grants from "./pages/Grants";
-import GrantDetail from "./pages/GrantDetail";
-import Pipeline from "./pages/Pipeline";
-import Tasks from "./pages/Tasks";
-import Team from "./pages/Team";
-import Settings from "./pages/Settings";
-import AdminOrgs from "./pages/AdminOrgs";
 import NotFound from "./pages/NotFound";
+import { lazy, Suspense } from "react";
+import { Loader2 } from "lucide-react";
+
+// Signed-in app pages load on demand so the public landing page stays light.
+const AppLayout = lazy(() => import("@/components/AppLayout"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Companies = lazy(() => import("./pages/Companies"));
+const CompanyDetail = lazy(() => import("./pages/CompanyDetail"));
+const Vault = lazy(() => import("./pages/Vault"));
+const Grants = lazy(() => import("./pages/Grants"));
+const GrantDetail = lazy(() => import("./pages/GrantDetail"));
+const Pipeline = lazy(() => import("./pages/Pipeline"));
+const Tasks = lazy(() => import("./pages/Tasks"));
+const Team = lazy(() => import("./pages/Team"));
+const Settings = lazy(() => import("./pages/Settings"));
+const AdminOrgs = lazy(() => import("./pages/AdminOrgs"));
+
+const PageFallback = () => (
+  <div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading">
+    <Loader2 className="h-6 w-6 animate-spin text-primary" />
+  </div>
+);
 
 const queryClient = new QueryClient();
 
@@ -35,6 +45,7 @@ const App = () => (
       <Sonner position="top-right" />
       <BrowserRouter>
         <AuthProvider>
+          <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/auth" element={<Auth />} />
@@ -56,6 +67,7 @@ const App = () => (
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

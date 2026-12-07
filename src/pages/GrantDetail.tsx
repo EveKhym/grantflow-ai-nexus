@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { safeHttpUrl } from "@/lib/url";
+import type { CompanyRow, GrantRow, GrantStage } from "@/lib/db";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -35,8 +37,8 @@ const SECTIONS = [
 export default function GrantDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [grant, setGrant] = useState<any>(null);
-  const [company, setCompany] = useState<any>(null);
+  const [grant, setGrant] = useState<GrantRow | null>(null);
+  const [company, setCompany] = useState<CompanyRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [matching, setMatching] = useState(false);
   const [generating, setGenerating] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export default function GrantDetail() {
     const { data: g } = await supabase.from("grants").select("*").eq("id", id).maybeSingle();
     if (g) {
       setGrant(g);
-      setDraft((g.draft_content as any) ?? {});
+      setDraft((g.draft_content as Record<string, string> | null) ?? {});
       const { data: c } = await supabase.from("companies").select("*").eq("id", g.company_id).maybeSingle();
       setCompany(c);
     }
@@ -60,7 +62,7 @@ export default function GrantDetail() {
   useEffect(() => { load(); }, [id]);
 
   const applyStage = async (stage: string) => {
-    const { error } = await supabase.from("grants").update({ stage: stage as any }).eq("id", id!);
+    const { error } = await supabase.from("grants").update({ stage: stage as GrantStage }).eq("id", id!);
     if (error) { toast.error(error.message); return; }
     toast.success(stage === "submitted" ? "Marked as submitted" : "Stage updated");
     load();
@@ -97,7 +99,7 @@ export default function GrantDetail() {
   };
 
   const saveDraft = async () => {
-    const { error } = await supabase.from("grants").update({ draft_content: draft as any }).eq("id", id!);
+    const { error } = await supabase.from("grants").update({ draft_content: draft }).eq("id", id!);
     if (error) { toast.error(error.message); return; }
     toast.success("Draft saved");
   };
@@ -126,7 +128,7 @@ export default function GrantDetail() {
               <div className="flex flex-wrap gap-3 text-xs text-muted-foreground mt-3">
                 {grant.amount && <span className="flex items-center gap-1"><DollarSign className="h-3.5 w-3.5" />${Number(grant.amount).toLocaleString()}</span>}
                 {grant.deadline && <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" />{format(parseISO(grant.deadline), "MMM d, yyyy")}</span>}
-                {grant.application_url && <a href={grant.application_url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-primary hover:underline"><ExternalLink className="h-3.5 w-3.5" />Application</a>}
+                {safeHttpUrl(grant.application_url) && <a href={safeHttpUrl(grant.application_url)!} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary hover:underline"><ExternalLink className="h-3.5 w-3.5" />Application</a>}
               </div>
             </div>
             <div className="flex flex-col gap-2 items-end">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { TaskPriority, TaskWithRefs } from "@/lib/db";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -22,7 +23,7 @@ const PRIORITY_TONE: Record<string, string> = { low: "secondary", medium: "outli
 export default function Tasks() {
   const { user } = useAuth();
   const { companies, activeCompany } = useCompanies();
-  const [tasks, setTasks] = useState<any[]>([]);
+  const [tasks, setTasks] = useState<TaskWithRefs[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
 
@@ -33,7 +34,7 @@ export default function Tasks() {
   };
   useEffect(() => { load(); }, []);
 
-  const toggle = async (t: any) => {
+  const toggle = async (t: TaskWithRefs) => {
     const next = t.status === "done" ? "todo" : "done";
     await supabase.from("tasks").update({ status: next }).eq("id", t.id);
     load();
@@ -93,7 +94,7 @@ export default function Tasks() {
 function TaskDialog({ open, onOpenChange, userId, defaultCompanyId, onSaved }: { open: boolean; onOpenChange: (b: boolean) => void; userId: string; defaultCompanyId?: string; onSaved: () => void }) {
   const { companies } = useCompanies();
   const [busy, setBusy] = useState(false);
-  const [grants, setGrants] = useState<any[]>([]);
+  const [grants, setGrants] = useState<{ id: string; name: string }[]>([]);
   const [form, setForm] = useState({ title: "", description: "", due_date: "", priority: "medium", company_id: defaultCompanyId ?? "", grant_id: "" });
 
   useEffect(() => { setForm(f => ({ ...f, company_id: defaultCompanyId ?? companies[0]?.id ?? "" })); }, [defaultCompanyId, companies, open]);
@@ -109,9 +110,9 @@ function TaskDialog({ open, onOpenChange, userId, defaultCompanyId, onSaved }: {
     setBusy(true);
     const { error } = await supabase.from("tasks").insert({
       title: form.title, description: form.description || null, due_date: form.due_date || null,
-      priority: form.priority as any, company_id: form.company_id,
+      priority: form.priority as TaskPriority, company_id: form.company_id,
       grant_id: form.grant_id || null, created_by: userId,
-    } as any);
+    });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Task created");

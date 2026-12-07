@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import type { EntityType } from "@/lib/db";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { z } from "zod";
@@ -50,7 +51,7 @@ export function CompanyDialog({ open, onOpenChange, onSaved, company }: Props) {
   useEffect(() => {
     if (company) {
       setForm({
-        name: company.name, entity_type: company.entity_type, niche: (company as any).niche ?? "", ein: company.ein ?? "",
+        name: company.name, entity_type: company.entity_type, niche: company.niche ?? "", ein: company.ein ?? "",
         website: company.website ?? "", address: company.address ?? "",
         contact_email: company.contact_email ?? "", phone: company.phone ?? "",
         founder_name: company.founder_name ?? "", mission: company.mission ?? "",
@@ -71,7 +72,7 @@ export function CompanyDialog({ open, onOpenChange, onSaved, company }: Props) {
     e.preventDefault();
     if (!user) return;
     const parsed = schema.safeParse(form);
-    if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
+    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     setBusy(true);
     const payload = {
       ...parsed.data,
@@ -84,9 +85,9 @@ export function CompanyDialog({ open, onOpenChange, onSaved, company }: Props) {
     };
     let error;
     if (company) {
-      ({ error } = await supabase.from("companies").update(payload as any).eq("id", company.id));
+      ({ error } = await supabase.from("companies").update({ ...payload, entity_type: payload.entity_type as EntityType }).eq("id", company.id));
     } else {
-      ({ error } = await supabase.from("companies").insert({ ...payload, owner_id: user.id } as any));
+      ({ error } = await supabase.from("companies").insert({ ...payload, entity_type: payload.entity_type as EntityType, owner_id: user.id }));
     }
     setBusy(false);
     if (error) { toast.error(error.message); return; }

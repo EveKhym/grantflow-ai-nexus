@@ -59,7 +59,7 @@ export default function Auth() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = loginSchema.safeParse(form);
-    if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
+    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     setBusy(true);
     try {
       const { error } = await withRetry(() => supabase.auth.signInWithPassword({
@@ -78,7 +78,7 @@ export default function Auth() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = signupSchema.safeParse(form);
-    if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
+    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     setBusy(true);
     try {
       const { error } = await withRetry(() => supabase.auth.signUp({
@@ -180,7 +180,7 @@ export default function Auth() {
               </CardFooter>
             </form>
           ) : (
-            <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
+            <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
               <CardHeader>
                 <TabsList className="grid grid-cols-2 w-full">
                   <TabsTrigger value="login">Sign in</TabsTrigger>

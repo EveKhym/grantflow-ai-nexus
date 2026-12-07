@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { GrantWithCompany } from "@/lib/db";
 import { UpgradeCTA } from "@/components/UpgradeCTA";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,7 +19,7 @@ import { STAGE_LABELS, stageChip, fitChip } from "@/lib/statusStyles";
 export default function Grants() {
   const { companies, activeCompany } = useCompanies();
   const [params] = useSearchParams();
-  const [grants, setGrants] = useState<any[]>([]);
+  const [grants, setGrants] = useState<GrantWithCompany[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
