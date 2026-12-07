@@ -1,0 +1,38 @@
+# INTEGRATION STATUS
+
+Audit date 2026-12-07. Status key: ✅ working in code · ⚠️ partial or misconfigured · ❌ missing · 🔒 needs founder credential or decision · ❓ can't verify from the repo (live config not reachable from the audit environment).
+
+| Integration | Purpose | Status | Evidence / notes | Credential owner |
+|---|---|---|---|---|
+| Supabase (Lovable Cloud) | DB, auth, storage, functions, cron | ✅ | project `cespjhumhcutpqhnkbmk`; `src/integrations/supabase/client.ts` | Lovable (managed) |
+| Supabase Auth email | Verification and reset emails | ❓ | Whether confirmation is required and whether a custom SMTP is set are dashboard settings | Founder (dashboard) |
+| Grants.gov API | Federal grant discovery | ⚠️ | Real API, but capped at 500 opportunities per run with no pruning (`grants-gov-sync`). No key required. | none |
+| Lovable AI Gateway (Gemini) | Extraction, matching, drafting | ✅ / ❓ | `LOVABLE_API_KEY` is auto-provisioned; usage spends Lovable credits. One function uses a *preview* model. | Lovable (billing) |
+| Resend | Deadline alert email | ⚠️ 🔒 | Sender is the sandbox `onboarding@resend.dev`, so mail only reaches the Resend account owner. Needs `RESEND_API_KEY` and a verified domain. | Founder |
+| GoHighLevel → Stripe | Checkout and subscription | ⚠️ 🔒 | Webhook exists (`ghl-billing-webhook`). Checkout URLs are **placeholders** (`src/lib/plans.ts`). `GHL_WEBHOOK_SECRET` is ❓. Test or live mode is decided in GHL and can't be seen from code. | Founder |
+| Stripe (direct) | — | ❌ | Not in the code. Decision needed: keep GHL or go native Stripe (see checklist). | Founder |
+| Leads ingest API | Curated/foundation leads | ✅ 🔒 | Needs `LEADS_INGEST_API_KEY` set | Founder (or engineering generates it) |
+| SAM.gov Opportunities API | Government procurement | ❌ 🔒 | Not built. Needs a free SAM.gov public API key (requires a login.gov account). | Founder |
+| SAM.gov Entity API | UEI/CAGE validation, registration status | ❌ 🔒 | Same key as above | Founder |
+| State / local grant portals | Geographic discovery | ❌ | Not built. Sources vary by state: CA Grants Portal API, NY, TX, and others. Engineering will start with the states that offer open data. | none (mostly public) |
+| Foundation / corporate grants | Private funding | ❌ | No free comprehensive API exists. Options: Candid/Foundation Directory (paid), IRS 990-PF bulk data (free), curated leads. | Founder (only if paid) |
+| US Census Geocoder | Address → ZIP/county/FIPS | ❌ | Free, no key. Engineering can build it without you. | none |
+| ZIP/County crosswalk (HUD/Census) | ZIP search | ❌ | Free public data | none |
+| Error monitoring (e.g. Sentry) | Production observability | ❌ 🔒 | Free tier is sufficient at launch | Founder (account) |
+| GitHub Actions CI | Lint/type/test/build/RLS tests | ❌ | No cost on a private repo within the free minutes | none |
+| Google Drive / Dropbox / Gmail / Zapier / Twilio | Listed as "Coming soon" | ❌ | Placeholder list in `Settings.tsx`. Not needed for launch. | — |
+| SynthCore OS | Future SynthBridge connection | ❌ | Disabled switch in `Settings.tsx`. Not needed for launch. | — |
+| Custom domain | Synara branding | ❌ 🔒 | The app runs on `*.lovable.app`. Alert links are hard-coded to it. | Founder |
+
+## Secrets referenced by code
+| Name | Required by | Set? |
+|---|---|---|
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | all functions | auto (Lovable) |
+| `LOVABLE_API_KEY` | 4 AI functions | auto (Lovable) |
+| `RESEND_API_KEY` | `deadline-alerts` | ❓ |
+| `GHL_WEBHOOK_SECRET` | `ghl-billing-webhook` | ❓ |
+| `LEADS_INGEST_API_KEY` | `leads-ingest` | ❓ |
+| `CRON_SECRET` *(new, planned)* | all cron-invoked functions | to create (engineering generates; set in Lovable Cloud secrets) |
+| `SAM_GOV_API_KEY` *(planned)* | procurement sync | 🔒 founder |
+
+Secret values must never be committed to this repo. Set them in Lovable Cloud → Secrets.
