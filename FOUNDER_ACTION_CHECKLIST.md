@@ -4,8 +4,8 @@ This is the only list that needs you. Engineering handles everything else. Items
 
 ## A. Approvals (decisions only, no setup)
 
-- [ ] **A1. Approve the Phase 0 security hotfix for merge into `main` once it's ready.**
-  Why: any signed-in user can currently give themselves a paid plan for free, and some functions can read data across tenants. (5 min review when the PR is ready.)
+- [ ] **A1. Approve merging the development branch into `main`** (Phases 0–2 are ready now: security hotfix, CI, rebrand).
+  Why: any signed-in user can currently give themselves a paid plan for free, and some functions can read data across tenants. Production stays exposed until this merges. Say "open the PR" and engineering will prepare it for a 5-minute review.
 - [ ] **A2. Choose a billing provider:**
   - [ ] **Native Stripe** *(recommended: simpler, fewer failure points, built-in customer portal)*
   - [ ] **Keep GoHighLevel** (you already use it for checkout/CRM)
@@ -24,11 +24,17 @@ Enter secrets in **Lovable → Cloud → Secrets**, never in chat or in the repo
   - GoHighLevel: send the real checkout page URLs for each plan and set `GHL_WEBHOOK_SECRET`.
 - [ ] **B3. SAM.gov API key** for government procurement. Sign in at sam.gov with login.gov, open Account Details, and request a Public API Key. Set it as `SAM_GOV_API_KEY`. (10 min, free.)
 - [ ] **B4. Domain:** confirm the production domain for Synara (e.g. `app.synara.ai`) and connect it in Lovable → Settings → Domains.
-- [ ] **B5. Set `CRON_SECRET`.** Engineering will give you the steps. It's a random value you generate in the Lovable secrets screen.
+- [x] ~~**B5. Set `CRON_SECRET`.**~~ **No longer needed.** The database generates the secret itself (decision D4).
 - [ ] **B6. *(Optional, free tier)* Error monitoring account** (Sentry), then share its DSN.
+- [ ] **B7. Simpler.Grants.gov API key** (free). Sign in at simpler.grants.gov, create an API key, and set it as `SIMPLER_GRANTS_API_KEY`. It adds richer federal opportunity data. (10 min.)
+- [ ] **B8. Optional frontend settings** (Lovable → Settings → Environment). Each one is safe to leave unset; the app shows a neutral fallback:
+  - `VITE_SUPPORT_EMAIL`: the public support address.
+  - `VITE_CHECKOUT_URL_INDIVIDUAL`, `VITE_CHECKOUT_URL_TEAM`, `VITE_CHECKOUT_URL_AGENCY`: hosted checkout links per plan.
+  - Edge-function secrets `APP_URL` and `EMAIL_FROM`: links and sender in alert emails.
 
 ## C. Information engineering needs from you
-- [ ] **C1.** The production specification (you mentioned it's coming).
+- [x] **C1.** Production specification: the expansion spec was received and recorded in `PROJECT_REQUIREMENTS.md §8`.
+- [ ] **C5. Licensing confirmation for commercial grant databases** (GrantWatch, Candid, Instrumentl). Engineering won't ingest them unless you hold a license that allows redistribution to your subscribers. Tick only if you have one: [ ] GrantWatch [ ] Candid [ ] Instrumentl.
 - [ ] **C2.** Brand assets for SYNARA AI: logo (SVG), colors if they differ from the current black/gold, and the support email address.
 - [ ] **C3.** Legal entity name and address for the Terms and Privacy pages. Your counsel should review the drafts engineering prepares.
 - [ ] **C4.** Confirm whether Lovable Cloud should stay the production host *(recommended; no migration needed)*.
@@ -39,4 +45,5 @@ Enter secrets in **Lovable → Cloud → Secrets**, never in chat or in the repo
 | Supabase/Lovable plan upgrade with point-in-time recovery backups | Production-grade data recovery | see the Lovable plan pricing |
 | Lovable AI credits top-up | AI usage grows with customers | usage-based |
 | Candid / Foundation Directory API | Private foundation grants | paid subscription |
+| Authorized web-search API (e.g. Bing/Brave/Google Programmable Search) | Lead discovery by ZIP/industry (§8.5). Results are leads only. | about $3–$15 per 1,000 queries; engineering will propose a capped budget |
 | Stripe Tax (if Stripe is chosen) | Sales tax on SaaS in some states | % of transactions |

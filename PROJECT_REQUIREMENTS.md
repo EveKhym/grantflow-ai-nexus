@@ -2,7 +2,7 @@
 
 This is the single source of truth for **approved requirements**. Anything recorded here as approved stays approved unless the founder changes it. Add new requirements as they arrive. Never delete one silently: mark it *superseded* and give the date.
 
-Sources: **[F1]** founder brief (2026-12-07, session 1) · **[F2]** founder instruction (2026-12-07, session 1, persistence and phase execution) · **[R]** original Lovable build spec in `README.md` (still binding unless superseded) · **[SPEC]** the founder's comprehensive production specification, *not yet received*.
+Sources: **[F1]** founder brief (2026-12-07, session 1) · **[F2]** founder instruction (2026-12-07, session 1, persistence and phase execution) · **[R]** original Lovable build spec in `README.md` (still binding unless superseded) · **[X1]** founder spec "Nationwide Funding Intelligence Expansion and Data Quality Requirements" (2026-12-07, session 1): an extension of the approved production specification, recorded in §8.
 
 ---
 
@@ -76,6 +76,145 @@ Sources: **[F1]** founder brief (2026-12-07, session 1) · **[F2]** founder inst
 | D4 | Cron→function auth uses a DB-generated secret (`app_private.cron_secret`) that the cron job reads and the function verifies through the service-role RPC `verify_cron_secret`. No founder action needed. | 2026-12-07 |
 | D5 | Unverified testimonials and statistics are removed from marketing pages until the founder supplies verified ones (FTC 16 CFR 465). Reversible. | 2026-12-07 |
 | D6 | Geographic data: US Census Geocoder (free, no key) plus public ZIP/county crosswalks. | 2026-12-07 |
+| D7 | [X1] One **shared canonical catalog** (`funding_opportunities`) fed by all sources, with per-source provenance (`opportunity_source_records`). Personalization (matches, checklists) stays private per tenant. The legacy `grant_opportunities_raw` is kept as the Grants.gov staging table and is backfilled into the catalog. | 2026-12-07 |
+| D8 | [X1] A source can run automated ingestion only when its registry row has **licensing = permitted** and **technical status = ok**. The database enforces this with a check constraint, not just the UI. | 2026-12-07 |
+| D9 | [X1] Verification status and completeness are computed **deterministically in SQL** (dates, link checks, required fields). AI may extract fields but never sets a status and never overrides a mandatory eligibility failure. | 2026-12-07 |
+| D10 | [X1] Records from web search, Federal Register notices, newsletters and user/provider submissions enter as **leads** (`verification_pending`). They only become *Verified and open* after confirmation against the provider's official page or an official API. | 2026-12-07 |
+| D11 | [X1] Unknown fields stay NULL, and `field_notes` records `unknown`, `not_published` or `not_applicable` per field. The UI renders those words and never invents values. | 2026-12-07 |
+| D12 | [X1] The scholarship module ships behind the `scholarships` feature flag (off), with minimal student fields. | 2026-12-07 |
+| D13 | Cloud dev-session network: a personal environment `grantflow-ai-nexus` allows read access to official free US-government APIs for live adapter tests. Production ingestion runs in Supabase edge functions, which aren't affected by this. | 2026-12-07 |
 
 ## 7. Pending founder decisions
 These are tracked in `FOUNDER_ACTION_CHECKLIST.md`: billing provider (Stripe or GoHighLevel), pricing confirmation, testimonials, staging project, credentials, domain, and the production specification.
+
+## 8. Nationwide Funding Intelligence Expansion and Data Quality [X1] (approved 2026-12-07)
+This extends the approved production spec. Preserve all existing functionality, security, architecture, branding and completed work. Don't restart the app or create another repository.
+
+**8.1 Core.** Discovery is **not Grants.gov-exclusive.** Sources include government, corporations, foundations, nonprofits, small-business organizations, philanthropic institutions and associations.
+
+**8.2 Applicant types.**
+- Supported: small businesses, established businesses, startups, entrepreneurs, nonprofits, individuals, independent professionals, artists/creatives, researchers, government contractors, consultants/agencies, students.
+- **Individuals can register without a company** and add a business later.
+- **An account can hold multiple applicant profiles.**
+- A scholarship module is prepared without delaying release.
+
+**8.3 Multi-source engine.**
+- Access methods: official APIs, public datasets, RSS/Atom, official announcement pages, permitted websites, authorized web-search APIs, licensed databases, authorized newsletters, authorized CSV imports, user-submitted URLs, official PDFs, provider submissions.
+- Discovery and monitoring run on a schedule.
+- A source discovery service evaluates legality. A new source must pass **verification, licensing and technical-access checks** before automated ingestion.
+
+**8.4 Source registry** covers:
+- **Federal:** Grants.gov, Simpler.Grants.gov, agency announcements, USDA, HRSA, HHS, HUD, DOL, Commerce, DOE, NSF, SBIR/STTR and others.
+- **State and local:** all 50 states plus DC, including state economic development/commerce, county, city, regional, workforce, community-development and tribal programs.
+- **Corporate and small-business:** e.g. Hello Alice, IFundWomen, WomensNet/Amber Grant, NASE, Visa, Mastercard, FedEx, Verizon, Comcast, corporate foundations, banks, chambers, SBDCs, CDFIs, associations.
+- **Foundations and nonprofits:** private, community, corporate, regional, family, healthcare and workforce foundations; United Way; faith-based funders.
+- **Individual funding:** artist, professional development, fellowships, research, competitions, emergency/housing/educational assistance, career transition. **Distinguish personal-assistance benefits from competitive grants.**
+- **Commercial databases** (GrantWatch, Candid, Instrumentl): verify licensing first. Don't purchase anything or assume redistribution rights. Don't assume a listed organization has an open opportunity.
+
+**8.5 Authorized web search.**
+- Query dimensions: ZIP, city, county, state, industry, NAICS, business type, applicant type, purpose, stage, ownership, certifications, population served, amount, application period.
+- Results are **leads**: verify each with the original provider.
+- Don't rely on snippets or AI summaries.
+- Never bypass restrictions, CAPTCHAs, authentication or paywalls.
+
+**8.6 Detail-page fields.**
+- Title, provider, provider website, category, official source URL, direct application URL, instructions, amount/range, total pool, number of awards, open date, deadline and deadline timezone.
+- Geographic eligibility, eligible applicant types, industries, business age, revenue, employee count, ownership, certifications, registrations.
+- Supporting documents, application questions, eligible and ineligible expenses, matching funds, application fee, membership, award restrictions, reporting, notification timeline, contact, FAQ.
+- Last verification date and verification status.
+- Use *unknown*, *not published* or *not applicable* where needed. **Never fabricate.** Link official documents, and tie each requirement to its source section or page.
+
+**8.7 Verification pipeline.**
+- Statuses: **Verified and open · Upcoming · Rolling application · Verification pending · Incomplete information · Deadline changed · Closed · Expired · Withdrawn · Unable to verify.**
+- A reachable page ≠ an active opportunity.
+- A **completeness indicator**, separate from the match score.
+- Recheck high-priority opportunities before preparation and before submission.
+
+**8.8 Legitimacy checks.**
+- Flags: suspicious provider, government impersonation, guaranteed awards, banking-credential requests, suspicious fees, unverified payment requests, broken links, inconsistent deadlines, recycled expired listings.
+- Not all fees are fraud. Disclose legitimate fees.
+- Distinguish the Synara subscription from external fees. SAM.gov and Grants.gov registration are **free**.
+- Never guarantee legitimacy.
+
+**8.9 Funding Readiness Center.**
+- Registrations covered: EIN, SAM.gov, UEI, CAGE, Grants.gov, Login.gov, AOR, state registration, licenses, state vendor, city/county procurement, 501(c)(3), WOSB, EDWOSB, minority, veteran, SDB, 8(a), HUBZone and others.
+- Each one shows: explanation, who needs it, when it's required, official link, verified cost, verified processing time, documents, status, expiration, renewal reminder, relevant opportunities.
+- Not every registration applies to everyone. UEI ≠ CAGE. Organizations need SAM to apply on Grants.gov; individuals applying as individuals don't. Private and local grants are evaluated individually.
+
+**8.10 Personalized eligibility checklist.**
+- Results: satisfied, not satisfied, needs confirmation, missing documents, missing registrations, expiring certifications, geography, use restrictions, fees, membership, matching funds.
+- **Deterministic checks run before AI. An AI score never overrides a mandatory failure.**
+- Users can update their profile from the checklist, and it recommends registrations.
+
+**8.11 Application experience.**
+- Detail page with save, add to pipeline and assign.
+- **"Prepare My Application"**: retrieve info and documents → identify gaps → draft answers → proposal → budget → completeness review → exportable package.
+- **"Visit Official Application Portal"** with an explanation of the submission process.
+- Never fabricate a URL. **Final user approval is required before external submission or disclosure of sensitive documents.**
+
+**8.12 Scholarships** sit behind a feature flag with minimal data collection. No unnecessary sensitive student information. Don't delay the release for them.
+
+**8.13 Automated monitoring.**
+- Tracks: new opportunities, updates, new providers, deadline changes, closures, broken links and eligibility updates.
+- Removes expired opportunities, recalculates matches and sends notifications.
+- Runs daily plus on source-specific schedules, with caching, rate limits, retries and incremental sync.
+- **One shared verified catalog with private personalized matching.** No per-subscriber searching.
+
+**8.14 Admin source coverage dashboard.**
+- Per-source metrics (counts, freshness, errors, costs), with enable/disable and configuration.
+- Shows **actual** coverage.
+
+**8.15 Transparency.**
+- **Report Incorrect Information** on every opportunity. Explain missing information.
+- No award guarantees.
+- **Don't advertise comprehensive or nationwide coverage until it's demonstrated.**
+
+**8.16 Release priorities.**
+1. Security/stability.
+2. Real multi-source discovery.
+3. Complete verified detail pages.
+4. ZIP/city/county/state/industry search.
+5. Business, nonprofit and individual profiles.
+6. Eligibility and readiness.
+7. AI application preparation.
+8. Automated daily discovery and notifications.
+9. Subscription and billing verification.
+10. Continuous expansion.
+11. Scholarships later.
+
+The **initial release must show multiple independent source categories**, not Grants.gov alone.
+
+**8.17 Acceptance tests.**
+1. WA small business by ZIP.
+2. Nonprofit with a private foundation.
+3. Individual without a business.
+4. Startup, nationwide corporate.
+5. Healthcare industry.
+6. Applicant missing SAM.
+7. Individual not requiring SAM.
+8. Private grant without federal registration.
+9. Expired opportunity.
+10. Broken link.
+11. Duplicates across sources.
+12. Missing eligibility info.
+13. Legitimate grant with a disclosed fee.
+14. Scheduled discovery running independently of Claude Code.
+
+Live tests use real verified opportunities. Simulated tests use clearly separated fixtures.
+
+**8.18 Final delivery report** covers:
+- Integrations and their exact URLs.
+- Geographic coverage.
+- Counts: verified active; private/corporate; individual; federal/state/local.
+- Schedule and verification methods.
+- Test results and limitations.
+- Licensing.
+- Founder actions.
+- Recurring costs.
+- Deployment status.
+
+**8.19 Additional constraints.**
+- Don't purchase subscriptions.
+- Don't assume subscriber access permits commercial redistribution.
+- Collect only information needed for matching.
+- Implement working functionality with evidence, not UI placeholders.

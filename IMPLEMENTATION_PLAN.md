@@ -1,6 +1,6 @@
 # IMPLEMENTATION PLAN — Synara Funding OS
 
-This plan is preliminary. It will be revised when the founder's production specification arrives. Phases are ordered by risk: security first, then revenue, then product depth.
+Revised 2026-12-07 for the founder's expansion spec ([X1], `PROJECT_REQUIREMENTS.md §8`). Phases 0–2 are **done** (see `PROJECT_PROGRESS.md`). Phases 3 onward follow the release priorities in §8.16.
 
 ## Working rules (apply to every phase)
 - All work happens on a feature branch off `main`. Nothing merges to `main` without founder approval. `main` is what Lovable syncs and deploys.
@@ -10,7 +10,7 @@ This plan is preliminary. It will be revised when the founder's production speci
 
 ---
 
-## Phase 0 — Security hotfix (highest priority, about 1–2 days)
+## Phase 0 — Security hotfix (highest priority, about 1–2 days) ✅ DONE
 Fixes audit findings S1–S7. Small diff, large risk reduction.
 
 | # | Change | Fixes |
@@ -27,7 +27,7 @@ Fixes audit findings S1–S7. Small diff, large risk reduction.
 
 **Founder involvement:** approve the merge, and confirm the Lovable secret `CRON_SECRET` once engineering generates it (checklist item).
 
-## Phase 1 — Engineering baseline (about 2–3 days, can overlap with Phase 0)
+## Phase 1 — Engineering baseline (about 2–3 days, can overlap with Phase 0) ✅ DONE
 - GitHub Actions: install, lint, `tsc`, vitest, build, plus a local Supabase with migrations and SQL/RLS tests.
 - Fix lockfile drift. Standardize on one lockfile compatible with Lovable (keep `bun.lockb` and regenerate `package-lock.json`, or drop it).
 - Enable TypeScript strict mode incrementally. Fix the 66 lint errors.
@@ -35,48 +35,73 @@ Fixes audit findings S1–S7. Small diff, large risk reduction.
 - Stop tracking `.env` in future commits (keep the file working for Lovable).
 - Error monitoring hook-up behind an env flag (activates only once you create an account).
 
-## Phase 2 — Rebrand to SYNARA AI and compliance (about 2 days)
+## Phase 2 — Rebrand to SYNARA AI and compliance (about 2 days) ✅ DONE
 - Rename across the UI, `<title>`/OG tags, emails and legal pages: "SYNARA AI — Synara Funding OS, powered by SynthBridge". Centralize it in `src/lib/brand.ts`.
 - **Remove the unverified testimonials and the "2,000+" stat**, or replace them with verified ones you supply. Replace with factual capability statements.
 - Rewrite Terms and Privacy, with an AI-output disclaimer ("drafts require human review") and data-retention and deletion terms. The texts are drafts for your counsel to approve.
 - Make the app URL configurable (`APP_URL` secret) instead of the hard-coded `lovable.app`.
 
-## Phase 3 — Accounts, subscriptions and billing (about 4–6 days)
-- New `accounts` (billing entity) and `account_members`. Existing companies get migrated to an account owned by their current owner. The migration is additive, keeps the old columns and backfills.
-- Subscription moves to the account, so team seats inherit access. Plan limits (companies, seats, AI drafts per month) are enforced in the DB through `usage_counters`.
-- **Billing provider:** use whichever the founder chooses (checklist):
-  - *Option A (recommended): native Stripe.* Checkout Sessions, Customer Portal and signed webhooks. Test mode first, live only after your approval. Less glue and fewer failure points.
-  - *Option B: keep GoHighLevel.* Wire the real checkout URLs, harden the webhook and map GHL contact to account.
-- Billing page: current plan, usage, manage-subscription link, cancel.
-- Account self-service: edit profile, change email/password, export data, delete account.
+## Phase 3 — Funding catalog foundation [priorities 2, 3] 
+- **Source registry** (`funding_sources`):
+  - Category: federal, state, local, tribal, corporate, foundation, nonprofit, individual, commercial database, web search, user-submitted, provider-submitted.
+  - Access method, plus a separate licensing review status and technical status.
+  - A DB constraint permits automated ingestion only when the source is licensed and technically OK (D8).
+  - Schedule, per-run metrics and cost notes.
+- **Canonical catalog** (`funding_opportunities`):
+  - Every §8.6 field, plus geography (scope, states, county FIPS, cities, ZIPs) and applicant types from a controlled vocabulary.
+  - `field_notes` (unknown / not published / not applicable) and `requirement_citations`.
+  - 10 verification statuses, `completeness_score`, a dedupe key, and full-text search.
+- **Provenance** (`opportunity_source_records`), **verification log**, **legitimacy flags**, **user reports** (Report Incorrect Information).
+- Deterministic status/completeness computation (D9). Daily expiry job. Service-role ingestion RPC with cross-source dedupe.
+- Backfill from `grant_opportunities_raw`.
+- SQL tests for RLS, status rules, dedupe and the ingestion gate.
 
-## Phase 4 — Discovery: nationwide, geographic, procurement (about 1.5–2.5 weeks)
-- **Catalogue UI** ("Discover"): full-text search with filters (amount, deadline, entity eligibility, category, source, state/county/ZIP), sorting, pagination, "add to pipeline" and save search.
-- **Grants.gov:** full coverage with deterministic pagination over all posted and forecasted opportunities, plus close/archive handling and incremental refresh.
-- **Geography:** Census geocoding of company addresses, a ZIP/county crosswalk, and `geo_scope` tagging of opportunities by AI and source metadata.
-- **SAM.gov procurement:** contract opportunities sync (NAICS, PSC, set-asides such as 8(a), WOSB, SDVOSB and HUBZone), a company NAICS/UEI profile, and a separate "Contracts" tab. *Blocked on the SAM.gov API key.*
-- **State sources:** adapters for open-data state grant portals, starting with the largest states that publish feeds. Others go through the curated `leads-ingest` path.
-- Search indexes: a `tsvector` column with GIN, array GIN, and composite indexes on (close_date, geo).
+## Phase 4 — Multi-source discovery and monitoring [priorities 2, 8, 10]
+- **Adapters** (pure normalizers + fixtures + Deno tests, plus live checks where the network allows):
+  - **Grants.gov** search2 + fetchOpportunity, full pagination: federal.
+  - **Federal Register** NOFA notices: federal leads, verified against Grants.gov or the agency.
+  - **State open-data grant portals**, e.g. California Grants Portal: state.
+  - **Curated official-page sources** for corporate, foundation and individual programs. The registry row holds the official URL; a page monitor checks reachability and change hash. Fields are extracted only from the official page and cited.
+  - **User-submitted URLs and provider submissions**: leads.
+- Gated on credentials: **Simpler.Grants.gov** (free key), **SAM.gov** contract opportunities (free key), and an **authorized web-search API** (paid, needs approval) that produces leads only.
+- `discovery-run` edge function: iterates enabled sources by schedule, with a lease, retries, rate limits and incremental cursors. `link-check` worker. Cron schedules.
+- Admin **source coverage dashboard**: counts by status/category/state, freshness, errors, enable/disable (§8.14).
 
-## Phase 5 — Intelligent matching and alerts (about 1 week)
-- Two-stage matching: a deterministic pre-filter in SQL (eligibility, geography, deadline, amount), then AI scoring of only the top candidates. That cuts AI cost by more than 90% and makes the process fair: round-robin across all subscribed companies, which removes the 5-company cap bug.
-- Explanations show which profile fields matched and which eligibility items are unmet.
-- **Daily funding digest** email per user per company, with preferences (daily/weekly/off, minimum score). Deadline alerts move to a verified domain. In-app notification center.
+## Phase 5 — Discover search and complete detail pages [priorities 3, 4, 15]
+- Discover page:
+  - Keyword, ZIP (geocoded to state/county/city through the Census geocoder, D6), city, county, state, industry/NAICS, applicant type, category, amount, deadline, status, source category.
+  - Sorting and pagination.
+- Detail page:
+  - Every §8.6 field with *unknown / not published / not applicable* rendering.
+  - Verification badge, completeness meter, legitimacy flags, fee disclosure, source citations, "Visit Official Application Portal" (verified URLs only), Report Incorrect Information.
+  - Save, add to pipeline, assign.
 
-## Phase 6 — AI grant-writing agents and application preparation (about 2–3 weeks)
-- **Requirements agent:** parses the full notice (NOFO) into a checklist of required sections, page limits, attachments, eligibility certifications and due dates, and turns them into `grant_requirements` and auto-created tasks.
-- **Drafting agent:** outline first, then section drafts grounded in the company profile, *permitted* vault documents and the notice. It respects page and character limits and produces a budget-narrative scaffold.
-- **Review agent:** a compliance check against the requirements checklist, plus scoring against published review criteria where they're available.
-- Versioned drafts (`draft_versions`), diffs, accept/reject, and DOCX/PDF export of the application package.
-- Every agent run is metered against plan quotas and logged in `agent_runs`. The human approval gate stays mandatory. The AI never submits.
+## Phase 6 — Applicant profiles, eligibility and readiness [priorities 5, 6]
+- `applicant_profiles`: business, nonprofit, startup, individual or student. Individuals don't need a company; an account can hold many profiles. Existing companies map 1:1 to profiles (additive).
+- **Funding Readiness Center**:
+  - A registration catalog (§8.9) with verified official links, costs and times, plus per-profile status, expiry and renewal reminders.
+  - Includes the SAM-for-organizations rule and the individual exemption.
+- **Deterministic eligibility checklist** per profile × opportunity (§8.10). AI runs only after it, and never overrides a mandatory fail.
 
-## Phase 7 — Launch hardening (about 1 week)
-- Load test with a seeded catalogue. Check query plans. Rate-limit AI endpoints.
-- Backups (Supabase PITR is a paid add-on, so this needs approval), plus a restore runbook and incident runbook.
-- Platform admin: audit log, impersonation-free support tools, job health dashboard.
-- Accessibility pass and responsive QA (Playwright end-to-end tests for the critical flows).
+## Phase 7 — Matching, daily alerts and notifications [priority 8]
+- Two-stage matching (deterministic pre-filter → AI on top-N), fair round-robin across tenants, recalculation on catalog changes.
+- Daily digest and deadline-change and closure notifications, with preferences.
 
----
+## Phase 8 — Prepare My Application agents [priority 7]
+- The §8.11 workflow: requirements extraction → gap analysis → answers → proposal → budget → completeness review → export (DOCX/PDF).
+- Recheck verification before preparation and before submission. Human approval gate. Never auto-submits.
 
-### Rough total
-About 8–11 engineering weeks for the full specification, with Phases 0–3 (about 2–3 weeks) producing a secure, sellable product. Estimates will be revised once the production specification arrives.
+## Phase 9 — Accounts, subscriptions and billing verification [priority 9]
+(This was the old Phase 3.)
+- `accounts`/seats, usage quotas, billing page.
+- Provider per founder decision A2. Test mode first.
+- Account self-service: export and delete.
+
+## Phase 10 — Expansion and scholarships [priorities 10, 11]
+- Add state portals and curated sources state by state, with coverage tracked in the dashboard.
+- Scholarship module behind the `scholarships` flag (D12).
+
+## Phase 11 — Launch hardening and delivery
+- §8.17 acceptance suite (fixtures + live).
+- Load and accessibility tests, backups (needs approval), runbooks.
+- **Final delivery report** (§8.18).
