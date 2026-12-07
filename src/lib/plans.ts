@@ -1,13 +1,9 @@
 /**
- * Plan catalog + checkout links.
+ * Plan catalog. Checkout is Stripe (decision A2), started by the billing-checkout edge function; prices live in Stripe
+ * under the lookup keys synara_<plan>_<monthly|annual>. The limits shown here are defaults; the enforced values are in
+ * the plan_limits table (platform admins edit them).
  *
- * Checkout is hosted by the billing provider (GoHighLevel today; see
- * FOUNDER_ACTION_CHECKLIST A2). Checkout URLs come from build-time env vars so
- * no button ever points at an unowned domain; when a URL is not configured the
- * UI shows "Checkout opening soon" instead of a link.
- *
- *   VITE_CHECKOUT_URL_INDIVIDUAL / _TEAM / _AGENCY  — per-plan checkout pages
- *   VITE_PLANS_URL                                  — optional external plans page
+ *   VITE_PLANS_URL — optional external plans page
  */
 import { safeHttpUrl } from "@/lib/url";
 
@@ -23,8 +19,6 @@ export type Plan = {
   tagline: string;
   highlighted?: boolean;
   features: string[];
-  /** Hosted checkout page, or null when not configured yet. */
-  checkoutUrl: string | null;
 };
 
 export const PLANS: Plan[] = [
@@ -42,7 +36,6 @@ export const PLANS: Plan[] = [
       "Document vault",
       "Deadline alerts",
     ],
-    checkoutUrl: safeHttpUrl(env.VITE_CHECKOUT_URL_INDIVIDUAL),
   },
   {
     id: "team",
@@ -59,7 +52,6 @@ export const PLANS: Plan[] = [
       "Auto-import of strong matches",
       "Shared activity log",
     ],
-    checkoutUrl: safeHttpUrl(env.VITE_CHECKOUT_URL_TEAM),
   },
   {
     id: "agency",
@@ -75,7 +67,6 @@ export const PLANS: Plan[] = [
       "Priority AI throughput",
       "Multi-client pipeline view",
     ],
-    checkoutUrl: safeHttpUrl(env.VITE_CHECKOUT_URL_AGENCY),
   },
 ];
 

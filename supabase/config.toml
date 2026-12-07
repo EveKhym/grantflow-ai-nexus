@@ -47,3 +47,12 @@ verify_jwt = true
 # Resend inbound webhook: authenticated by its Svix signature (RESEND_INBOUND_WEBHOOK_SECRET), not a user JWT.
 [functions.email-intake]
 verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.billing-checkout]
+verify_jwt = true
+
+[functions.billing-portal]
+verify_jwt = true

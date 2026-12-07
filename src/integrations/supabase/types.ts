@@ -685,6 +685,36 @@ export type Database = {
         Update: { approved_at?: string | null; approved_by?: string | null; body?: string; created_at?: string; created_by?: string | null; id?: string; recipient_hint?: string | null; request_kind?: string; sent_at?: string | null; source_id?: string; status?: string; status_note?: string | null; subject?: string; updated_at?: string }
         Relationships: []
       }
+      billing_audit_log: {
+        Row: { action: string; actor: string; at: string; detail: Json; id: number; user_id: string | null }
+        Insert: { action: string; actor: string; at?: string; detail?: Json; id?: number; user_id?: string | null }
+        Update: { action?: string; actor?: string; at?: string; detail?: Json; id?: number; user_id?: string | null }
+        Relationships: []
+      }
+      billing_customers: {
+        Row: { created_at: string; livemode: boolean; stripe_customer_id: string; user_id: string }
+        Insert: { created_at?: string; livemode?: boolean; stripe_customer_id: string; user_id: string }
+        Update: { created_at?: string; livemode?: boolean; stripe_customer_id?: string; user_id?: string }
+        Relationships: []
+      }
+      billing_subscriptions: {
+        Row: { billing_interval: string | null; cancel_at_period_end: boolean; current_period_end: string | null; last_event_at: string; livemode: boolean; plan_tier: string; price_id: string | null; stripe_customer_id: string; stripe_status: string; stripe_subscription_id: string; updated_at: string; user_id: string }
+        Insert: { billing_interval?: string | null; cancel_at_period_end?: boolean; current_period_end?: string | null; last_event_at: string; livemode?: boolean; plan_tier: string; price_id?: string | null; stripe_customer_id: string; stripe_status: string; stripe_subscription_id: string; updated_at?: string; user_id: string }
+        Update: { billing_interval?: string | null; cancel_at_period_end?: boolean; current_period_end?: string | null; last_event_at?: string; livemode?: boolean; plan_tier?: string; price_id?: string | null; stripe_customer_id?: string; stripe_status?: string; stripe_subscription_id?: string; updated_at?: string; user_id?: string }
+        Relationships: []
+      }
+      entitlement_grants: {
+        Row: { expires_at: string | null; granted_at: string; granted_by: string; plan_tier: string; reason: string; user_id: string }
+        Insert: { expires_at?: string | null; granted_at?: string; granted_by: string; plan_tier: string; reason: string; user_id: string }
+        Update: { expires_at?: string | null; granted_at?: string; granted_by?: string; plan_tier?: string; reason?: string; user_id?: string }
+        Relationships: []
+      }
+      plan_limits: {
+        Row: { ai_units_per_org_daily: number | null; max_members_per_org: number | null; max_organizations: number | null; plan_tier: string; storage_mb_per_org: number | null; updated_at: string; updated_by: string | null }
+        Insert: { ai_units_per_org_daily?: number | null; max_members_per_org?: number | null; max_organizations?: number | null; plan_tier: string; storage_mb_per_org?: number | null; updated_at?: string; updated_by?: string | null }
+        Update: { ai_units_per_org_daily?: number | null; max_members_per_org?: number | null; max_organizations?: number | null; plan_tier?: string; storage_mb_per_org?: number | null; updated_at?: string; updated_by?: string | null }
+        Relationships: []
+      }
       billing_events: {
         Row: {
           email: string | null
@@ -1061,6 +1091,23 @@ export type Database = {
       record_ai_review: { Args: { _company_id: string; _opportunity_id: string; _review: Json }; Returns: undefined }
       match_opportunities: { Args: { _company_id: string; _kinds?: string[]; _limit?: number }; Returns: Json }
       my_briefing_schedule: { Args: never; Returns: Json }
+      my_billing: { Args: never; Returns: Json }
+      grant_entitlement: { Args: { _email: string; _plan_tier: string; _reason: string; _expires_at?: string | null }; Returns: string }
+      revoke_entitlement: { Args: { _user_id: string }; Returns: undefined }
+      admin_entitlements: {
+        Args: never
+        Returns: { user_id: string; email: string | null; plan_tier: string; reason: string; expires_at: string | null; granted_at: string }[]
+      }
+      stripe_link_customer: { Args: { _user_id: string; _customer_id: string; _livemode: boolean }; Returns: undefined }
+      stripe_log_event: { Args: { _event_id: string; _event_type: string; _customer_id: string; _detail: Json }; Returns: string }
+      stripe_apply_subscription: {
+        Args: {
+          _event_id: string; _event_type: string; _event_created: string; _customer_id: string; _subscription_id: string
+          _stripe_status: string; _plan_tier: string; _interval: string; _price_id: string | null; _current_period_end: string | null
+          _cancel_at_period_end: boolean; _livemode: boolean; _user_hint: string | null
+        }
+        Returns: string
+      }
       my_access: {
         Args: never
         Returns: {

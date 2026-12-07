@@ -14,8 +14,7 @@ type Props = {
 };
 
 /**
- * Upgrade / subscribe prompt. Links to the plan's hosted checkout when one is
- * configured, otherwise to the plans page.
+ * Upgrade / subscribe prompt. Links to the plans page, where Stripe checkout or a plan switch starts.
  */
 export function UpgradeCTA({
   title = "Need more room to grow?",
@@ -25,7 +24,7 @@ export function UpgradeCTA({
   className = "",
 }: Props) {
   const plan = planById(suggestPlan);
-  const href = plan?.checkoutUrl ?? PLANS_URL;
+  const href = PLANS_URL;
   const label = cta ?? (plan ? `Upgrade to ${plan.name}` : "See plans");
 
   return (

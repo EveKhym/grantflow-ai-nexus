@@ -1,4 +1,7 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import type { BillingOverview, Interval } from "@/lib/billing";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,10 +14,17 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { BRAND } from "@/lib/brand";
 import { CheckoutButton } from "@/components/PlanLink";
 
-/** Shown when an account has no active subscription. Checkout is hosted by GoHighLevel. */
+/** Plans and checkout (Stripe). Shown when an account has no active plan, and at /plans to change plan. */
 export default function Subscribe() {
   const { user, signOut } = useAuth();
   const { status, active, loading, refresh } = useSubscription();
+  const [params] = useSearchParams();
+  const [interval, setInterval] = useState<Interval>(params.get("interval") === "year" ? "year" : "month");
+  const [billing, setBilling] = useState<BillingOverview | null>(null);
+  const loadBilling = async () => { const { data } = await supabase.rpc("my_billing"); setBilling((data as unknown as BillingOverview) ?? null); };
+  useEffect(() => { loadBilling(); }, []);
+  const sub = billing?.subscription;
+  const currentPlan = sub && ["active", "trialing", "past_due"].includes(sub.status) ? sub.plan_tier : null;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -38,9 +48,17 @@ export default function Subscribe() {
           <Badge variant="outline" className="mb-3">{active ? "Plans" : "Subscription required"}</Badge>
           <h1 className="font-display text-3xl sm:text-4xl">{active ? "Change your plan" : `Choose your plan to activate ${BRAND.productLine}`}</h1>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-            Every plan is paid from day one — there's no free tier or trial. Complete checkout with the
-            plan that fits your organization and your workspace unlocks automatically.
+            Every plan is paid from day one — there's no free tier or trial. Pay securely with Stripe; your workspace
+            unlocks as soon as Stripe confirms the payment. Switching plans is prorated.
           </p>
+          {params.get("billing") === "canceled" && <p className="mt-3 text-sm text-amber-700 dark:text-amber-400">Checkout was canceled. Nothing was charged.</p>}
+          <div className="mt-6 inline-flex rounded-lg border p-1" role="group" aria-label="Billing period">
+            {(["month", "year"] as Interval[]).map((i) => (
+              <Button key={i} size="sm" variant={interval === i ? "default" : "ghost"} onClick={() => setInterval(i)} aria-pressed={interval === i}>
+                {i === "month" ? "Monthly" : "Annual (2 months free)"}
+              </Button>
+            ))}
+          </div>
           <p className="mt-2 text-sm text-muted-foreground">
             Signed in as {user?.email} · current status: <span className="font-medium">{status}</span>
           </p>
@@ -51,10 +69,10 @@ export default function Subscribe() {
             <Card key={p.id} className={`flex flex-col p-7 ${p.highlighted ? "border-primary shadow-brand" : "border-border/70"}`}>
               <span className={`self-start rounded-full border px-2.5 py-1 text-xs font-medium ${tierChip(p.id)}`}>{p.name}</span>
               <div className="mt-5 flex items-baseline gap-1">
-                <span className="font-display text-4xl">{p.monthly}</span>
-                <span className="text-sm text-muted-foreground">/month</span>
+                <span className="font-display text-4xl">{interval === "year" ? p.annual : p.monthly}</span>
+                <span className="text-sm text-muted-foreground">/{interval === "year" ? "year" : "month"}</span>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">or {p.annual}/year</p>
+              <p className="mt-1 text-xs text-muted-foreground">{interval === "year" ? `or ${p.monthly}/month` : `or ${p.annual}/year`}</p>
               <ul className="mt-6 flex-1 space-y-2.5 text-sm">
                 {p.features.map(f => (
                   <li key={f} className="flex gap-2">
@@ -63,7 +81,8 @@ export default function Subscribe() {
                   </li>
                 ))}
               </ul>
-              <CheckoutButton plan={p} highlighted={p.highlighted} className="mt-7" />
+              <CheckoutButton plan={p} highlighted={p.highlighted} className="mt-7" interval={interval}
+                current={currentPlan === p.id && sub?.interval === interval} onChanged={() => { loadBilling(); refresh(); }} />
             </Card>
           ))}
         </div>
@@ -74,8 +93,8 @@ export default function Subscribe() {
             I've paid — refresh my access
           </Button>
           <p className="max-w-xl text-center text-xs text-muted-foreground">
-            Checkout is handled by our billing partner. Activation can take a moment after payment; refresh
-            here or sign back in.{BRAND.supportEmail && <> Questions? <a className="underline" href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a></>}
+            Payments are processed by Stripe; Synara never sees your card. Activation can take a moment after payment;
+            refresh here or sign back in.{BRAND.supportEmail && <> Questions? <a className="underline" href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a></>}
           </p>
         </div>
       </main>

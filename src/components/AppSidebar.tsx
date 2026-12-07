@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard, Building2, Compass, FileLock2, Search, Workflow, CheckSquare, Users, Settings, ShieldCheck, Sparkles, BarChart3, ArrowUpRight, FileInput, Database,
+  LayoutDashboard, Building2, Compass, FileLock2, Search, Workflow, CheckSquare, Users, Settings, ShieldCheck, Sparkles, BarChart3, ArrowUpRight, FileInput, Database, CreditCard,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -108,6 +108,14 @@ export function AppSidebar() {
                     <NavLink to="/admin/sources">
                       <Database className="h-4 w-4" />
                       {!collapsed && <span>Source registry</span>}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={isActive("/admin/billing")}>
+                    <NavLink to="/admin/billing">
+                      <CreditCard className="h-4 w-4" />
+                      {!collapsed && <span>Billing admin</span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
