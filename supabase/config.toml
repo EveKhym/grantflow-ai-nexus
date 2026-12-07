@@ -34,3 +34,16 @@ verify_jwt = false
 
 [functions.match-review]
 verify_jwt = false
+
+[functions.opportunity-import]
+verify_jwt = true
+
+[functions.application-requirements]
+verify_jwt = true
+
+[functions.proposal-generate]
+verify_jwt = true
+
+# Resend inbound webhook: authenticated by its Svix signature (RESEND_INBOUND_WEBHOOK_SECRET), not a user JWT.
+[functions.email-intake]
+verify_jwt = false
