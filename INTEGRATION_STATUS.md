@@ -6,7 +6,12 @@ Audit date 2026-12-07. Status key: ✅ working in code · ⚠️ partial or misc
 |---|---|---|---|---|
 | Supabase (Lovable Cloud) | DB, auth, storage, functions, cron | ✅ | project `cespjhumhcutpqhnkbmk`; `src/integrations/supabase/client.ts` | Lovable (managed) |
 | Supabase Auth email | Verification and reset emails | ❓ | Whether confirmation is required and whether a custom SMTP is set are dashboard settings | Founder (dashboard) |
-| Grants.gov API | Federal grant discovery | ⚠️ | Real API, but capped at 500 opportunities per run with no pruning (`grants-gov-sync`). No key required. | none |
+| Grants.gov API | Federal grant discovery | ✅ (dev branch) | **New `discovery-run` adapter:** full coverage of all posted and forecasted opportunities (1,348 live on 2026-12-07) in one listing call, incremental per-item detail enrichment, and closure of items no longer listed. Legacy `grants-gov-sync` (500 cap) stays in place for the existing matching worker until Phase 7. No key. | none |
+| Federal Register API | Federal funding notices (leads) | ✅ (dev branch) | Funding-notice titles only (NOFO/NOFA, applications for new awards). Stored as leads (verification pending) unless they merge with an official record by opportunity number. No key. | none |
+| Simpler.Grants.gov API | Richer federal data | ⛔ needs key | Returns 401 without a key. Registered in the source registry, disabled. | `SIMPLER_GRANTS_API_KEY` (B7) |
+| SAM.gov opportunities API | Procurement | ⛔ needs key | Registered, disabled. | `SAM_GOV_API_KEY` (B3) |
+| SBIR.gov API | SBIR/STTR solicitations | ⛔ blocked | Returns 403 to automated requests. SBIR/STTR grant opportunities are covered through Grants.gov. | none |
+| Official-link monitor (`link-check`) | Broken-link detection | ✅ (dev branch) | Every 6 h, 50 links, weekly recheck. Only 404/410/DNS failures mark a link broken; bot protection is inconclusive. | none |
 | Lovable AI Gateway (Gemini) | Extraction, matching, drafting | ✅ / ❓ | `LOVABLE_API_KEY` is auto-provisioned; usage spends Lovable credits. One function uses a *preview* model. | Lovable (billing) |
 | Resend | Deadline alert email | ⚠️ 🔒 | Sender is the sandbox `onboarding@resend.dev`, so mail only reaches the Resend account owner. Needs `RESEND_API_KEY` and a verified domain. | Founder |
 | GoHighLevel → Stripe | Checkout and subscription | ⚠️ 🔒 | Webhook exists (`ghl-billing-webhook`). Checkout URLs are **placeholders** (`src/lib/plans.ts`). `GHL_WEBHOOK_SECRET` is ❓. Test or live mode is decided in GHL and can't be seen from code. | Founder |

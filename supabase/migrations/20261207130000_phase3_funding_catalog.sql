@@ -6,7 +6,7 @@
 -- ROLLBACK (manual, if ever required):
 --   SELECT cron.unschedule('catalog-status-refresh-daily') WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'catalog-status-refresh-daily');
 --   DROP FUNCTION IF EXISTS public.search_funding_opportunities, public.ingest_funding_opportunity, public.ingest_funding_opportunities, public.close_unseen_source_items,
---     public.record_source_run, public.record_link_check, public.submit_opportunity_report, public.submit_opportunity_lead CASCADE;
+--     public.record_source_run, public.claim_source_lease, public.record_link_check, public.submit_opportunity_report, public.submit_opportunity_lead CASCADE;
 --   DROP TABLE IF EXISTS public.opportunity_leads, public.opportunity_reports, public.opportunity_flags,
 --     public.opportunity_verification_checks, public.opportunity_source_records, public.funding_opportunities,
 --     public.funding_sources, public.feature_flags CASCADE;
@@ -100,6 +100,7 @@ CREATE TABLE IF NOT EXISTS public.funding_sources (
   last_error text,
   last_run_stats jsonb NOT NULL DEFAULT '{}'::jsonb,
   consecutive_failures integer NOT NULL DEFAULT 0,
+  lease_until timestamptz,
   cost_notes text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
@@ -235,8 +236,10 @@ CREATE TABLE IF NOT EXISTS public.opportunity_source_records (
   source_id uuid NOT NULL REFERENCES public.funding_sources(id) ON DELETE CASCADE,
   external_id text NOT NULL CHECK (length(external_id) BETWEEN 1 AND 300),
   source_url text CHECK (source_url IS NULL OR source_url ~* '^https?://'),
-  content_hash text,
-  raw jsonb NOT NULL DEFAULT '{}'::jsonb,
+  content_hash text,           -- hash of the latest listing payload
+  detail_hash text,            -- hash of the latest detail payload (adapters with a separate detail call)
+  detail_fetched_at timestamptz,
+  raw jsonb NOT NULL DEFAULT '{}'::jsonb,   -- {"list": ..., "detail": ...} as received from the source
   first_seen_at timestamptz NOT NULL DEFAULT now(),
   last_seen_at timestamptz NOT NULL DEFAULT now(),
   last_changed_at timestamptz NOT NULL DEFAULT now(),
@@ -630,7 +633,8 @@ CREATE OR REPLACE FUNCTION public.ingest_funding_opportunity(
   _external_id text,
   _record jsonb,
   _raw jsonb DEFAULT '{}'::jsonb,
-  _source_url text DEFAULT NULL
+  _source_url text DEFAULT NULL,
+  _part text DEFAULT 'list'          -- 'list' (search/listing payload) or 'detail' (per-item detail payload)
 )
 RETURNS TABLE (opportunity_id uuid, action text)
 LANGUAGE plpgsql
@@ -665,6 +669,9 @@ BEGIN
   IF _record IS NULL OR jsonb_typeof(_record) <> 'object' OR nullif(btrim(_record ->> 'title'), '') IS NULL THEN
     RAISE EXCEPTION 'record must be an object with a title' USING ERRCODE = '22023';
   END IF;
+  IF _part NOT IN ('list', 'detail') THEN
+    RAISE EXCEPTION 'part must be list or detail' USING ERRCODE = '22023';
+  END IF;
   IF nullif(btrim(coalesce(_external_id, '')), '') IS NULL THEN
     RAISE EXCEPTION 'external_id is required' USING ERRCODE = '22023';
   END IF;
@@ -682,7 +689,7 @@ BEGIN
   rec := jsonb_populate_record(NULL::public.funding_opportunities, _record);
 
   -- 1) Same source, same item
-  SELECT r.opportunity_id, r.content_hash INTO opp_id, prev_hash
+  SELECT r.opportunity_id, CASE WHEN _part = 'detail' THEN r.detail_hash ELSE r.content_hash END INTO opp_id, prev_hash
     FROM public.opportunity_source_records r WHERE r.source_id = src.id AND r.external_id = _external_id;
   IF opp_id IS NOT NULL THEN
     act := CASE WHEN prev_hash = hash THEN 'unchanged' ELSE 'updated' END;
@@ -742,20 +749,25 @@ BEGIN
     UPDATE public.funding_opportunities SET last_seen_at = now() WHERE id = opp_id;
   END IF;
 
-  INSERT INTO public.opportunity_source_records AS r (opportunity_id, source_id, external_id, source_url, content_hash, raw)
-  VALUES (opp_id, src.id, _external_id, CASE WHEN _source_url ~* '^https?://' THEN _source_url END, hash, coalesce(_raw, '{}'::jsonb))
+  INSERT INTO public.opportunity_source_records AS r (opportunity_id, source_id, external_id, source_url, content_hash,
+    detail_hash, detail_fetched_at, raw)
+  VALUES (opp_id, src.id, _external_id, CASE WHEN _source_url ~* '^https?://' THEN _source_url END,
+    CASE WHEN _part = 'list' THEN hash END, CASE WHEN _part = 'detail' THEN hash END,
+    CASE WHEN _part = 'detail' THEN now() END, jsonb_build_object(_part, coalesce(_raw, '{}'::jsonb)))
   ON CONFLICT (source_id, external_id) DO UPDATE
-    SET last_seen_at = now(),
+    SET last_seen_at = CASE WHEN _part = 'list' THEN now() ELSE r.last_seen_at END,
         source_url = coalesce(EXCLUDED.source_url, r.source_url),
-        raw = EXCLUDED.raw,
-        last_changed_at = CASE WHEN r.content_hash IS DISTINCT FROM EXCLUDED.content_hash THEN now() ELSE r.last_changed_at END,
-        content_hash = EXCLUDED.content_hash;
+        raw = r.raw || EXCLUDED.raw,
+        last_changed_at = CASE WHEN act <> 'unchanged' THEN now() ELSE r.last_changed_at END,
+        content_hash = coalesce(EXCLUDED.content_hash, r.content_hash),
+        detail_hash = coalesce(EXCLUDED.detail_hash, r.detail_hash),
+        detail_fetched_at = coalesce(EXCLUDED.detail_fetched_at, r.detail_fetched_at);
 
   RETURN QUERY SELECT opp_id, act;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.ingest_funding_opportunity(text, text, jsonb, jsonb, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.ingest_funding_opportunity(text, text, jsonb, jsonb, text) TO service_role;
+REVOKE ALL ON FUNCTION public.ingest_funding_opportunity(text, text, jsonb, jsonb, text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.ingest_funding_opportunity(text, text, jsonb, jsonb, text, text) TO service_role;
 
 -- Batch form used by the discovery worker: one RPC per page. A bad item is reported, not fatal.
 CREATE OR REPLACE FUNCTION public.ingest_funding_opportunities(_source_slug text, _items jsonb)
@@ -779,7 +791,7 @@ BEGIN
   FOR it IN SELECT * FROM jsonb_array_elements(_items) LOOP
     BEGIN
       SELECT * INTO res FROM public.ingest_funding_opportunity(_source_slug, it ->> 'external_id', it -> 'record',
-        coalesce(it -> 'raw', '{}'::jsonb), it ->> 'source_url');
+        coalesce(it -> 'raw', '{}'::jsonb), it ->> 'source_url', coalesce(it ->> 'part', 'list'));
       counts := jsonb_set(counts, ARRAY[res.action], to_jsonb((counts ->> res.action)::int + 1));
     EXCEPTION
       WHEN insufficient_privilege THEN RAISE;   -- source disabled / wrong caller: abort the whole batch
@@ -822,6 +834,28 @@ $$;
 REVOKE ALL ON FUNCTION public.close_unseen_source_items(text, timestamptz) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.close_unseen_source_items(text, timestamptz) TO service_role;
 
+-- Single-flight per source: returns true when this caller now holds the run lease.
+CREATE OR REPLACE FUNCTION public.claim_source_lease(_source_slug text, _minutes integer DEFAULT 10)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE n integer;
+BEGIN
+  IF coalesce(auth.role(), '') IN ('authenticated', 'anon') THEN
+    RAISE EXCEPTION 'claim_source_lease is restricted to the service role' USING ERRCODE = '42501';
+  END IF;
+  UPDATE public.funding_sources
+     SET lease_until = now() + make_interval(mins => least(greatest(coalesce(_minutes, 10), 1), 60))
+   WHERE slug = _source_slug AND ingestion_enabled AND (lease_until IS NULL OR lease_until < now());
+  GET DIAGNOSTICS n = ROW_COUNT;
+  RETURN n = 1;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.claim_source_lease(text, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_source_lease(text, integer) TO service_role;
+
 CREATE OR REPLACE FUNCTION public.record_source_run(_source_slug text, _ok boolean, _stats jsonb DEFAULT '{}'::jsonb,
   _error text DEFAULT NULL, _cursor jsonb DEFAULT NULL)
 RETURNS void
@@ -840,6 +874,7 @@ BEGIN
          last_run_stats = coalesce(_stats, '{}'::jsonb),
          consecutive_failures = CASE WHEN _ok THEN 0 ELSE consecutive_failures + 1 END,
          sync_cursor = coalesce(_cursor, sync_cursor),
+         lease_until = NULL,
          updated_at = now()
    WHERE slug = _source_slug;
   IF NOT FOUND THEN RAISE EXCEPTION 'unknown source %', _source_slug USING ERRCODE = '22023'; END IF;
@@ -858,11 +893,15 @@ BEGIN
   IF coalesce(auth.role(), '') IN ('authenticated', 'anon') THEN
     RAISE EXCEPTION 'record_link_check is restricted to the service role' USING ERRCODE = '42501';
   END IF;
+  -- _ok NULL = inconclusive (e.g. 403 bot protection, timeout): logged as a warning, link status unchanged.
   UPDATE public.funding_opportunities
-     SET link_ok = _ok, link_http_status = _http_status, last_link_check_at = now()
+     SET link_ok = coalesce(_ok, link_ok),
+         link_http_status = CASE WHEN _ok IS NULL THEN link_http_status ELSE _http_status END,
+         last_link_check_at = now()
    WHERE id = _opportunity_id;
   INSERT INTO public.opportunity_verification_checks (opportunity_id, check_type, result, http_status, details, checked_by)
-  VALUES (_opportunity_id, 'link_check', CASE WHEN _ok THEN 'pass' ELSE 'fail' END, _http_status, coalesce(_details, '{}'::jsonb), 'automated:link-check');
+  VALUES (_opportunity_id, 'link_check', CASE WHEN _ok IS NULL THEN 'warning' WHEN _ok THEN 'pass' ELSE 'fail' END,
+          _http_status, coalesce(_details, '{}'::jsonb), 'automated:link-check');
 END;
 $$;
 REVOKE ALL ON FUNCTION public.record_link_check(uuid, integer, boolean, jsonb) FROM PUBLIC, anon, authenticated;

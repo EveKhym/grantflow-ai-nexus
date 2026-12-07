@@ -12,7 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "bash scripts/db-test.sh",
-    "test:functions": "deno test --allow-env --no-lock --node-modules-dir=none supabase/functions/",
+    "test:functions": "deno test --allow-env --allow-read --no-lock --node-modules-dir=none supabase/functions/",
     "check:functions": "deno check --no-lock --node-modules-dir=none supabase/functions/*/index.ts"
   },
   "dependencies": {

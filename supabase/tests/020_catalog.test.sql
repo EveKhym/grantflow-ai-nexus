@@ -290,3 +290,23 @@ DO $$ BEGIN
   END;
 END $$;
 SELECT tests.logout();
+
+-- ── Leases and list/detail provenance ───────────────────────────────────────
+SELECT tests.assert(public.claim_source_lease('grants-gov', 5), 'first lease claim succeeds');
+SELECT tests.assert(NOT public.claim_source_lease('grants-gov', 5), 'second concurrent claim refused');
+SELECT public.record_source_run('grants-gov', true, '{"inserted":1}'::jsonb);
+SELECT tests.assert(public.claim_source_lease('grants-gov', 5), 'lease released by record_source_run');
+SELECT public.record_source_run('grants-gov', true);
+SELECT tests.assert(NOT public.claim_source_lease('fixture-unreviewed', 5), 'disabled source cannot be leased');
+SELECT public.ingest_funding_opportunity('grants-gov', 'b3', jsonb_build_object('title', 'Batch Three', 'opportunity_number', 'B-3',
+  'contact_email', 'pm@agency.gov'), '{"synopsis":{}}'::jsonb, NULL, 'detail');
+SELECT tests.assert((SELECT detail_fetched_at IS NOT NULL AND raw ? 'detail' AND raw ? 'list' FROM public.opportunity_source_records WHERE external_id = 'b3'),
+  'detail payload stored next to listing payload');
+SELECT tests.assert((SELECT action FROM public.ingest_funding_opportunity('grants-gov', 'b3', jsonb_build_object('title', 'Batch Three', 'opportunity_number', 'B-3',
+  'contact_email', 'pm@agency.gov'), '{"synopsis":{}}'::jsonb, NULL, 'detail')) = 'unchanged', 'identical detail is unchanged');
+SELECT tests.assert((SELECT contact_email FROM public.funding_opportunities WHERE opportunity_number = 'B-3') = 'pm@agency.gov', 'detail fields applied');
+SELECT public.record_link_check((SELECT id FROM public.funding_opportunities WHERE opportunity_number = 'B-3'), 403, NULL);
+SELECT tests.assert((SELECT link_ok IS NULL AND last_link_check_at IS NOT NULL FROM public.funding_opportunities WHERE opportunity_number = 'B-3'),
+  'inconclusive link check does not mark the link broken');
+SELECT tests.assert((SELECT count(*) FROM cron.job WHERE jobname IN ('discovery-run-hourly', 'link-check-6h')
+  AND command LIKE '%x-cron-secret%') = 2, 'discovery and link-check scheduled with cron secret');

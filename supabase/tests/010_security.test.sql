@@ -198,4 +198,6 @@ END $$;
 SELECT tests.logout();
 SELECT tests.assert(public.verify_cron_secret((SELECT secret FROM app_private.cron_secret)), 'correct secret verifies');
 SELECT tests.assert(NOT public.verify_cron_secret('wrong-secret-wrong-secret-wrong-secret'), 'wrong secret rejected');
-SELECT tests.assert((SELECT count(*) FROM cron.job WHERE command LIKE '%x-cron-secret%') = 4, 'all four cron jobs send the secret');
+SELECT tests.assert((SELECT count(*) FROM cron.job WHERE command LIKE '%x-cron-secret%') >= 4, 'the original four HTTP cron jobs send the secret');
+SELECT tests.assert(NOT EXISTS (SELECT 1 FROM cron.job WHERE command LIKE '%net.http_post%' AND command NOT LIKE '%x-cron-secret%'),
+  'every HTTP cron job sends the secret');

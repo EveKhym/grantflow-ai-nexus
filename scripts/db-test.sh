@@ -25,6 +25,14 @@ for f in "$ROOT"/supabase/migrations/*.sql; do
 done
 echo "migrations: OK ($(ls "$ROOT"/supabase/migrations/*.sql | wc -l) applied)"
 
+# Optional: run a command against the migrated database instead of the test files
+# (used by scripts/live-catalog-check.sh). PGHOST/PGPORT/PGUSER are exported for it.
+if [ "$#" -gt 0 ]; then
+  export PGHOST="$WORK" PGPORT="$PORT" PGUSER=postgres PGDATABASE=postgres
+  "$@"
+  exit $?
+fi
+
 fail=0
 for t in "$ROOT"/supabase/tests/*.test.sql; do
   [ -e "$t" ] || continue

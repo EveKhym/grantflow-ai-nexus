@@ -19,3 +19,9 @@ verify_jwt = false
 
 [functions.leads-ingest]
 verify_jwt = false
+
+[functions.discovery-run]
+verify_jwt = false
+
+[functions.link-check]
+verify_jwt = false
