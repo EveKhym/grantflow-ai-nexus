@@ -330,3 +330,12 @@ SELECT public.record_official_page_check((SELECT id FROM public.funding_opportun
 SELECT tests.assert((SELECT verification_status FROM public.funding_opportunities WHERE title = 'Owned Lead Program') = 'verification_pending', 'failed page check withdraws confirmation');
 SELECT tests.assert((SELECT count(DISTINCT category) FROM public.funding_sources WHERE ingestion_enabled) >= 4, 'federal, state, corporate and individual source categories enabled');
 SELECT tests.assert((SELECT NOT ingestion_enabled FROM public.funding_sources WHERE slug = 'grantwatch'), 'unlicensed commercial database stays disabled');
+
+-- ── ZIP → county (Census 2020 relationship file) ────────────────────────────
+SELECT tests.login('00000000-0000-0000-0000-0000000000f1');
+SELECT tests.assert(public.resolve_zip('98004') #>> '{primary_county,fips}' = '53033', 'ZIP 98004 → King County, WA');
+SELECT tests.assert(public.resolve_zip('98004') ->> 'state' = 'WA', 'ZIP 98004 → WA');
+SELECT tests.assert(public.resolve_zip('98004-1234') ->> 'zip' = '98004', 'ZIP+4 accepted');
+SELECT tests.assert(public.resolve_zip('00000') IS NULL AND public.resolve_zip('abc') IS NULL, 'unknown ZIP resolves to nothing');
+SELECT tests.assert(jsonb_array_length(public.resolve_zip('30005') -> 'counties') >= 1, 'multi-county ZIPs list all counties');
+SELECT tests.logout();
