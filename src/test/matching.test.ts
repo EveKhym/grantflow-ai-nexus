@@ -25,3 +25,15 @@ describe("matching helpers", () => {
     expect(isNew({ status: "new", first_matched_at: "2026-12-04T05:00:00Z" }, now)).toBe(false);
   });
 });
+
+describe("AI review ordering", () => {
+  it("reorders only within a tier and never across tiers", () => {
+    const rows = [
+      { id: "a", tier: "good_possibility" as const, score: 60, ai_adjust: -10 },
+      { id: "b", tier: "good_possibility" as const, score: 52, ai_adjust: 10 },
+      { id: "c", tier: "high_priority" as const, score: 66, ai_adjust: -10 },
+      { id: "d", tier: "long_shot" as const, score: 39, ai_adjust: 99 },
+    ];
+    expect(sortMatches(rows).map((r) => r.id)).toEqual(["c", "b", "a", "d"]);
+  });
+});

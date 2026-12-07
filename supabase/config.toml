@@ -31,3 +31,6 @@ verify_jwt = true
 
 [functions.briefing-email]
 verify_jwt = false
+
+[functions.match-review]
+verify_jwt = false

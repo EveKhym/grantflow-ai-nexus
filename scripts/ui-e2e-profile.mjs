@@ -280,6 +280,23 @@ try {
   const scoreTamper = (() => { try { asUser(`UPDATE public.profile_matches SET score = 100 WHERE company_id = '${COMPANY_ID}'; SELECT 1;`); return "allowed"; } catch (e) { return pgError(e); } })();
   check("Subscribers can't change their own scores", /permission denied/.test(scoreTamper), scoreTamper);
 
+  // 8b. AI review (stage 2) as the match-review worker stores it: shown on the card, reorders only inside its tier.
+  const partner = JSON.parse(psql(`SELECT to_jsonb(x) FROM (SELECT m.opportunity_id AS id, o.title FROM public.profile_matches m JOIN public.funding_opportunities o ON o.id = m.opportunity_id
+     WHERE m.company_id = '${COMPANY_ID}' AND m.is_current AND m.status <> 'dismissed' AND m.tier = 'partner' ORDER BY m.score ASC LIMIT 1) x`));
+  psql(`SELECT public.record_ai_review('${COMPANY_ID}', '${partner.id}', ${lit(JSON.stringify({ relevance: "strong", explanation: "The listing asks for the printing and branded products you already sell.", evidence: ["printing"], concerns: ["Confirm trademark licensing"], adjust: 10, model: "scripted" }))}::jsonb)`);
+  await page.getByLabel("Show dismissed").click(); // back to the default view
+  await page.reload();
+  await page.getByTestId("ai-review").first().waitFor({ timeout: 20000 });
+  const aiCard = page.getByTestId("match").filter({ has: page.getByTestId("ai-review") });
+  const aiText = await aiCard.innerText();
+  check("AI review is shown with its evidence and the eligibility disclaimer", /AI review · strong fit · ranking \+10/.test(aiText) && /eligibility is decided by the rules above, not by AI/.test(aiText) && /Based on: “printing”/.test(aiText), aiText.split("\n").slice(0, 2).join(" | "));
+  check("AI review never changes the tier", (await aiCard.getAttribute("data-tier")) === "partner");
+  const order = await page.getByTestId("match").evaluateAll((els) => els.map((e) => e.getAttribute("data-tier")));
+  const firstPartner = order.indexOf("partner");
+  const aiIndex = await page.getByTestId("match").evaluateAll((els) => els.findIndex((e) => e.querySelector("[data-testid=ai-review]")));
+  check("AI nudge moves the match up within its tier only", aiIndex >= firstPartner && order.slice(0, firstPartner).every((t) => t === "go"), `position ${aiIndex}, first partner ${firstPartner}`);
+  await aiCard.screenshot({ path: `${OUT}/p05b-ai-review.png` });
+
   // 9. Daily briefing schedule: founder default 06:00 Pacific; the subscriber changes it; DST-aware next delivery.
   await page.goto(`${BASE}/settings`);
   await page.getByTestId("briefing-next").waitFor({ timeout: 20000 });

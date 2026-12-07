@@ -35,11 +35,16 @@ export const isPursuable = (t: Tier) => TIER_META[t].rank < 4;
 export type MatchRow = {
   opportunity_id: string; score: number; tier: Tier; eligibility: string | null; reasons: string[]; actions: MatchAction[];
   status: MatchStatus; first_matched_at: string; is_current: boolean;
+  ai_adjust?: number | null; ai_review?: AiReview | null;
 };
+export type AiReview = { relevance: "strong" | "moderate" | "weak" | "unclear"; explanation: string; concerns: string[]; evidence: string[]; reviewed_at?: string };
 
-/** Order: best tier first, then score, then the earliest deadline. */
-export function sortMatches<T extends Pick<MatchRow, "tier" | "score">>(rows: T[], closeDate: (r: T) => string | null = () => null): T[] {
-  return [...rows].sort((a, b) => TIER_META[a.tier].rank - TIER_META[b.tier].rank || b.score - a.score
+/** Ranking key within a tier: the deterministic score plus the bounded AI nudge (-10..+10). Tiers never change. */
+export const rankScore = (r: Pick<MatchRow, "score" | "ai_adjust">) => r.score + Math.max(-10, Math.min(10, r.ai_adjust ?? 0));
+
+/** Order: best tier first (deterministic), then score with the AI nudge, then the earliest deadline. */
+export function sortMatches<T extends Pick<MatchRow, "tier" | "score" | "ai_adjust">>(rows: T[], closeDate: (r: T) => string | null = () => null): T[] {
+  return [...rows].sort((a, b) => TIER_META[a.tier].rank - TIER_META[b.tier].rank || rankScore(b) - rankScore(a)
     || (closeDate(a) ?? "9999").localeCompare(closeDate(b) ?? "9999"));
 }
 

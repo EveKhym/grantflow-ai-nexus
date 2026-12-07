@@ -200,6 +200,17 @@ function MatchCard({ r, opp, today, onStatus }: { r: MatchRow; opp: Opp; today: 
             {award && <span>{award}</span>}
           </div>
           {r.reasons.length > 0 && <ul className="text-sm list-disc pl-5 space-y-0.5">{r.reasons.map((x) => <li key={x}>{x}</li>)}</ul>}
+          {r.ai_review && (
+            <div className="rounded-md border border-dashed px-3 py-2 text-sm space-y-1" data-testid="ai-review">
+              <div className="text-xs text-muted-foreground">
+                AI review · {{ strong: "strong fit", moderate: "partial fit", weak: "weak fit", unclear: "fit unclear" }[r.ai_review.relevance]}
+                {r.ai_adjust ? ` · ranking ${r.ai_adjust > 0 ? "+" : ""}${r.ai_adjust}` : ""} · eligibility is decided by the rules above, not by AI
+              </div>
+              <p>{r.ai_review.explanation}</p>
+              {r.ai_review.concerns.length > 0 && <p className="text-xs text-warning">Check: {r.ai_review.concerns.join(" · ")}</p>}
+              {r.ai_review.evidence.length > 0 && <p className="text-xs text-muted-foreground">Based on: {r.ai_review.evidence.map((q) => `“${q}”`).join(" · ")}</p>}
+            </div>
+          )}
           {r.actions.length > 0 && (
             <div className="text-xs flex flex-wrap gap-x-4 gap-y-1">
               {r.actions.map((a) => safeUrl(a.url ?? null)

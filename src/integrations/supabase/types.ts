@@ -79,15 +79,15 @@ export type Database = {
       }
       profile_matches: {
         Row: {
-          actions: Json; ai_review: Json | null; company_id: string; eligibility: string | null; first_matched_at: string
+          actions: Json; ai_adjust: number | null; ai_review: Json | null; ai_reviewed_at: string | null; company_id: string; eligibility: string | null; first_matched_at: string
           is_current: boolean; last_matched_at: string; opportunity_id: string; reasons: Json; score: number; status: string; tier: string
         }
         Insert: {
-          actions?: Json; ai_review?: Json | null; company_id: string; eligibility?: string | null; first_matched_at?: string
+          actions?: Json; ai_adjust?: number | null; ai_review?: Json | null; ai_reviewed_at?: string | null; company_id: string; eligibility?: string | null; first_matched_at?: string
           is_current?: boolean; last_matched_at?: string; opportunity_id: string; reasons?: Json; score: number; status?: string; tier: string
         }
         Update: {
-          actions?: Json; ai_review?: Json | null; company_id?: string; eligibility?: string | null; first_matched_at?: string
+          actions?: Json; ai_adjust?: number | null; ai_review?: Json | null; ai_reviewed_at?: string | null; company_id?: string; eligibility?: string | null; first_matched_at?: string
           is_current?: boolean; last_matched_at?: string; opportunity_id?: string; reasons?: Json; score?: number; status?: string; tier?: string
         }
         Relationships: []
@@ -987,6 +987,8 @@ export type Database = {
       claim_briefing_deliveries: { Args: { _limit?: number }; Returns: Json }
       finish_briefing_delivery: { Args: { _id: string; _status: string; _error?: string; _provider_id?: string }; Returns: undefined }
       job_health: { Args: never; Returns: Json }
+      matches_for_ai_review: { Args: { _max_companies?: number; _per_company?: number }; Returns: Json }
+      record_ai_review: { Args: { _company_id: string; _opportunity_id: string; _review: Json }; Returns: undefined }
       match_opportunities: { Args: { _company_id: string; _kinds?: string[]; _limit?: number }; Returns: Json }
       my_briefing_schedule: { Args: never; Returns: Json }
       my_access: {
