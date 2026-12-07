@@ -18,14 +18,34 @@ export type ClassificationCode = {
   conditional?: boolean;
 };
 
+export type RegistrationDetails = {
+  legal_name: string;
+  state_registration: string;
+  ubi: string;
+  uei: string;
+  cage_code: string;
+  sam_status: string;
+};
+
+export const EMPTY_REGISTRATION: RegistrationDetails = {
+  legal_name: "",
+  state_registration: "",
+  ubi: "",
+  uei: "",
+  cage_code: "",
+  sam_status: "",
+};
+
 export type BusinessProfile = {
   schema_version: 1;
   review_status: "needs_founder_review" | "founder_reviewed";
   checked_at: string;
+  registration: RegistrationDetails;
   sources: ProfileSource[];
   services: ProfileService[];
   opportunity_targets: string[];
   procurement_keywords: string[];
+  eligibility_checklist: string[];
   naics: ClassificationCode[];
   psc: ClassificationCode[];
   founder_confirmation_required: string[];
@@ -81,6 +101,17 @@ const record = (value: unknown): Record<string, unknown> | null =>
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 
+export function registrationDetails(value: unknown): RegistrationDetails {
+  const registration = record(record(value)?.registration);
+  return Object.fromEntries(
+    Object.keys(EMPTY_REGISTRATION).map((key) => [key, typeof registration?.[key] === "string" ? registration[key] : ""]),
+  ) as unknown as RegistrationDetails;
+}
+
+export function withRegistrationDetails(value: unknown, details: RegistrationDetails): Record<string, unknown> {
+  return { ...(record(value) ?? {}), registration: details };
+}
+
 export function parseBusinessProfile(value: unknown): BusinessProfile | null {
   const input = record(value);
   if (!input || input.schema_version !== 1) return null;
@@ -124,10 +155,12 @@ export function parseBusinessProfile(value: unknown): BusinessProfile | null {
     schema_version: 1,
     review_status: input.review_status === "founder_reviewed" ? "founder_reviewed" : "needs_founder_review",
     checked_at: typeof input.checked_at === "string" ? input.checked_at : "",
+    registration: registrationDetails(input),
     sources,
     services,
     opportunity_targets: strings(input.opportunity_targets),
     procurement_keywords: strings(input.procurement_keywords),
+    eligibility_checklist: strings(input.eligibility_checklist),
     naics: classifications(input.naics),
     psc: classifications(input.psc),
     founder_confirmation_required: strings(input.founder_confirmation_required),

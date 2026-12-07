@@ -4,7 +4,7 @@ Tasks here require founder access, confirmation, credentials, or a business deci
 
 ## Blocked — founder account access
 
-- [ ] Sign in to GrantFlow OS in the preview using the founder account, then ask for the two test organizations to be attached.
+- [ ] Create or sign in to your GrantFlow OS founder account in the preview, then ask for the two permanent organizations to be attached.
 - **Why:** The app currently has no account matching the founder's sign-in identity. The organizations must not be attached to another user's workspace.
 - **Blocked work:** Creating SynthBridge AI & Consulting and CelluRae Health LLC in the founder workspace, signed-in visual verification, and real per-organization matching.
 - **Do not provide:** Passwords, session cookies, or other credentials.

@@ -16,12 +16,14 @@ Safe frontend, testing, and documentation work is continuing under the founder's
 - Added the required organization niche to deployed grant matching.
 - Added tests for confirmation requirements, organization-specific checklist items, malformed profile data, review-state transitions, stale confirmations, and role permissions.
 - Added persistent founder confirmations: owners and admins can verify items, completing all items marks a profile founder-reviewed, and unchecking any item reopens review.
-- Preserved both prepared organization profiles in `docs/founder-test-organizations.json` and generated the human-readable `docs/TEST_ORGANIZATION_PROFILES.md`.
-- Confirmed the complete test suite passes with 8 tests and the preview builds cleanly.
+- Preserved both permanent-profile imports in `docs/founder-organization-profiles.json` and generated `docs/FOUNDER_ORGANIZATION_PROFILES.md`, separate from automated tests.
+- Added editable registration details, organization-specific eligibility checklists, and personalized contract/project search recommendations without duplicating tables.
+- Confirmed the complete test suite passes with 11 tests and the preview builds cleanly.
+- Verified company, document, grant, match, and task policies are scoped to organization members, with owner/admin controls for edits and separate platform-admin oversight.
 
 ## In progress
 
-- Final founder briefing and session save.
+- Founder account sign-in is required to assign permanent ownership; no other independent implementation tasks remain in this phase.
 
 ## Next available development work
 
@@ -35,7 +37,7 @@ See `FOUNDER_ACTION_CHECKLIST.md` for exact founder actions. Creating and matchi
 
 ## Verification notes
 
-- Frontend tests: 8 passing across 2 test files.
+- Frontend tests: 11 passing across 2 test files.
 - Deployed `grants-automatch` smoke test: HTTP 200 with zero scored/promoted because no companies existed in the database at that check.
 - Signed-in browser verification has not been completed; temporary test-user creation was declined.
 - Procurement codes and keywords are targets for future contract sourcing, not live contract matches.

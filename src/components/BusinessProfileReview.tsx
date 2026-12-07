@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, Globe, CheckCircle2, AlertTriangle, Code2, Target, ClipboardCheck, Loader2 } from "lucide-react";
+import { ExternalLink, Globe, CheckCircle2, AlertTriangle, Code2, Target, ClipboardCheck, Loader2, ShieldCheck, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -34,12 +35,18 @@ function CodeList({ codes }: { codes: ClassificationCode[] }) {
 export function BusinessProfileReview({
   companyId,
   value,
+  niche,
+  ein,
   canEdit,
+  onEdit,
   onSaved,
 }: {
   companyId: string;
   value: unknown;
+  niche: string | null;
+  ein: string | null;
   canEdit: boolean;
+  onEdit: () => void;
   onSaved: () => void;
 }) {
   const parsed = parseBusinessProfile(value);
@@ -96,6 +103,29 @@ export function BusinessProfileReview({
       </CardHeader>
       <CardContent className="space-y-6">
         <section className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold">Business profile and registration details</h3>
+            {canEdit && <Button type="button" variant="outline" size="sm" onClick={onEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" />Edit details</Button>}
+          </div>
+          <div className="grid gap-3 rounded-md border border-border p-4 text-sm md:grid-cols-3">
+            {[
+              ["Legal business name", profile.registration.legal_name],
+              ["EIN", ein ?? ""],
+              ["State registration", profile.registration.state_registration],
+              ["UBI", profile.registration.ubi],
+              ["UEI", profile.registration.uei],
+              ["CAGE code", profile.registration.cage_code],
+              ["SAM.gov status", profile.registration.sam_status],
+            ].map(([label, fieldValue]) => (
+              <div key={label}>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
+                <div className={fieldValue ? "mt-1" : "mt-1 italic text-muted-foreground"}>{fieldValue || "Not provided"}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-3">
           <h3 className="flex items-center gap-2 text-sm font-semibold"><Globe className="h-4 w-4 text-primary" />Reference sources</h3>
           <div className="grid gap-2 md:grid-cols-2">
             {profile.sources.map((source) => (
@@ -130,12 +160,23 @@ export function BusinessProfileReview({
         </section>
 
         <section className="space-y-3">
-          <h3 className="flex items-center gap-2 text-sm font-semibold"><Target className="h-4 w-4 text-primary" />Opportunity targets</h3>
+          <h3 className="flex items-center gap-2 text-sm font-semibold"><Target className="h-4 w-4 text-primary" />Personalized grant, contract and project recommendations</h3>
+          <div className="rounded-md bg-muted/40 p-3 text-sm">
+            <span className="font-medium">Grant recommendations:</span> Real imported opportunities are scored against this organization’s profile{niche ? <> and <strong>{niche}</strong> focus</> : ""}. Use automatic matching below to review scores and reasons.
+          </div>
           <div className="flex flex-wrap gap-2">
             {profile.opportunity_targets.map((target) => <Badge key={target} variant="secondary">{target}</Badge>)}
           </div>
+          {profile.procurement_keywords.length > 0 && (
+            <div>
+              <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Recommended contract and project searches</div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {profile.procurement_keywords.map((keyword) => <Badge key={keyword} variant="outline">{keyword}</Badge>)}
+              </div>
+            </div>
+          )}
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Live matching currently covers imported grant opportunities. Procurement codes and keywords are saved for contract sourcing; they are not presented as live contract matches.
+            Live matching currently covers imported grant opportunities. These procurement codes and search terms are personalized recommendations for future contract sourcing, not live contract matches.
           </p>
         </section>
 
@@ -157,6 +198,19 @@ export function BusinessProfileReview({
             </AccordionContent>
           </AccordionItem>
         </Accordion>
+
+        <section className="space-y-3">
+          <h3 className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="h-4 w-4 text-primary" />Organization eligibility checklist</h3>
+          <p className="text-xs leading-relaxed text-muted-foreground">General readiness items personalized to this organization. Every actual grant, contract, or project still requires its own eligibility review.</p>
+          <div className="grid gap-2 md:grid-cols-2">
+            {profile.eligibility_checklist.map((item) => (
+              <div key={item} className="flex items-start gap-2 rounded-md bg-muted/40 p-3 text-sm">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">

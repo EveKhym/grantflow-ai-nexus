@@ -113,6 +113,7 @@ export default function CompanyDetail() {
           <Card>
             <CardContent className="grid md:grid-cols-2 gap-x-6 gap-y-4 p-6 text-sm">
               <Field label="Founder / owner" value={company.founder_name} />
+              <Field label="EIN" value={company.ein} />
               <Field label="Contact email" value={company.contact_email} />
               <Field label="Phone" value={company.phone} />
               <Field label="Website" value={company.website} link />
@@ -126,7 +127,10 @@ export default function CompanyDetail() {
           <BusinessProfileReview
             companyId={company.id}
             value={company.profile_data}
+            niche={company.niche}
+            ein={company.ein}
             canEdit={!roleLoading && canEditBusinessProfile(role)}
+            onEdit={() => setEditOpen(true)}
             onSaved={load}
           />
           <AutoImportSettings

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BASE_FOUNDER_CONFIRMATIONS, canEditBusinessProfile, founderChecklist, parseBusinessProfile, setFounderConfirmation, type BusinessProfile } from "@/lib/businessProfile";
+import { BASE_FOUNDER_CONFIRMATIONS, canEditBusinessProfile, EMPTY_REGISTRATION, founderChecklist, parseBusinessProfile, registrationDetails, setFounderConfirmation, withRegistrationDetails, type BusinessProfile } from "@/lib/businessProfile";
 
 const emptyProfile = (): BusinessProfile => parseBusinessProfile({ schema_version: 1 })!;
 
@@ -57,5 +57,24 @@ describe("business profile review", () => {
 
     profile = setFounderConfirmation(profile, BASE_FOUNDER_CONFIRMATIONS[0], true);
     expect(profile.founder_confirmed_items).toEqual([BASE_FOUNDER_CONFIRMATIONS[0]]);
+  });
+
+  it("keeps registration edits from erasing classifications or confirmations", () => {
+    const original = { schema_version: 1, naics: [{ code: "621999" }], founder_confirmed_items: ["Verified item"] };
+    const updated = withRegistrationDetails(original, { ...EMPTY_REGISTRATION, legal_name: "Confirmed Legal Name" });
+    expect(updated.naics).toBe(original.naics);
+    expect(updated.founder_confirmed_items).toBe(original.founder_confirmed_items);
+    expect(registrationDetails(updated).legal_name).toBe("Confirmed Legal Name");
+  });
+
+  it("leaves unknown registration identifiers blank", () => {
+    expect(registrationDetails({ schema_version: 1 })).toEqual(EMPTY_REGISTRATION);
+  });
+
+  it("keeps eligibility guidance separate from founder confirmations", () => {
+    const eligibility = "Confirm collection-only versus laboratory-testing scope";
+    const profile = parseBusinessProfile({ schema_version: 1, eligibility_checklist: [eligibility] });
+    expect(profile?.eligibility_checklist).toEqual([eligibility]);
+    expect(founderChecklist(profile)).not.toContain(eligibility);
   });
 });

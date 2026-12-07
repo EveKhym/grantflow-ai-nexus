@@ -1,6 +1,6 @@
-# Founder test organization profiles
+# Founder organization profiles
 
-Prepared December 7, 2026. These are source-backed drafts for real founder-provided test organizations, not demo companies. All profiles require founder review before being treated as complete.
+Prepared December 7, 2026. These are permanent business-profile import drafts for real founder organizations, not demonstration or automated-testing records. All profiles require founder review before being treated as complete.
 
 Authoritative classification references:
 
@@ -15,6 +15,10 @@ Recommended codes do not establish registration, certification, size status, or 
 - Entity type used for matching: `other`; legal entity type still requires founder confirmation
 - Grant niche: Technology & innovation
 - Review status: needs_founder_review
+
+### Registration details
+
+Legal business name, state registration, UBI, UEI, CAGE code, and SAM.gov status are blank for founder completion. EIN is also blank. No identifier has been invented.
 
 ### Sources
 
@@ -31,11 +35,22 @@ Recommended codes do not establish registration, certification, size status, or 
 - **AI, automation and digital systems** — `website_verified`. Websites, applications, CRM workflows and automation.
 - **Professional development and corporate training** — `website_verified`
 
-### Opportunity targets
+### Personalized opportunity targets
 
 Relevant grants, Technology projects, Consulting contracts, Printing contracts, School uniform contracts, Promotional product procurement, Professional training opportunities
 
-Procurement keywords are saved for future contract sourcing. No live contract match is claimed.
+**Recommended contract and project searches:** custom software development, CRM implementation, workflow automation, business consulting, program management support, marketing services, graphic design, commercial printing, print binding, promotional products, school uniforms, sports apparel, scrubs, professional apparel, corporate training, curriculum development
+
+Procurement keywords are personalized search recommendations. No live contract match is claimed.
+
+### Organization eligibility checklist
+
+- [ ] Confirm legal entity type, registration details, and primary NAICS before using the profile in an application or bid.
+- [ ] Confirm SAM.gov, UEI, and CAGE status when a federal opportunity requires them.
+- [ ] Review each grant’s eligible-applicant categories and each contract’s scope, set-aside, location, and submission requirements.
+- [ ] Document in-house versus partner fulfillment, ordering capacity, delivery coverage, and lead times for the specific bid.
+- [ ] Confirm insurance, certifications, past performance, and supporting documents required by the specific opportunity.
+- [ ] Confirm trademark permissions and artwork approvals for branded institutional orders when applicable.
 
 ### Recommended NAICS
 
@@ -92,6 +107,10 @@ Procurement keywords are saved for future contract sourcing. No live contract ma
 - Grant niche: Healthcare & public health
 - Review status: needs_founder_review
 
+### Registration details
+
+Legal business name, state registration, UBI, UEI, CAGE code, and SAM.gov status are blank for founder completion. EIN is also blank. No identifier has been invented.
+
 ### Sources
 
 - [CelluRae official website](https://www.cellurae.com/) — **unavailable**. The www address redirected to cellurae.com, which returned Page not found on 2026-12-07. No service could be verified as active or planned from the current website.
@@ -104,11 +123,22 @@ Procurement keywords are saved for future contract sourcing. No live contract ma
 - **Diagnostic collection** — `founder_provided`. No diagnostic testing capability is asserted.
 - **Wellness services** — `founder_provided`. Specific services and current availability require founder confirmation.
 
-### Opportunity targets
+### Personalized opportunity targets
 
 Healthcare grants, Screening contracts, Workforce compliance projects, Healthcare procurement, Wellness funding opportunities
 
-Procurement keywords are saved for future contract sourcing. No live contract match is claimed.
+**Recommended contract and project searches:** health screening, employee health screening, specimen collection, diagnostic specimen collection, workforce health compliance, occupational health services, public health services, wellness program services, mobile collection services
+
+Procurement keywords are personalized search recommendations. No live contract match is claimed.
+
+### Organization eligibility checklist
+
+- [ ] Confirm legal registration details, active services, service geography, and primary NAICS before applying or bidding.
+- [ ] Review each grant’s eligible-applicant categories and each contract’s scope, location, set-aside, and submission requirements.
+- [ ] Confirm collection-only versus laboratory-testing scope and identify any laboratory relationships before selecting medical codes.
+- [ ] Document applicable professional credentials, healthcare licenses, CLIA-related responsibilities, and compliance protocols for the actual scope.
+- [ ] Determine applicable privacy, specimen-handling, data-security, insurance, and workforce requirements for each opportunity.
+- [ ] Confirm staffing, mobile or fixed-site delivery capacity, availability, and past performance required by the specific opportunity.
 
 ### Recommended NAICS
 

@@ -1,0 +1,422 @@
+[
+  {
+    "name": "SynthBridge AI & Consulting",
+    "entity_type": "other",
+    "website": "https://www.synthbridgeai.com/",
+    "contact_email": "support@synthbridgeai.com",
+    "niche": "Technology & innovation",
+    "mission": "Build Your Brand. Equip Your Team. Grow Smarter.",
+    "programs": "Website-verified service areas: branding, printing and promotional products; scrubs, uniforms and nursing essentials; school and sports uniforms; marketing and brand growth; business and strategic consulting; AI, automation and digital systems; academy and corporate training.",
+    "target_population": "Website-verified organizational audiences: businesses and corporate teams; universities and schools; healthcare and care organizations; nonprofits and community organizations; public-sector purchasing teams.",
+    "focus_categories": [
+      "branding and printing",
+      "promotional products",
+      "school and sports uniforms",
+      "professional apparel",
+      "marketing services",
+      "business consulting",
+      "artificial intelligence",
+      "business automation",
+      "digital systems",
+      "corporate training"
+    ],
+    "auto_import_enabled": true,
+    "auto_import_min_score": 70,
+    "profile_data": {
+      "schema_version": 1,
+      "review_status": "needs_founder_review",
+      "checked_at": "2026-12-07",
+      "sources": [
+        {
+          "label": "SynthBridge official homepage",
+          "url": "https://www.synthbridgeai.com/",
+          "status": "verified",
+          "note": "Service areas and organizational purchasing audiences verified on 2026-12-07. The site labels its imagery as representative, not completed client work."
+        },
+        {
+          "label": "SynthBridge company capabilities",
+          "url": "https://www.synthbridgeai.com/capabilities",
+          "status": "verified",
+          "note": "Confirms customer inquiries and organizational bid requests. Product options, samples, delivery planning and purchase-order arrangements remain subject to confirmed terms."
+        }
+      ],
+      "services": [
+        {
+          "name": "Branding, printing and promotional products",
+          "status": "website_verified"
+        },
+        {
+          "name": "School and sports uniforms",
+          "status": "website_verified",
+          "note": "Offered by inquiry; representative mockups are not presented as completed school or team work."
+        },
+        {
+          "name": "Scrubs, professional apparel and nursing essentials",
+          "status": "website_verified",
+          "note": "Product options and availability are confirmed during inquiry."
+        },
+        {
+          "name": "Marketing and brand growth",
+          "status": "website_verified"
+        },
+        {
+          "name": "Business and strategic consulting",
+          "status": "website_verified"
+        },
+        {
+          "name": "AI, automation and digital systems",
+          "status": "website_verified",
+          "note": "Websites, applications, CRM workflows and automation."
+        },
+        {
+          "name": "Professional development and corporate training",
+          "status": "website_verified"
+        }
+      ],
+      "opportunity_targets": [
+        "Relevant grants",
+        "Technology projects",
+        "Consulting contracts",
+        "Printing contracts",
+        "School uniform contracts",
+        "Promotional product procurement",
+        "Professional training opportunities"
+      ],
+      "procurement_keywords": [
+        "custom software development",
+        "CRM implementation",
+        "workflow automation",
+        "business consulting",
+        "program management support",
+        "marketing services",
+        "graphic design",
+        "commercial printing",
+        "print binding",
+        "promotional products",
+        "school uniforms",
+        "sports apparel",
+        "scrubs",
+        "professional apparel",
+        "corporate training",
+        "curriculum development"
+      ],
+      "naics": [
+        {
+          "code": "541511",
+          "title": "Custom Computer Programming Services",
+          "rationale": "Candidate for custom applications, business automation and digital systems development."
+        },
+        {
+          "code": "541512",
+          "title": "Computer Systems Design Services",
+          "rationale": "Candidate for integrated CRM workflows and digital systems design."
+        },
+        {
+          "code": "541611",
+          "title": "Administrative Management and General Management Consulting Services",
+          "rationale": "Candidate for strategic business consulting and organizational improvement."
+        },
+        {
+          "code": "541613",
+          "title": "Marketing Consulting Services",
+          "rationale": "Candidate for marketing strategy and brand-growth consulting."
+        },
+        {
+          "code": "541430",
+          "title": "Graphic Design Services",
+          "rationale": "Candidate for brand identity and design work."
+        },
+        {
+          "code": "541890",
+          "title": "Other Services Related to Advertising",
+          "rationale": "Candidate for promotional-product and related advertising services; confirm the actual delivery model."
+        },
+        {
+          "code": "611430",
+          "title": "Professional and Management Development Training",
+          "rationale": "Candidate for professional development, organizational workshops and corporate training."
+        },
+        {
+          "code": "424350",
+          "title": "Clothing and Clothing Accessories Merchant Wholesalers",
+          "rationale": "Candidate for organizational apparel and uniform orders when sold at wholesale.",
+          "conditional": true
+        },
+        {
+          "code": "458110",
+          "title": "Clothing and Clothing Accessories Retailers",
+          "rationale": "Candidate only if direct retail apparel sales are an actual activity.",
+          "conditional": true
+        },
+        {
+          "code": "323111",
+          "title": "Commercial Printing (except Screen and Books)",
+          "rationale": "Candidate only if SynthBridge performs commercial printing itself rather than solely brokering or reselling it.",
+          "conditional": true
+        },
+        {
+          "code": "323113",
+          "title": "Commercial Screen Printing",
+          "rationale": "Candidate only if screen printing is performed in-house.",
+          "conditional": true
+        }
+      ],
+      "psc": [
+        {
+          "code": "DA01",
+          "title": "IT and Telecom — Business Application/Application Development Support Services (Labor)",
+          "rationale": "Relevant to custom applications, CRM workflows and digital systems support."
+        },
+        {
+          "code": "DF01",
+          "title": "IT and Telecom — IT Management Support Services (Labor)",
+          "rationale": "Candidate for technology management and operational systems support."
+        },
+        {
+          "code": "R408",
+          "title": "Support — Professional: Program Management/Support",
+          "rationale": "Candidate for consulting and organizational project support."
+        },
+        {
+          "code": "R701",
+          "title": "Support — Management: Advertising",
+          "rationale": "Candidate for marketing and advertising services."
+        },
+        {
+          "code": "T001",
+          "title": "Photo/Map/Print/Publication — Arts/Graphics",
+          "rationale": "Candidate for graphic and brand-design services."
+        },
+        {
+          "code": "T011",
+          "title": "Photo/Map/Print/Publication — Print/Binding",
+          "rationale": "Candidate for printing and binding contracts."
+        },
+        {
+          "code": "U004",
+          "title": "Education/Training — Scientific/Management",
+          "rationale": "Candidate for management and professional development training."
+        },
+        {
+          "code": "U008",
+          "title": "Education/Training — Training/Curriculum Development",
+          "rationale": "Candidate for tailored organizational training and curriculum work."
+        },
+        {
+          "code": "7690",
+          "title": "Miscellaneous Printed Matter",
+          "rationale": "Candidate for printed-material procurement."
+        },
+        {
+          "code": "9905",
+          "title": "Signs, Advertising Displays, and Identification Plates",
+          "rationale": "Candidate for signage and related promotional procurement."
+        },
+        {
+          "code": "8405",
+          "title": "Outerwear, Men's",
+          "rationale": "Candidate for applicable organizational apparel orders."
+        },
+        {
+          "code": "8410",
+          "title": "Outerwear, Women's",
+          "rationale": "Candidate for applicable organizational apparel orders."
+        },
+        {
+          "code": "8415",
+          "title": "Clothing, Special Purpose",
+          "rationale": "Candidate for uniforms and specialized team apparel; item-level scope must be checked."
+        },
+        {
+          "code": "6532",
+          "title": "Hospital and Surgical Clothing and Related Special Purpose Items",
+          "rationale": "Candidate for scrubs and healthcare apparel when the purchased items fall within this code."
+        }
+      ],
+      "founder_confirmation_required": [
+        "Legal entity type; the website does not establish it",
+        "Primary revenue-generating activity and primary NAICS",
+        "In-house production versus supplier or partner fulfillment for printing, embroidery and apparel",
+        "Sam.gov and other vendor-registration status; no UEI or CAGE code is asserted",
+        "Purchasing capacity, delivery coverage, inventory, samples and past performance"
+      ],
+      "notes": [
+        "NAICS titles were checked against the U.S. Census Bureau 2022 NAICS Structure dataset. PSC titles were checked against the Acquisition.gov/GSA April 2025 PSC dataset.",
+        "No EIN, UBI, UEI, CAGE code, revenue figure, certification, license or past-performance claim has been added."
+      ],
+      "registration": {
+        "legal_name": "",
+        "state_registration": "",
+        "ubi": "",
+        "uei": "",
+        "cage_code": "",
+        "sam_status": ""
+      },
+      "eligibility_checklist": [
+        "Confirm legal entity type, registration details, and primary NAICS before using the profile in an application or bid.",
+        "Confirm SAM.gov, UEI, and CAGE status when a federal opportunity requires them.",
+        "Review each grant’s eligible-applicant categories and each contract’s scope, set-aside, location, and submission requirements.",
+        "Document in-house versus partner fulfillment, ordering capacity, delivery coverage, and lead times for the specific bid.",
+        "Confirm insurance, certifications, past performance, and supporting documents required by the specific opportunity.",
+        "Confirm trademark permissions and artwork approvals for branded institutional orders when applicable."
+      ]
+    }
+  },
+  {
+    "name": "CelluRae Health LLC",
+    "entity_type": "llc",
+    "website": "https://www.cellurae.com/",
+    "niche": "Healthcare & public health",
+    "programs": "Founder-provided service areas requiring website and founder verification: healthcare screening, specimen collection, workforce compliance, diagnostic collection and wellness services.",
+    "focus_categories": [
+      "healthcare screening",
+      "specimen collection",
+      "workforce compliance",
+      "diagnostic collection",
+      "wellness services"
+    ],
+    "auto_import_enabled": true,
+    "auto_import_min_score": 70,
+    "profile_data": {
+      "schema_version": 1,
+      "review_status": "needs_founder_review",
+      "checked_at": "2026-12-07",
+      "sources": [
+        {
+          "label": "CelluRae official website",
+          "url": "https://www.cellurae.com/",
+          "status": "unavailable",
+          "note": "The www address redirected to cellurae.com, which returned Page not found on 2026-12-07. No service could be verified as active or planned from the current website."
+        }
+      ],
+      "services": [
+        {
+          "name": "Healthcare screening",
+          "status": "founder_provided",
+          "note": "Current versus planned status requires founder confirmation."
+        },
+        {
+          "name": "Specimen collection",
+          "status": "founder_provided",
+          "note": "Collection-only scope versus laboratory testing requires founder confirmation."
+        },
+        {
+          "name": "Workforce compliance",
+          "status": "founder_provided",
+          "note": "Specific compliance services and delivery model require founder confirmation."
+        },
+        {
+          "name": "Diagnostic collection",
+          "status": "founder_provided",
+          "note": "No diagnostic testing capability is asserted."
+        },
+        {
+          "name": "Wellness services",
+          "status": "founder_provided",
+          "note": "Specific services and current availability require founder confirmation."
+        }
+      ],
+      "opportunity_targets": [
+        "Healthcare grants",
+        "Screening contracts",
+        "Workforce compliance projects",
+        "Healthcare procurement",
+        "Wellness funding opportunities"
+      ],
+      "procurement_keywords": [
+        "health screening",
+        "employee health screening",
+        "specimen collection",
+        "diagnostic specimen collection",
+        "workforce health compliance",
+        "occupational health services",
+        "public health services",
+        "wellness program services",
+        "mobile collection services"
+      ],
+      "naics": [
+        {
+          "code": "621999",
+          "title": "All Other Miscellaneous Ambulatory Health Care Services",
+          "rationale": "Leading candidate for health screening and specimen-collection services when not operating as a medical laboratory."
+        },
+        {
+          "code": "621511",
+          "title": "Medical Laboratories",
+          "rationale": "Use only if CelluRae actually performs diagnostic laboratory testing; specimen collection alone does not establish this classification.",
+          "conditional": true
+        },
+        {
+          "code": "621498",
+          "title": "All Other Outpatient Care Centers",
+          "rationale": "Use only if the business operates an outpatient care center within this definition.",
+          "conditional": true
+        },
+        {
+          "code": "541612",
+          "title": "Human Resources Consulting Services",
+          "rationale": "Candidate only for confirmed workforce-compliance consulting rather than clinical collection services.",
+          "conditional": true
+        }
+      ],
+      "psc": [
+        {
+          "code": "Q533",
+          "title": "Occupational & Public Health Services",
+          "rationale": "Candidate for workforce health, screening and public-health service scopes."
+        },
+        {
+          "code": "R702",
+          "title": "Support — Management: Data Collection",
+          "rationale": "Candidate only where a contract separately purchases data-collection support; not a substitute for a medical-service code."
+        },
+        {
+          "code": "Q515",
+          "title": "Medical — Pathology",
+          "rationale": "Conditional on confirmed pathology or laboratory-testing scope; collection alone is insufficient.",
+          "conditional": true
+        },
+        {
+          "code": "Q999",
+          "title": "Medical — Other",
+          "rationale": "Fallback candidate only when no more specific medical-service PSC fits the confirmed scope.",
+          "conditional": true
+        },
+        {
+          "code": "R431",
+          "title": "Support — Professional: Human Resources",
+          "rationale": "Candidate for confirmed workforce-compliance support, separate from clinical services.",
+          "conditional": true
+        }
+      ],
+      "founder_confirmation_required": [
+        "Which services are active now versus planned",
+        "Collection-only versus laboratory-testing scope and any laboratory relationships",
+        "Professional credentials, healthcare licenses, CLIA-related responsibilities and compliance protocols applicable to the actual scope",
+        "Service area, mobile versus fixed-site delivery, staffing capacity and past performance",
+        "Whether workforce compliance includes consulting, training, record management or clinical services"
+      ],
+      "notes": [
+        "NAICS titles were checked against the U.S. Census Bureau 2022 NAICS Structure dataset. PSC titles were checked against the Acquisition.gov/GSA April 2025 PSC dataset.",
+        "The unavailable website prevents active-versus-planned verification. Every service remains founder-provided pending confirmation.",
+        "No EIN, UBI, UEI, CAGE code, revenue figure, certification, license, laboratory relationship or diagnostic-testing capability has been added."
+      ],
+      "registration": {
+        "legal_name": "",
+        "state_registration": "",
+        "ubi": "",
+        "uei": "",
+        "cage_code": "",
+        "sam_status": ""
+      },
+      "eligibility_checklist": [
+        "Confirm legal registration details, active services, service geography, and primary NAICS before applying or bidding.",
+        "Review each grant’s eligible-applicant categories and each contract’s scope, location, set-aside, and submission requirements.",
+        "Confirm collection-only versus laboratory-testing scope and identify any laboratory relationships before selecting medical codes.",
+        "Document applicable professional credentials, healthcare licenses, CLIA-related responsibilities, and compliance protocols for the actual scope.",
+        "Determine applicable privacy, specimen-handling, data-security, insurance, and workforce requirements for each opportunity.",
+        "Confirm staffing, mobile or fixed-site delivery capacity, availability, and past performance required by the specific opportunity."
+      ]
+    }
+  }
+]

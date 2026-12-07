@@ -9,4 +9,7 @@
 - [x] Add persistent founder confirmations and review-state controls to the business profile review.
 - [x] Test confirmation behavior and review-state rules.
 - [x] Preserve researched profiles and classification rationale in project documentation.
+- [x] Add editable registration details without duplicate tables or invented identifiers.
+- [x] Add per-organization eligibility checklists and personalized contract/project search guidance.
+- [x] Verify member-scoped access policies for profiles, vault documents, grants, matches, and tasks.
 - [x] Maintain founder action, progress, and final briefing documents.

@@ -6,7 +6,9 @@
 - Checked CelluRae Health LLC's official website. The homepage currently returns “Page not found,” so all CelluRae services remain founder-provided pending verification.
 - Verified recommended NAICS and PSC titles against authoritative Census Bureau and Acquisition.gov/GSA datasets.
 - Prepared complete source-backed drafts for SynthBridge and CelluRae, including services, opportunity targets, procurement keywords, classifications, limitations, and founder-confirmation items.
-- Preserved the prepared data in `docs/founder-test-organizations.json` and the readable review in `docs/TEST_ORGANIZATION_PROFILES.md`.
+- Preserved the permanent-profile import data in `docs/founder-organization-profiles.json` and the readable review in `docs/FOUNDER_ORGANIZATION_PROFILES.md`, separate from automated test fixtures.
+- Added editable registration fields for legal name, state registration, UBI, UEI, CAGE code, and SAM.gov status while preserving the EIN field and existing profile data.
+- Added organization-specific eligibility checklists and personalized grant, contract, and project search recommendations.
 - Added a business profile assistant review to company profiles.
 - Added persistent founder confirmations with owner/admin permission checks.
 - Added the organization's required niche to the deployed grant-matching analysis.
@@ -29,8 +31,8 @@ Grant matching now considers the company's required niche in addition to its exi
 
 ## Test results
 
-- Complete frontend suite: **8 tests passing across 2 files**.
-- Covered required identifier confirmations, organization-specific checklist items, malformed input rejection, complete-review state, reopened-review state, stale/unknown confirmations, and owner/admin permissions.
+- Complete frontend suite: **11 tests passing across 2 files**.
+- Covered required identifier confirmations, organization-specific checklist items, malformed input rejection, complete-review state, reopened-review state, stale/unknown confirmations, owner/admin permissions, registration-data preservation, blank identifiers, and separate eligibility guidance.
 - Preview build: **passing** after the changes.
 - Deployed grant matcher smoke test: **HTTP 200**. It scored zero opportunities because no companies existed at the time of that check.
 - Signed-in visual and end-to-end confirmation testing: **not completed**. Temporary test-user creation was declined, and no founder account is signed in.
