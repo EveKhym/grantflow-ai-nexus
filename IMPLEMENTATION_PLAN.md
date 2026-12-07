@@ -107,7 +107,7 @@ Fixes audit findings S1–S7. Small diff, large risk reduction.
 - **Deterministic eligibility checklist** per profile × opportunity (grants and contracts). AI runs only after it and never overrides a mandatory fail.
 - **Founder test profiles (§9.6),** built from verified facts only.
 
-## Phase 7 — Matching, daily briefings, autonomy [§9.5]
+## Phase 7 — Matching, daily briefings, autonomy [§9.5] ✅ done 2026-12-07 (AI rerank stage and briefing email are follow-ups: gateway key / B1)
 - Two-stage matching (deterministic pre-filter → AI rerank on the top N under a cost budget). Recommendation tiers: High priority / Good possibility / Long shot / Not eligible for grants; Go / Partner / Subcontract / Prepare / No-go for contracts.
 - Daily personalized briefing and a "ready to apply" list.
 - Job monitoring, retries, dead-letter, alerting, and cost controls (per-day AI and API budgets).

@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      daily_briefings: {
+        Row: { briefing_date: string; company_id: string; content: Json; created_at: string }
+        Insert: { briefing_date: string; company_id: string; content: Json; created_at?: string }
+        Update: { briefing_date?: string; company_id?: string; content?: Json; created_at?: string }
+        Relationships: []
+      }
+      job_runs: {
+        Row: { error: string | null; finished_at: string | null; id: string; job: string; started_at: string; stats: Json; status: string }
+        Insert: { error?: string | null; finished_at?: string | null; id?: string; job: string; started_at?: string; stats?: Json; status?: string }
+        Update: { error?: string | null; finished_at?: string | null; id?: string; job?: string; started_at?: string; stats?: Json; status?: string }
+        Relationships: []
+      }
+      profile_matches: {
+        Row: {
+          actions: Json; ai_review: Json | null; company_id: string; eligibility: string | null; first_matched_at: string
+          is_current: boolean; last_matched_at: string; opportunity_id: string; reasons: Json; score: number; status: string; tier: string
+        }
+        Insert: {
+          actions?: Json; ai_review?: Json | null; company_id: string; eligibility?: string | null; first_matched_at?: string
+          is_current?: boolean; last_matched_at?: string; opportunity_id: string; reasons?: Json; score: number; status?: string; tier: string
+        }
+        Update: {
+          actions?: Json; ai_review?: Json | null; company_id?: string; eligibility?: string | null; first_matched_at?: string
+          is_current?: boolean; last_matched_at?: string; opportunity_id?: string; reasons?: Json; score?: number; status?: string; tier?: string
+        }
+        Relationships: []
+      }
       ai_usage_events: {
         Row: { company_id: string | null; created_at: string; feature: string; id: string; units: number; user_id: string | null }
         Insert: { company_id?: string | null; created_at?: string; feature: string; id?: string; units?: number; user_id?: string | null }
@@ -897,6 +924,8 @@ export type Database = {
         }[]
       }
       get_funding_opportunity: { Args: { _id: string }; Returns: Json }
+      job_health: { Args: never; Returns: Json }
+      match_opportunities: { Args: { _company_id: string; _kinds?: string[]; _limit?: number }; Returns: Json }
       my_access: {
         Args: never
         Returns: {
@@ -908,6 +937,7 @@ export type Database = {
         }[]
       }
       recommend_classification_codes: { Args: { _description: string; _limit?: number }; Returns: Json }
+      refresh_my_matches: { Args: { _company_id: string }; Returns: Json }
       resolve_zip: { Args: { _zip: string }; Returns: Json }
       search_funding_opportunities: {
         Args: {

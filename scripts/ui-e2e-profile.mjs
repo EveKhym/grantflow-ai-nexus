@@ -242,6 +242,44 @@ try {
   await page.getByRole("radio", { name: /An organization/ }).click();
   await page.getByTestId("reg-sam").waitFor();
 
+  // 8. Recommendations (Phase 7): saving the profile re-ranked this organization; the page shows the database's matches.
+  const refreshCall = rpcLog.find((r) => r.fn === "refresh_my_matches");
+  check("Saving the profile refreshes recommendations", !!refreshCall && !refreshCall.error, JSON.stringify(refreshCall));
+  const dbMatches = JSON.parse(psql(`SELECT coalesce(jsonb_agg(jsonb_build_object('id', m.opportunity_id, 'tier', m.tier, 'score', m.score, 'title', o.title) ORDER BY m.score DESC), '[]')
+    FROM public.profile_matches m JOIN public.funding_opportunities o ON o.id = m.opportunity_id
+   WHERE m.company_id = '${COMPANY_ID}' AND m.is_current AND m.status <> 'dismissed'`));
+  await page.goto(`${BASE}/recommendations`);
+  await page.getByTestId("match").first().waitFor({ timeout: 20000 });
+  const cards = page.getByTestId("match");
+  const shown = await cards.count();
+  check("Recommendations page lists the organization's current matches", shown === dbMatches.length && shown > 0, `${shown} shown, ${dbMatches.length} in database`);
+  const shownTiers = new Set(await cards.evaluateAll((els) => els.map((e) => e.getAttribute("data-tier"))));
+  check("Every card carries the tier the matcher assigned", [...shownTiers].every((t) => dbMatches.some((m) => m.tier === t)), [...shownTiers].join(", "));
+  const firstText = await cards.first().innerText();
+  check("Top card explains why it matched", /Matches your work|Related terms|NAICS/.test(firstText), firstText.split("\n").slice(0, 6).join(" | "));
+  const briefing = await page.getByTestId("briefing").innerText().catch(() => "");
+  check("Daily briefing renders with ready-to-apply, deadlines and registration gaps", /Ready to apply/i.test(briefing) && /Closing in the next 14 days/i.test(briefing) && /Registrations that would unlock/i.test(briefing),
+    briefing.split("\n").slice(0, 3).join(" | "));
+  const gapLinks = await page.getByTestId("briefing-gaps").locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  check("Registration links point to official .gov sites", gapLinks.every((h) => /^https:\/\/[^/]*\.gov(\/|$)/.test(h ?? "")), gapLinks.join(" "));
+  check("Page never promises an award", !/guarantee/i.test(await page.locator("main").innerText()) && /Funders decide eligibility and awards/.test(await page.locator("main").innerText()));
+  await page.screenshot({ path: `${OUT}/p05-recommendations.png` });
+
+  const firstTitle = await cards.first().locator("a").first().innerText();
+  const firstId = dbMatches.find((m) => m.title === firstTitle)?.id;
+  await cards.first().getByRole("button", { name: "Dismiss" }).click();
+  await page.waitForFunction((n) => document.querySelectorAll("[data-testid=match]").length === n, shown - 1);
+  check("Dismissing hides the card and is stored through RLS",
+    !!firstId && psql(`SELECT status FROM public.profile_matches WHERE company_id = '${COMPANY_ID}' AND opportunity_id = '${firstId}'`) === "dismissed", firstTitle.slice(0, 60));
+  await page.getByLabel("Show dismissed").click();
+  await page.waitForFunction((n) => document.querySelectorAll("[data-testid=match]").length === n, shown);
+  check("Dismissed matches can be shown again", true);
+  await page.getByRole("button", { name: "Refresh now" }).click();
+  await page.getByText(/refreshed less than 5 minutes ago/).waitFor();
+  check("Manual refresh is rate-limited (cost control)", true);
+  const scoreTamper = (() => { try { asUser(`UPDATE public.profile_matches SET score = 100 WHERE company_id = '${COMPANY_ID}'; SELECT 1;`); return "allowed"; } catch (e) { return pgError(e); } })();
+  check("Subscribers can't change their own scores", /permission denied/.test(scoreTamper), scoreTamper);
+
   check("No browser errors", errors.length === 0, errors.join(" | "));
 } catch (e) {
   check("Run completed", false, String(e.message ?? e).split("\n")[0]);

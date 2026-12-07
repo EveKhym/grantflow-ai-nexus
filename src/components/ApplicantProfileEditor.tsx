@@ -81,6 +81,9 @@ export function ApplicantProfileEditor({ companyId, kind: initialKind, website, 
     if (error) { toast.error(error.message.includes("row-level security") ? "Only organization admins can edit the funding profile." : error.message); return; }
     toast.success("Funding profile saved");
     setDirty(false);
+    // Re-rank this organization's recommendations with the new profile. Best effort: the daily job catches up if this
+    // is skipped (rate limit) or fails.
+    void supabase.rpc("refresh_my_matches", { _company_id: companyId }).then(({ error: e }) => { if (e) console.warn("refresh_my_matches", e.message); });
   };
 
   const changeKind = async (k: Kind) => {

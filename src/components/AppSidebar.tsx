@@ -17,6 +17,7 @@ const mainItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Companies", url: "/companies", icon: Building2 },
   { title: "Document Vault", url: "/vault", icon: FileLock2 },
+  { title: "Recommendations", url: "/recommendations", icon: Sparkles },
   { title: "Discover Funding", url: "/discover", icon: Compass },
   { title: "My Grants", url: "/grants", icon: Search },
   { title: "Pipeline", url: "/pipeline", icon: Workflow },

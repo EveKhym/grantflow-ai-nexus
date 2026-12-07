@@ -9,6 +9,7 @@ import { STAGE_LABELS, stageChip, tierChip } from "@/lib/statusStyles";
 import { format, parseISO } from "date-fns";
 import { ShieldAlert } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import { JobHealthCard } from "@/components/JobHealthCard";
 
 type Row = {
   id: string;
@@ -125,6 +126,8 @@ export default function AdminOrgs() {
           </Card>
         ))}
       </div>
+
+      <JobHealthCard />
 
       <Card className="border-hairline">
         <CardHeader className="flex flex-row items-center justify-between gap-3">

@@ -44,6 +44,7 @@ Enter secrets in **Lovable → Cloud → Secrets**, never in chat or in the repo
   Website findings from 2026-12-07:
   - **CelluRae Health's website (cellurae.com) returns "page not found" (HTTP 404)**. Please check it's published.
   - Sweet Home, Pathways and Quaint show their content only in a browser, so the assistant can't read their pages. Use "paste text" in the assistant instead. Making the sites server-rendered would also help search engines.
+  - Once registrations are confirmed, the **Recommendations** page fills its "Ready to apply" list. Today every match is "needs review" because UEI/SAM, Login.gov and WEBS statuses are unconfirmed; the daily briefing lists which registrations would unlock the most matches.
   - The UW promotional-products RFQQ is titled "Restricted Licensees", which suggests only UW trademark licensees may respond. Check the solicitation documents and whether SynthBridge holds that license before pursuing it.
 - [ ] **C2.** Brand assets for SYNARA AI: logo (SVG), colors if they differ from the current black/gold, and the support email address.
 - [ ] **C3.** Legal entity name and address for the Terms and Privacy pages. Your counsel should review the drafts engineering prepares.
