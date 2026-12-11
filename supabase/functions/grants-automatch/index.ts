@@ -1,8 +1,9 @@
+import { hasValidCronSecret, isPlatformAdmin, requireCompanyRole, requireUser } from "../_shared/auth.ts";
+import { errorResponse, HttpError, isUuid } from "../_shared/http.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { AI_MODEL, AI_URL, aiApiKey } from "../_shared/ai.ts";
 
-const AI_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const MODEL = "google/gemini-2.5-flash";
 
 const JOB = "grants-automatch";
 const LEASE_MINUTES = 10;
@@ -71,14 +72,30 @@ Deno.serve(async (req) => {
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-  const apiKey = Deno.env.get("LOVABLE_API_KEY");
-  if (!apiKey) return json({ error: "LOVABLE_API_KEY is not configured" }, 500);
+  const apiKey = aiApiKey();
+  if (!apiKey) return json({ error: "AI is not configured" }, 500);
 
   let onlyCompanyId: string | null = null;
   try {
     const body = await req.json();
     if (typeof body?.companyId === "string") onlyCompanyId = body.companyId;
   } catch { /* no body */ }
+
+  // Audit S3: scheduler (x-cron-secret) runs all companies; a signed-in user may
+  // only trigger a run for a company they administer (and that is paid up).
+  try {
+    if (!(await hasValidCronSecret(req))) {
+      const user = await requireUser(req);
+      if (!(await isPlatformAdmin(user.id))) {
+        if (!isUuid(onlyCompanyId)) throw new HttpError(400, "companyId must be a UUID");
+        await requireCompanyRole(onlyCompanyId, user.id, "admin");
+      } else if (onlyCompanyId !== null && !isUuid(onlyCompanyId)) {
+        throw new HttpError(400, "companyId must be a UUID");
+      }
+    }
+  } catch (e) {
+    return errorResponse(e);
+  }
 
   try {
     const { data: job } = await admin.from("sync_jobs").select("*").eq("job_name", JOB).maybeSingle();
@@ -162,7 +179,7 @@ Deno.serve(async (req) => {
           method: "POST",
           headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
-            model: MODEL,
+            model: AI_MODEL,
             messages: [
               { role: "system", content: SYSTEM_PROMPT },
               { role: "user", content: `<organization>\n${orgBlock}\n</organization>\n<grant_opportunity>\n${grantBlock}\n</grant_opportunity>` },

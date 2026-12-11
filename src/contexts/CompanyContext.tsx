@@ -19,6 +19,9 @@ export type Company = {
   funding_needs: string | null;
   focus_categories: string[] | null;
   niche: string | null;
+  auto_import_enabled: boolean;
+  auto_import_min_score: number;
+  profile_kind?: string;
   profile_data: unknown;
   created_at: string;
 };

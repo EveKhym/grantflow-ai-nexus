@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { PLANS_URL, planById } from "@/lib/plans";
+import { PlanLink } from "@/components/PlanLink";
 
 type Props = {
   title?: string;
@@ -13,8 +14,7 @@ type Props = {
 };
 
 /**
- * Upgrade / subscribe prompt. Always links out to the GoHighLevel-hosted
- * checkout — there is no in-app purchase flow.
+ * Upgrade / subscribe prompt. Links to the plans page, where Stripe checkout or a plan switch starts.
  */
 export function UpgradeCTA({
   title = "Need more room to grow?",
@@ -24,7 +24,7 @@ export function UpgradeCTA({
   className = "",
 }: Props) {
   const plan = planById(suggestPlan);
-  const href = plan?.checkoutUrl ?? PLANS_URL;
+  const href = PLANS_URL;
   const label = cta ?? (plan ? `Upgrade to ${plan.name}` : "See plans");
 
   return (
@@ -36,9 +36,9 @@ export function UpgradeCTA({
         <p className="mt-1 text-sm text-muted-foreground">{body}</p>
       </div>
       <Button asChild className="gradient-brand shrink-0 text-primary-foreground transition-opacity hover:opacity-90">
-        <a href={href} target="_blank" rel="noopener noreferrer">
+        <PlanLink href={href}>
           {label} <ArrowUpRight className="ml-1.5 h-4 w-4" />
-        </a>
+        </PlanLink>
       </Button>
     </Card>
   );

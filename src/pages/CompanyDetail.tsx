@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { safeExternalLink } from "@/lib/url";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useCompanies, type Company } from "@/contexts/CompanyContext";
@@ -12,6 +13,7 @@ import { DocumentVault } from "@/components/DocumentVault";
 import { CompanyTeam } from "@/components/CompanyTeam";
 import { CompanyGrantsList } from "@/components/CompanyGrantsList";
 import { AutoImportSettings } from "@/components/AutoImportSettings";
+import { ApplicantProfileEditor } from "@/components/ApplicantProfileEditor";
 import { BusinessProfileReview } from "@/components/BusinessProfileReview";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
@@ -71,7 +73,7 @@ export default function CompanyDetail() {
               <div>
                 <CardTitle className="font-serif text-3xl">{company.name}</CardTitle>
                 <div className="flex items-center gap-2 mt-2 flex-wrap">
-                  <Badge variant="outline" className="capitalize">{company.entity_type.replace("_", " ")}</Badge>
+                  {company.profile_kind === "individual" ? <Badge variant="outline">Individual</Badge> : <Badge variant="outline" className="capitalize">{company.entity_type.replace("_", " ")}</Badge>}
                   {company.ein && <Badge variant="secondary">EIN: {company.ein}</Badge>}
                   {(company.focus_categories ?? []).map((c) => <Badge key={c} className="bg-primary/10 text-primary border-primary/20">{c}</Badge>)}
                 </div>
@@ -101,9 +103,10 @@ export default function CompanyDetail() {
         </CardHeader>
       </Card>
 
-      <Tabs defaultValue="profile">
+      <Tabs defaultValue="funding">
         <TabsList>
-          <TabsTrigger value="profile">Profile</TabsTrigger>
+          <TabsTrigger value="funding">Funding profile</TabsTrigger>
+          <TabsTrigger value="profile">Contact &amp; mission</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="grants">Grants</TabsTrigger>
           <TabsTrigger value="team">Team</TabsTrigger>
@@ -135,10 +138,15 @@ export default function CompanyDetail() {
           />
           <AutoImportSettings
             companyId={company.id}
-            enabled={(company as any).auto_import_enabled ?? true}
-            minScore={(company as any).auto_import_min_score ?? 70}
+            enabled={company.auto_import_enabled ?? true}
+            minScore={company.auto_import_min_score ?? 70}
             onSaved={load}
           />
+        </TabsContent>
+
+        <TabsContent value="funding">
+          <ApplicantProfileEditor companyId={company.id} kind={company.profile_kind === "individual" ? "individual" : "organization"}
+            website={safeExternalLink(company.website ?? "") ?? null} onKindChange={refresh} />
         </TabsContent>
 
         <TabsContent value="documents"><DocumentVault companyId={company.id} /></TabsContent>
@@ -156,7 +164,7 @@ function Field({ label, value, link, className }: { label: string; value: string
     <div className={className}>
       <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="mt-1">
-        {value ? (link ? <a href={value} target="_blank" rel="noreferrer" className="text-primary hover:underline">{value}</a> : value) : <span className="text-muted-foreground italic">Not set</span>}
+        {value ? (link && safeExternalLink(value) ? <a href={safeExternalLink(value)!} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{value}</a> : value) : <span className="text-muted-foreground italic">Not set</span>}
       </div>
     </div>
   );

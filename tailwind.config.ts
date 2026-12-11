@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -12,11 +13,21 @@ export default {
     },
     extend: {
       fontFamily: {
-        serif: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
-        display: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        serif: ['"Playfair Display"', "Georgia", "serif"],
+        display: ['"Playfair Display"', "Georgia", "serif"],
         sans: ["Inter", "system-ui", "sans-serif"],
+        logo: ["Cinzel", '"Playfair Display"', "Georgia", "serif"],
       },
       colors: {
+        // Fixed brand colors (same in every theme) for marketing sections, logo and accents.
+        navy: { DEFAULT: "#0B1F3A", 900: "#071528", 800: "#0B1F3A", 700: "#12305A" },
+        royal: "#174A8B",
+        azure: "#3276B5",
+        sky: { DEFAULT: "#E8F2FC", 50: "#F5F9FE" },
+        champagne: { DEFAULT: "#C9AB75", light: "#E4D3AE", deep: "#8A6A2F" },
+        platinum: "#E5E4E2",
+        ivory: "#F8F5EF",
+        gold: "hsl(var(--gold))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -89,5 +100,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;

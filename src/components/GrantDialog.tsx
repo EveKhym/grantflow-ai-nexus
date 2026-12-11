@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { GrantRow } from "@/lib/db";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +24,7 @@ const schema = z.object({
   description: z.string().trim().max(3000).optional().or(z.literal("")),
 });
 
-export function GrantDialog({ open, onOpenChange, defaultCompanyId, onSaved, grant }: { open: boolean; onOpenChange: (b: boolean) => void; defaultCompanyId?: string; onSaved?: () => void; grant?: any }) {
+export function GrantDialog({ open, onOpenChange, defaultCompanyId, onSaved, grant }: { open: boolean; onOpenChange: (b: boolean) => void; defaultCompanyId?: string; onSaved?: () => void; grant?: GrantRow | null }) {
   const { user } = useAuth();
   const { companies } = useCompanies();
   const [busy, setBusy] = useState(false);
@@ -48,7 +49,7 @@ export function GrantDialog({ open, onOpenChange, defaultCompanyId, onSaved, gra
     e.preventDefault();
     if (!user || !companyId) { toast.error("Pick a company"); return; }
     const parsed = schema.safeParse(form);
-    if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
+    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     setBusy(true);
     const payload = {
       ...parsed.data,
@@ -59,8 +60,8 @@ export function GrantDialog({ open, onOpenChange, defaultCompanyId, onSaved, gra
       description: form.description || null,
     };
     let error;
-    if (grant) ({ error } = await supabase.from("grants").update(payload as any).eq("id", grant.id));
-    else ({ error } = await supabase.from("grants").insert({ ...payload, company_id: companyId, created_by: user.id } as any));
+    if (grant) ({ error } = await supabase.from("grants").update(payload).eq("id", grant.id));
+    else ({ error } = await supabase.from("grants").insert({ ...payload, name: payload.name, company_id: companyId, created_by: user.id }));
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success(grant ? "Grant updated" : "Grant added");

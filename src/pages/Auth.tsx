@@ -8,8 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { z } from "zod";
+import { BrandLogo } from "@/components/BrandLogo";
+import { BRAND } from "@/lib/brand";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Invalid email").max(255),
@@ -59,7 +61,7 @@ export default function Auth() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = loginSchema.safeParse(form);
-    if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
+    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     setBusy(true);
     try {
       const { error } = await withRetry(() => supabase.auth.signInWithPassword({
@@ -78,7 +80,7 @@ export default function Auth() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = signupSchema.safeParse(form);
-    if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
+    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     setBusy(true);
     try {
       const { error } = await withRetry(() => supabase.auth.signUp({
@@ -152,11 +154,8 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md space-y-8 animate-fade-in">
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center justify-center h-14 w-14 rounded-xl gradient-brand shadow-brand">
-            <ShieldCheck className="h-7 w-7 text-primary-foreground" />
-          </div>
-          <h1 className="font-serif text-4xl font-semibold gradient-text-brand">GrantFlow OS</h1>
-          <p className="text-sm text-muted-foreground">The premium operating system for grant management</p>
+          <BrandLogo tone="auto" variant="hero" className="justify-center text-left" />
+          <h1 className="sr-only">{BRAND.product}</h1>
         </div>
 
         <Card className="border-hairline shadow-elegant bg-card/80 backdrop-blur">
@@ -168,8 +167,8 @@ export default function Auth() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Email</Label>
-                  <Input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} required />
+                  <Label htmlFor="reset-email">Email</Label>
+                  <Input id="reset-email" type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} required />
                 </div>
               </CardContent>
               <CardFooter className="flex flex-col gap-2">
@@ -180,7 +179,7 @@ export default function Auth() {
               </CardFooter>
             </form>
           ) : (
-            <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
+            <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
               <CardHeader>
                 <TabsList className="grid grid-cols-2 w-full">
                   <TabsTrigger value="login">Sign in</TabsTrigger>
@@ -192,12 +191,12 @@ export default function Auth() {
                 <form onSubmit={handleLogin}>
                   <CardContent className="space-y-4">
                     <div className="space-y-2">
-                      <Label>Email</Label>
-                      <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required autoComplete="email" />
+                      <Label htmlFor="signin-email">Email</Label>
+                      <Input id="signin-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required autoComplete="email" />
                     </div>
                     <div className="space-y-2">
-                      <Label>Password</Label>
-                      <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required autoComplete="current-password" />
+                      <Label htmlFor="signin-password">Password</Label>
+                      <Input id="signin-password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required autoComplete="current-password" />
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <button type="button" onClick={() => setShowForgot(true)} className="text-xs text-primary hover:underline">
@@ -221,16 +220,16 @@ export default function Auth() {
                 <form onSubmit={handleSignup}>
                   <CardContent className="space-y-4">
                     <div className="space-y-2">
-                      <Label>Full name</Label>
-                      <Input value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} required />
+                      <Label htmlFor="signup-name">Full name</Label>
+                      <Input id="signup-name" value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} required />
                     </div>
                     <div className="space-y-2">
-                      <Label>Email</Label>
-                      <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required autoComplete="email" />
+                      <Label htmlFor="signup-email">Email</Label>
+                      <Input id="signup-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required autoComplete="email" />
                     </div>
                     <div className="space-y-2">
-                      <Label>Password</Label>
-                      <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required autoComplete="new-password" />
+                      <Label htmlFor="signup-password">Password</Label>
+                      <Input id="signup-password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required autoComplete="new-password" />
                       <p className="text-xs text-muted-foreground">Minimum 6 characters. Compromised passwords are blocked.</p>
                     </div>
                   </CardContent>

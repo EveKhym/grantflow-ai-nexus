@@ -8,6 +8,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { STAGE_LABELS, stageChip, tierChip } from "@/lib/statusStyles";
 import { format, parseISO } from "date-fns";
 import { ShieldAlert } from "lucide-react";
+import { BRAND } from "@/lib/brand";
+import { JobHealthCard } from "@/components/JobHealthCard";
 
 type Row = {
   id: string;
@@ -45,13 +47,13 @@ export default function AdminOrgs() {
       const matches = matchesRes.data ?? [];
       const profiles = profilesRes.data ?? [];
 
-      const out: Row[] = (companiesRes.data ?? []).map((c: any) => {
-        const cg = grants.filter((g: any) => g.company_id === c.id);
+      const out: Row[] = (companiesRes.data ?? []).map((c) => {
+        const cg = grants.filter((g) => g.company_id === c.id);
         const stages: Record<string, number> = {};
-        cg.forEach((g: any) => { stages[g.stage] = (stages[g.stage] ?? 0) + 1; });
-        const cm = matches.filter((m: any) => m.company_id === c.id);
-        const profile = profiles.find((p: any) => p.id === c.owner_id);
-        const times = [c.updated_at, ...cg.map((g: any) => g.updated_at), ...cm.map((m: any) => m.created_at)]
+        cg.forEach((g) => { stages[g.stage] = (stages[g.stage] ?? 0) + 1; });
+        const cm = matches.filter((m) => m.company_id === c.id);
+        const profile = profiles.find((p) => p.id === c.owner_id);
+        const times = [c.updated_at, ...cg.map((g) => g.updated_at), ...cm.map((m) => m.created_at)]
           .filter(Boolean)
           .sort();
         return {
@@ -64,7 +66,7 @@ export default function AdminOrgs() {
           plan_tier: profile?.plan_tier ?? "none",
           subscription_status: profile?.subscription_status ?? "inactive",
           matched: cm.length || cg.length,
-          submitted: cg.filter((g: any) => ["submitted", "follow_up_needed", "approved", "rejected"].includes(g.stage)).length,
+          submitted: cg.filter((g) => ["submitted", "follow_up_needed", "approved", "rejected"].includes(g.stage)).length,
           stages,
           lastActivity: times.length ? times[times.length - 1] : null,
         };
@@ -89,7 +91,7 @@ export default function AdminOrgs() {
         <CardContent className="space-y-2 p-10 text-center">
           <ShieldAlert className="mx-auto h-8 w-8 text-muted-foreground" />
           <h1 className="font-serif text-xl">Internal access only</h1>
-          <p className="text-sm text-muted-foreground">This dashboard is restricted to the GrantFlow team.</p>
+          <p className="text-sm text-muted-foreground">This dashboard is restricted to the {BRAND.product} team.</p>
         </CardContent>
       </Card>
     );
@@ -124,6 +126,8 @@ export default function AdminOrgs() {
           </Card>
         ))}
       </div>
+
+      <JobHealthCard />
 
       <Card className="border-hairline">
         <CardHeader className="flex flex-row items-center justify-between gap-3">

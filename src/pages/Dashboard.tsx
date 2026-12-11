@@ -10,6 +10,7 @@ import { format, differenceInDays, parseISO } from "date-fns";
 import { UpgradeCTA } from "@/components/UpgradeCTA";
 import { useSubscription } from "@/hooks/useSubscription";
 import { PLAN_COMPANY_LIMIT, PlanId } from "@/lib/plans";
+import { BRAND } from "@/lib/brand";
 
 type Stats = {
   companies: number;
@@ -52,9 +53,9 @@ export default function Dashboard() {
         applied,
         approved,
         pending,
-        upcoming: (upcomingRes.data ?? []) as any,
+        upcoming: (upcomingRes.data ?? []).filter((g): g is Stats["upcoming"][number] => Boolean(g.deadline)),
         tasksDue: tasksRes.data?.length ?? 0,
-        activity: (activityRes.data ?? []) as any,
+        activity: activityRes.data ?? [],
       });
       setLoading(false);
     };
@@ -88,7 +89,7 @@ export default function Dashboard() {
           <div className="h-12 w-12 rounded-lg gradient-brand flex items-center justify-center mb-3 shadow-brand">
             <Sparkles className="h-6 w-6 text-primary-foreground" />
           </div>
-          <CardTitle className="font-serif text-2xl">Welcome to GrantFlow OS</CardTitle>
+          <CardTitle className="font-serif text-2xl">Welcome to {BRAND.shortName}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-muted-foreground">
@@ -150,14 +151,14 @@ export default function Dashboard() {
               <div className="space-y-2">
                 {stats!.upcoming.slice(0, 6).map((g) => {
                   const days = differenceInDays(parseISO(g.deadline), new Date());
-                  const tone = days <= 7 ? "destructive" : days <= 14 ? "default" : "secondary";
+                  const tone: "destructive" | "default" | "secondary" = days <= 7 ? "destructive" : days <= 14 ? "default" : "secondary";
                   return (
                     <Link key={g.id} to={`/grants/${g.id}`} className="flex items-center justify-between p-3 rounded-md border border-hairline hover:border-primary/40 hover:bg-muted/30 transition">
                       <div className="min-w-0">
                         <div className="font-medium truncate">{g.name}</div>
                         <div className="text-xs text-muted-foreground">{format(parseISO(g.deadline), "MMM d, yyyy")}</div>
                       </div>
-                      <Badge variant={tone as any}>{days === 0 ? "Today" : days < 0 ? "Overdue" : `${days}d`}</Badge>
+                      <Badge variant={tone}>{days === 0 ? "Today" : days < 0 ? "Overdue" : `${days}d`}</Badge>
                     </Link>
                   );
                 })}

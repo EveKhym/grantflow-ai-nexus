@@ -1,0 +1,107 @@
+{
+ "errorcode": 0,
+ "msg": "Webservice Succeeds",
+ "data": {
+  "searchParams": {
+   "resultType": "json",
+   "searchOnly": false,
+   "oppNum": "",
+   "cfda": "",
+   "sortBy": "",
+   "oppStatuses": "forecasted|posted",
+   "startRecordNum": 0,
+   "eligibilities": "",
+   "fundingInstruments": "",
+   "fundingCategories": "",
+   "agencies": "",
+   "rows": 5000,
+   "keyword": "",
+   "keywordEncoded": false
+  },
+  "hitCount": 3,
+  "startRecord": 0,
+  "oppHits": [
+   {
+    "id": "356893",
+    "number": "PAR-25-144",
+    "title": "Dissemination and Implementation Research in Health (R01 Clinical Trial Optional)",
+    "agencyCode": "HHS-NIH11",
+    "agency": "National Institutes of Health",
+    "openDate": "10/29/2024",
+    "closeDate": "01/07/2028",
+    "oppStatus": "posted",
+    "docType": "synopsis",
+    "cfdaList": [
+     "93.279",
+     "93.242",
+     "93.273",
+     "93.866",
+     "93.847",
+     "93.307",
+     "93.172",
+     "93.846",
+     "93.399",
+     "93.853",
+     "93.837",
+     "93.361",
+     "93.867",
+     "93.855",
+     "93.213",
+     "93.121",
+     "93.865",
+     "93.113",
+     "93.839",
+     "93.840",
+     "93.233",
+     "93.838",
+     "93.310"
+    ]
+   },
+   {
+    "id": "356920",
+    "number": "PAR-25-143",
+    "title": "Dissemination and Implementation Research in Health (R21 Clinical Trial Optional)",
+    "agencyCode": "HHS-NIH11",
+    "agency": "National Institutes of Health",
+    "openDate": "10/31/2024",
+    "closeDate": "01/07/2028",
+    "oppStatus": "posted",
+    "docType": "synopsis",
+    "cfdaList": [
+     "93.279",
+     "93.242",
+     "93.273",
+     "93.989",
+     "93.307",
+     "93.172",
+     "93.866",
+     "93.399",
+     "93.846",
+     "93.361",
+     "93.173",
+     "93.121",
+     "93.113",
+     "93.855",
+     "93.865",
+     "93.213",
+     "93.853",
+     "93.310"
+    ]
+   },
+   {
+    "id": "355824",
+    "number": "MP-CPI-25-001",
+    "title": "Making America Healthy Again by Addressing Dementia Disparities",
+    "agencyCode": "HHS-OPHS",
+    "agency": "Office of the Assistant Secretary for Health",
+    "openDate": "08/01/2024",
+    "closeDate": "",
+    "oppStatus": "forecasted",
+    "docType": "forecast",
+    "cfdaList": [
+     "93.137"
+    ]
+   }
+  ]
+ }
+}

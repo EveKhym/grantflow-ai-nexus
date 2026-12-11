@@ -1,323 +1,434 @@
 import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useAuth } from "@/contexts/AuthContext";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { tierChip } from "@/lib/statusStyles";
-import { PLANS, PLANS_URL } from "@/lib/plans";
+import { PLANS, ENTERPRISE } from "@/lib/plans";
+import { BRAND } from "@/lib/brand";
+import { LANDING_MEDIA } from "@/lib/landingMedia";
+import { CheckoutButton } from "@/components/PlanLink";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
-  Search, FileLock2, Sparkles, KanbanSquare, Users, BellRing, Check, ArrowRight,
-  ShieldCheck, Building2, Mail, ArrowUpRight,
+  Search, FileLock2, Sparkles, BellRing, Check, ArrowRight, ShieldCheck, Mail, Layers, FileDown,
+  Building2, Calculator, ListChecks, Compass, UserRound, Store, HeartHandshake, Briefcase, Landmark, FileInput,
 } from "lucide-react";
 
-const features = [
-  { icon: Search, title: "Live grant discovery", body: "Daily Grants.gov ingestion with AI-structured funders, deadlines, and award ranges." },
-  { icon: Sparkles, title: "AI fit scoring", body: "Every opportunity scored against your real company profile, with a plain-language reason." },
-  { icon: FileLock2, title: "Secure document vault", body: "Category-based storage with per-role access levels and document locking." },
-  { icon: KanbanSquare, title: "Pipeline tracker", body: "Ten stages from discovery to approval, with an enforced approval gate before submission." },
-  { icon: Users, title: "Roles & team tasks", body: "Owner, Admin, Grant Manager, Writer, Reviewer, Viewer — permissions enforced server-side." },
-  { icon: BellRing, title: "Deadline alerts", body: "Automated email reminders at 14, 7, 2, and 0 days for grants and tasks." },
+/** Benefits shown on the navy band: only what the product does today. */
+const benefits = [
+  { icon: Compass, title: "Personalized recommendations", body: "Opportunities ranked for each organization's profile, location and capabilities, with the reasons spelled out." },
+  { icon: Search, title: "Grant and contract discovery", body: "Grants, government contracts and other funding in one search, each linked to the official listing." },
+  { icon: ShieldCheck, title: "Eligibility assessment", body: "Applicant type, location, registrations and deadlines checked against the published requirements." },
+  { icon: Sparkles, title: "AI-assisted application preparation", body: "Drafts built only from your confirmed profile and the documents you choose. Missing facts are flagged, never invented." },
+  { icon: FileLock2, title: "Secure, reusable document vaults", body: "Registrations, financials and certificates stored per organization, with role-based access enforced on the server." },
+  { icon: Building2, title: "Business profile intelligence", body: "Start a profile from your website, with suggested industry and NAICS codes for you to confirm." },
+  { icon: Calculator, title: "Budget and compliance preparation", body: "Compliance checklists, budgets or pricing, and indirect costs at your own rate." },
+  { icon: FileDown, title: "Professional exports and tracking", body: "Word, PDF and ZIP packages, daily briefings, and every application tracked to its outcome." },
 ];
 
 const steps = [
-  { n: "01", title: "Build your profile", body: "Add your organization details, mission, budget, and eligibility once. Upload core documents to the vault." },
-  { n: "02", title: "Get matched daily", body: "GrantFlow ingests live federal opportunities, structures them with AI, and scores each one against your profile." },
-  { n: "03", title: "Draft and assign", body: "Generate proposal sections with AI, assign writers and reviewers, and track every task with due dates." },
-  { n: "04", title: "Review, submit, win", body: "A human approval gate keeps unreviewed applications from going out. Track outcomes through award." },
+  { n: "1", title: "Build your profile", body: "Add each organization once, or start from its website. You confirm every fact." },
+  { n: "2", title: "Discover and evaluate", body: "See ranked opportunities, which requirements you meet and what is still outstanding." },
+  { n: "3", title: "Prepare", body: "Work through the checklist, draft answers with AI and build the budget or pricing." },
+  { n: "4", title: "Approve and pursue", body: "Approve the package, submit through the official channel and track the outcome." },
 ];
 
-const testimonials = [
-  {
-    quote:
-      "We were checking Grants.gov maybe once a month and missing things. Now the matches come to me with a short reason why they fit our agency, so I can tell in about a minute whether it's worth the paperwork. We submitted two applications last quarter instead of zero.",
-    name: "Dana R.",
-    role: "Owner",
-    org: "home care agency, Ohio",
-    detail: "9 caregivers • referred by her billing consultant",
-  },
-  {
-    quote:
-      "The vault is what sold my board. Our 501(c)(3) letter, audits, and budget are all in one place with the right people locked out, so when a deadline hits I'm not emailing three people for attachments. The AI draft gets us maybe 60% of the way and I edit from there — which is honestly all I wanted.",
-    name: "Marcus T.",
-    role: "Executive Director",
-    org: "youth services nonprofit",
-    detail: "4 staff, 2 volunteers • found us through a peer nonprofit",
-  },
-  {
-    quote:
-      "Workforce and apprenticeship funding is our whole growth plan, and I used to track it in a spreadsheet nobody updated. The pipeline plus the review step before anything gets submitted means my recruiter can draft but can't send. That alone was worth switching.",
-    name: "Priya N.",
-    role: "Managing Partner",
-    org: "healthcare staffing firm",
-    detail: "Referred by a client's HR director",
-  },
+/** Funding types and the honest state of their source coverage (see the in-app coverage page for details). */
+const coverage = [
+  { icon: Landmark, title: "Federal grants", body: "Nationwide federal grant listings from Grants.gov, refreshed automatically.", status: "Available" },
+  { icon: Briefcase, title: "State and local contracts", body: "Public solicitations from Washington State's procurement system and selected local agencies. More states are being added.", status: "Available, growing" },
+  { icon: Store, title: "State grants", body: "State grant programs, starting with the California Grants Portal.", status: "Available, growing" },
+  { icon: Building2, title: "Federal contracts", body: "Federal procurement opportunities through the official SAM.gov API.", status: "Activation pending" },
+  { icon: HeartHandshake, title: "Corporate and foundation funding", body: "A curated set of verified corporate and foundation programs, each linked to the funder's own page.", status: "Available, growing" },
+  { icon: UserRound, title: "Small business, nonprofit and individual funding", body: "Opportunities filtered by applicant type, so each organization sees what it may apply for.", status: "Available" },
+  { icon: FileInput, title: "Your own opportunities", body: "Import any opportunity by link, document, pasted text or forwarded notice. It stays private to your organization.", status: "Available" },
 ];
 
-const stats = [
-  { value: "2,000+", label: "Federal opportunities tracked" },
-  { value: "Daily", label: "Grants.gov sync" },
-  { value: "6", label: "Team roles with granular access" },
-  { value: "4", label: "Automated deadline reminders" },
+const audiences = [
+  { icon: UserRound, title: "Individuals and entrepreneurs", body: "Find grants and programs open to individuals and solo founders, and prepare applications without starting from scratch." },
+  { icon: Store, title: "Small businesses", body: "Track grants and government contracts, the registrations they need, and the deadlines that matter." },
+  { icon: HeartHandshake, title: "Nonprofits", body: "Keep your mission, programs and documents in one place and reuse them across applications." },
+  { icon: Briefcase, title: "Grant writers, consultants and agencies", body: "Manage several client organizations, each with its own profile, vault, pipeline and team." },
 ];
 
+const faqs = [
+  { q: "Does SYNARA AI guarantee funding?", a: "No. Funders decide eligibility and awards. SYNARA AI helps you find opportunities, check published requirements and prepare a stronger application." },
+  { q: "Where do the opportunities come from?", a: "From official sources such as Grants.gov, state and local procurement systems and funders' own pages, plus anything you import yourself. Each listing links to its official source. Coverage is shown in the app and grows over time; it is not yet nationwide for state and local opportunities, and federal contracts from SAM.gov are being activated." },
+  { q: "How does the AI use my documents?", a: "AI drafting uses only your confirmed organization profile and the vault documents you choose for that task. Facts it can't find are marked as missing for you to fill in. Your documents stay private to your organization." },
+  { q: "Do you submit applications for me?", a: "No. You review and approve every package, then submit through the funder's official channel. SYNARA AI shows you that channel and tracks the outcome." },
+  { q: "Can I manage more than one organization?", a: "Yes. Team Plus includes up to 3 organizations and Agency up to 10, each with its own profile, vault, recommendations and pipeline. For more, contact us about Enterprise." },
+  { q: "Can I change or cancel my plan?", a: "Yes. Upgrade, downgrade or cancel at any time from Settings → Subscription. Payments are processed securely by Stripe." },
+];
 
+const navLink = "hidden rounded-md px-3 py-2 text-sm font-medium text-navy/80 hover:text-royal md:block";
+
+function Shot({ src, alt, className }: { src?: string; alt: string; className?: string }) {
+  if (!src) return null;
+  return (
+    <figure className={className}>
+      <div className="overflow-hidden rounded-xl border border-navy/10 bg-white shadow-[0_30px_60px_-30px_rgba(11,31,58,0.45)]">
+        <div className="flex items-center gap-1.5 border-b border-navy/10 bg-sky-50 px-3 py-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-navy/15" /><span className="h-2.5 w-2.5 rounded-full bg-navy/15" /><span className="h-2.5 w-2.5 rounded-full bg-champagne/70" />
+        </div>
+        <img src={src} alt={alt} loading="lazy" decoding="async" className="block h-auto w-full" />
+      </div>
+      <figcaption className="mt-2 text-center text-xs text-navy/70">Product screen with sample data</figcaption>
+    </figure>
+  );
+}
+
+function Photo({ src, alt, className }: { src?: string; alt: string; className?: string }) {
+  if (!src) return null;
+  return (
+    <img src={src} alt={alt} loading="lazy" decoding="async"
+      className={`h-full w-full rounded-2xl object-cover shadow-[0_24px_48px_-28px_rgba(11,31,58,0.5)] ${className ?? ""}`} />
+  );
+}
 
 export default function Landing() {
   const { user, loading } = useAuth();
   if (!loading && user) return <Navigate to="/dashboard" replace />;
+  const m = LANDING_MEDIA;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-6">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="gradient-brand flex h-8 w-8 items-center justify-center rounded-lg">
-              <ShieldCheck className="h-4.5 w-4.5 text-primary-foreground" />
-            </span>
-            <span className="font-display text-lg tracking-tight">GrantFlow OS</span>
+    <div className="min-h-screen bg-white text-navy">
+      {/* Navigation: white, official logo, navy text, blue call to action */}
+      <header className="sticky top-0 z-40 border-b border-navy/10 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-6">
+          <Link to="/" className="shrink-0" aria-label={`${BRAND.product} home`}>
+            <BrandLogo tone="light" variant="compact" className="sm:hidden" />
+            <BrandLogo tone="light" variant="full" className="hidden sm:inline-flex" />
           </Link>
           <nav className="flex items-center gap-1 sm:gap-2">
-            <a href="#how-it-works" className="hidden rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground md:block">How it works</a>
-            <a href="#features" className="hidden rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground md:block">Features</a>
-            <a href="#pricing" className="hidden rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground sm:block">Pricing</a>
-            <ThemeToggle />
-            <Button asChild variant="ghost" size="sm"><Link to="/auth">Sign in</Link></Button>
-            <Button asChild size="sm" className="gradient-brand text-primary-foreground shadow-brand transition-opacity hover:opacity-90">
-              <a href="#pricing">See plans</a>
+            <a href="#how-it-works" className={navLink}>How it works</a>
+            <a href="#opportunities" className={navLink}>Opportunities</a>
+            <a href="#pricing" className={navLink}>Pricing</a>
+            <Button asChild variant="ghost" size="sm" className="text-navy hover:bg-sky hover:text-royal"><Link to="/auth">Sign in</Link></Button>
+            <Button asChild size="sm" className="bg-royal text-white shadow-brand hover:bg-azure">
+              <a href="#pricing">Get started</a>
             </Button>
           </nav>
         </div>
       </header>
 
       <main>
-        {/* Hero */}
-        <section className="mx-auto max-w-6xl px-5 py-20 text-center sm:px-6 sm:py-28">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
-            Live Grants.gov ingestion · AI matching · Human approval gates
-          </span>
-          <h1 className="font-display mx-auto mt-6 max-w-4xl text-4xl leading-[1.1] sm:text-5xl lg:text-6xl">
-            Find the right grants.<br />
-            <span className="gradient-text-brand">Win more funding.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            GrantFlow OS is the operating system for nonprofits, founders, and grant consultants —
-            AI-matched discovery, a secure document vault, proposal drafting, team tasks, and a pipeline
-            that tracks every application from lead to award.
-          </p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg" className="gradient-brand w-full text-primary-foreground shadow-brand transition-opacity hover:opacity-90 sm:w-auto">
-              <a href="#pricing">See plans &amp; get started <ArrowRight className="ml-2 h-4 w-4" /></a>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto"><a href="#how-it-works">See how it works</a></Button>
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">Paid plans from $29/month · Cancel anytime · No free tier</p>
-
-          <div className="mt-16 grid grid-cols-2 gap-4 border-t border-border/70 pt-10 lg:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <div className="font-display text-2xl text-primary sm:text-3xl">{s.value}</div>
-                <div className="mt-1 text-xs text-muted-foreground sm:text-sm">{s.label}</div>
+        {/* Hero: white-to-sky gradient */}
+        <section className="relative overflow-hidden bg-gradient-to-b from-white via-sky-50 to-sky">
+          <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-azure/10 blur-3xl" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.05fr_1fr]">
+            <div className="text-center lg:text-left">
+              <span className="inline-flex items-center gap-2 rounded-full border border-champagne/60 bg-white px-3 py-1 text-xs font-medium text-navy/80">
+                <Sparkles className="h-3.5 w-3.5 text-champagne-deep" /> Funding intelligence and application preparation
+              </span>
+              <h1 className="mt-6 font-display text-4xl leading-[1.08] text-navy sm:text-5xl lg:text-[3.6rem]">
+                Intelligent Funding.<br />
+                <span className="text-royal">Limitless Possibilities.</span>
+              </h1>
+              <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-navy/75 sm:text-lg lg:mx-0">{BRAND.description}</p>
+              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+                <Button asChild size="lg" className="w-full bg-royal text-white shadow-brand hover:bg-azure sm:w-auto">
+                  <a href="#opportunities">Explore opportunities <ArrowRight className="ml-2 h-4 w-4" /></a>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="w-full border-royal/40 bg-white text-royal hover:bg-sky hover:text-royal sm:w-auto">
+                  <a href="#pricing">Get started</a>
+                </Button>
+                <a href="#how-it-works" className="text-sm font-medium text-navy/70 underline-offset-4 hover:text-royal hover:underline">See how it works</a>
               </div>
-            ))}
+              <p className="mt-5 text-xs text-navy/70">Plans from $33/month · Cancel anytime · Grants, contracts and more</p>
+            </div>
+            <Shot src={m.heroScreenshot} alt="The SYNARA AI application workspace: readiness, compliance checklist and approval for one opportunity" />
+          </div>
+          <p className="relative mx-auto max-w-3xl px-5 pb-10 text-center text-xs leading-relaxed text-navy/70">
+            {BRAND.product} does not guarantee awards or contracts, and funders decide eligibility. Source coverage is listed in the app and grows over time;
+            it is not yet nationwide for state and local opportunities.
+          </p>
+        </section>
+
+        {/* Platform benefits: deep navy, white text, gold icons */}
+        <section id="features" className="bg-navy py-20 text-white sm:py-24">
+          <div className="mx-auto max-w-6xl px-5 sm:px-6">
+            <div className="text-center">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-champagne">More than a grant search</p>
+              <h2 className="mt-3 font-display text-3xl text-white sm:text-4xl">One platform for the whole funding lifecycle</h2>
+              <p className="mx-auto mt-3 max-w-2xl text-white/75">
+                From finding the right opportunity to an approved, ready-to-submit application, for every organization you manage.
+              </p>
+            </div>
+            <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {benefits.map((f) => (
+                <div key={f.title}>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-champagne/40 bg-white/5">
+                    <f.icon className="h-5 w-5 text-champagne" />
+                  </span>
+                  <h3 className="mt-4 text-base font-semibold text-white">{f.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-white/70">{f.body}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* How it works */}
-        <section id="how-it-works" className="border-t border-border/70 bg-card/30 py-20 sm:py-24">
+        {/* How it works: white, connected steps */}
+        <section id="how-it-works" className="bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
             <div className="text-center">
-              <h2 className="font-display text-3xl sm:text-4xl">How GrantFlow works</h2>
-              <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-                Four steps from a blank profile to a submitted, reviewed application.
-              </p>
+              <h2 className="font-display text-3xl text-navy sm:text-4xl">How {BRAND.product} works</h2>
+              <p className="mx-auto mt-3 max-w-2xl text-navy/70">Four steps from a blank profile to a reviewed application.</p>
             </div>
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="relative mt-14 grid gap-10 md:grid-cols-4 md:gap-6">
+              <span aria-hidden className="absolute left-[12.5%] right-[12.5%] top-6 hidden h-px bg-gradient-to-r from-royal/30 via-champagne to-royal/30 md:block" />
               {steps.map((s) => (
-                <Card key={s.n} className="hover-lift border-border/70 bg-card p-6">
-                  <span className="font-display text-sm text-primary">{s.n}</span>
-                  <h3 className="font-display mt-3 text-lg">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+                <li key={s.n} className="relative text-center">
+                  <span className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-champagne bg-white font-display text-lg text-royal">{s.n}</span>
+                  <h3 className="mt-5 text-base font-semibold text-navy">{s.title}</h3>
+                  <p className="mx-auto mt-2 max-w-[16rem] text-sm leading-relaxed text-navy/70">{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Funding opportunities: soft sky */}
+        <section id="opportunities" className="bg-sky py-20 sm:py-24">
+          <div className="mx-auto max-w-6xl px-5 sm:px-6">
+            <div className="grid items-end gap-6 lg:grid-cols-[1.2fr_1fr]">
+              <div>
+                <h2 className="font-display text-3xl text-navy sm:text-4xl">Grants, contracts and more, in one place</h2>
+                <p className="mt-3 max-w-2xl text-navy/70">
+                  Every listing links to its official source, so you apply directly with the funder. Here is what is connected today.
+                </p>
+              </div>
+              <p className="text-sm text-navy/70 lg:text-right">Awards of every size, from small grants to large contracts, where the source publishes them.</p>
+            </div>
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {coverage.map((c) => (
+                <Card key={c.title} className="flex flex-col border-royal/10 bg-white p-6 shadow-card">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky"><c.icon className="h-5 w-5 text-royal" /></span>
+                    <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${c.status === "Activation pending" ? "bg-champagne/20 text-[#6B5225]" : "bg-royal/10 text-royal"}`}>{c.status}</span>
+                  </div>
+                  <h3 className="mt-4 text-base font-semibold text-navy">{c.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-navy/70">{c.body}</p>
                 </Card>
               ))}
+              <Card className="flex flex-col justify-center border-0 bg-royal p-6 text-white">
+                <h3 className="font-display text-xl text-white">See what fits you</h3>
+                <p className="mt-2 text-sm text-white/80">Create your organization profile and get ranked recommendations with eligibility checks.</p>
+                <Button asChild className="mt-5 self-start bg-white text-royal hover:bg-sky"><a href="#pricing">Get started <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
+              </Card>
             </div>
           </div>
         </section>
 
-        {/* Features */}
-        <section id="features" className="mx-auto max-w-6xl px-5 py-20 sm:px-6 sm:py-24">
-          <div className="text-center">
-            <h2 className="font-display text-3xl sm:text-4xl">Everything a grant team needs</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-              Purpose-built for the full lifecycle — not a spreadsheet with extra steps.
-            </p>
-          </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((f) => (
-              <Card key={f.title} className="hover-lift border-border/70 bg-card p-6">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                  <f.icon className="h-5 w-5 text-primary" />
-                </span>
-                <h3 className="font-display mt-4 text-lg">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
-              </Card>
-            ))}
+        {/* AI-powered application preparation: white with product screens */}
+        <section className="bg-white py-20 sm:py-24">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-6 lg:grid-cols-2">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-champagne-deep">Application preparation</p>
+              <h2 className="mt-3 font-display text-3xl text-navy sm:text-4xl">Prepare stronger applications, faster</h2>
+              <p className="mt-4 text-navy/70">
+                {BRAND.product} reads the official requirements, builds your checklist and drafts answers from what you have confirmed. You stay in control of every word.
+              </p>
+              <ul className="mt-6 space-y-3 text-sm text-navy/80">
+                {[
+                  "Application questions found in the official documents, with word and character limits",
+                  "AI drafts that use only your profile and the documents you select, with missing facts flagged",
+                  "Compliance matrix, supporting-document checklist, budget and indirect costs",
+                  "Your team approves before anything is marked submitted; any later edit withdraws approval",
+                  "Word, PDF, Markdown, CSV and ZIP packages; unapproved drafts are clearly marked DRAFT",
+                ].map((t) => (
+                  <li key={t} className="flex gap-3"><ListChecks className="mt-0.5 h-4 w-4 shrink-0 text-royal" /><span>{t}</span></li>
+                ))}
+              </ul>
+            </div>
+            <Shot src={m.prepScreenshot} alt="Proposal questions with word limits and AI drafting in the SYNARA AI workspace" />
           </div>
         </section>
 
-        {/* Social proof */}
-        <section className="border-y border-border/70 bg-card/30 py-20 sm:py-24">
+        {/* Who we serve: ivory */}
+        <section className="bg-ivory py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
             <div className="text-center">
-              <h2 className="font-display text-3xl sm:text-4xl">What early customers say</h2>
-              <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-                A handful of small teams — home care, nonprofit, and staffing — have been running their
-                grant work in GrantFlow. Most of them found us through a referral from another operator.
-              </p>
+              <h2 className="font-display text-3xl text-navy sm:text-4xl">Built for everyone who pursues funding</h2>
+              <p className="mx-auto mt-3 max-w-2xl text-navy/70">Not only nonprofits and grant writers: individuals, businesses and the professionals who support them.</p>
             </div>
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {testimonials.map((t) => (
-                <Card key={t.name} className="flex flex-col border-border/80 bg-card/60 p-6 text-left">
-                  <Building2 className="h-5 w-5 text-muted-foreground" />
-                  <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-foreground/90">
-                    “{t.quote}”
-                  </blockquote>
-                  <div className="mt-6 border-t border-border/70 pt-4">
-                    <p className="text-sm font-medium">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.role}, {t.org}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{t.detail}</p>
-                  </div>
+            {m.photos.length > 0 && (
+              <div className="mt-10 grid gap-5 sm:grid-cols-3">
+                {m.photos.slice(0, 3).map((p) => <div key={p.src} className="aspect-[4/3]"><Photo src={p.src} alt={p.alt} /></div>)}
+              </div>
+            )}
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {audiences.map((a) => (
+                <Card key={a.title} className="border-navy/10 bg-white p-6">
+                  <a.icon className="h-6 w-6 text-champagne-deep" />
+                  <h3 className="mt-4 text-base font-semibold text-navy">{a.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-navy/70">{a.body}</p>
                 </Card>
               ))}
             </div>
-            <p className="mt-8 text-center text-xs text-muted-foreground">
-              Quotes shared with permission from customers in our early-access group. Some organization
-              names are shortened at their request.
-            </p>
           </div>
         </section>
 
+        {/* Multi-organization management: royal blue */}
+        <section className="bg-gradient-to-br from-royal to-navy py-20 text-white sm:py-24">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-6 lg:grid-cols-2">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-champagne">Multi-organization management</p>
+              <h2 className="mt-3 font-display text-3xl text-white sm:text-4xl">Every organization, kept separate. All in one account.</h2>
+              <p className="mt-4 text-white/80">
+                Run your own businesses and nonprofit side by side, or manage clients as an agency. Each organization has its own profile,
+                document vault, recommendations, pipeline, team and daily briefing.
+              </p>
+              <ul className="mt-6 space-y-2 text-sm text-white/85">
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 text-champagne" /> Team Plus: up to 3 organizations</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 text-champagne" /> Agency: up to 10 organizations</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 text-champagne" /> Roles and permissions per organization</li>
+              </ul>
+            </div>
+            <div aria-hidden className="relative mx-auto w-full max-w-md">
+              {["Your consulting firm", "Your nonprofit", "A client business"].map((name, i) => (
+                <div key={name} className="relative rounded-xl border border-white/15 bg-white/10 p-5 backdrop-blur"
+                  style={{ marginLeft: `${i * 8}%`, marginTop: i ? "-0.75rem" : 0, zIndex: 3 - i }}>
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-2 font-semibold text-white"><Layers className="h-4 w-4 text-champagne" /> {name}</span>
+                    <span className="rounded-full bg-champagne/20 px-2 py-0.5 text-[11px] text-champagne">Separate</span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-white/80">
+                    {["Profile", "Vault", "Pipeline", "Team", "Briefing"].map((t) => <span key={t} className="rounded-md bg-white/10 px-2 py-1">{t}</span>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* Pricing */}
-        <section id="pricing" className="py-20 sm:py-24">
+        <section id="pricing" className="bg-gradient-to-b from-white to-sky-50 py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
             <div className="text-center">
-              <h2 className="font-display text-3xl sm:text-4xl">Simple, per-organization pricing</h2>
-              <p className="mt-3 text-muted-foreground">
-                Every plan is paid from day one — pick the tier that fits and your workspace activates as soon as checkout completes.
-              </p>
+              <h2 className="font-display text-3xl text-navy sm:text-4xl">Simple, transparent pricing</h2>
+              <p className="mt-3 text-navy/70">Monthly or annual billing (two months free). Change or cancel any time.</p>
             </div>
-
-            <div className="mt-12 grid gap-6 lg:grid-cols-3">
-              {PLANS.map((p) => (
-                <Card
-                  key={p.id}
-                  className={`hover-lift relative flex flex-col p-8 ${p.highlighted ? "border-primary shadow-brand lg:-mt-4" : "border-border/70"}`}
-                >
+            <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+              {PLANS.map((p, i) => (
+                <Card key={p.id}
+                  className={`relative flex flex-col p-7 ${p.highlighted ? "border-2 border-royal bg-white shadow-brand xl:-mt-4" : i % 2 ? "border-navy/10 bg-sky-50" : "border-navy/10 bg-white"}`}>
                   {p.highlighted && (
-                    <span className="gradient-brand absolute -top-3 left-8 rounded-full px-3 py-1 text-xs font-semibold text-primary-foreground">
-                      Most popular
-                    </span>
+                    <span className="absolute -top-3 left-7 rounded-full bg-champagne px-3 py-1 text-xs font-semibold text-navy">Most popular</span>
                   )}
-                  <span className={`self-start rounded-full border px-2.5 py-1 text-xs font-medium ${tierChip(p.id)}`}>
-                    {p.name}
-                  </span>
+                  <h3 className="text-lg font-semibold text-navy">{p.name}</h3>
+                  <p className="mt-1 text-sm text-navy/70">{p.tagline}</p>
                   <div className="mt-5 flex items-baseline gap-1">
-                    <span className="font-display text-4xl">{p.monthly}</span>
-                    <span className="text-sm text-muted-foreground">/month</span>
+                    <span className="font-display text-4xl text-navy">{p.monthly}</span>
+                    <span className="text-sm text-navy/70">/month</span>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">or {p.annual} billed annually</p>
-                  <p className="mt-2 text-sm text-muted-foreground">{p.tagline}</p>
-                  <ul className="mt-6 flex-1 space-y-3 text-sm">
+                  <p className="mt-1 text-xs text-navy/70">or {p.annual} billed annually</p>
+                  <ul className="mt-6 flex-1 space-y-2.5 text-sm">
                     {p.features.map((f) => (
-                      <li key={f} className="flex gap-2">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                        <span className="text-muted-foreground">{f}</span>
-                      </li>
+                      <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-royal" /><span className="text-navy/75">{f}</span></li>
                     ))}
                   </ul>
-                  <Button
-                    asChild
-                    className={`mt-8 ${p.highlighted ? "gradient-brand text-primary-foreground transition-opacity hover:opacity-90" : ""}`}
-                    variant={p.highlighted ? "default" : "outline"}
-                  >
-                    {/* TODO: GHL checkout URL — replace placeholder in src/lib/plans.ts */}
-                    <a href={p.checkoutUrl} target="_blank" rel="noopener noreferrer">
-                      Subscribe to {p.name} <ArrowUpRight className="ml-1.5 h-4 w-4" />
-                    </a>
-                  </Button>
+                  <CheckoutButton plan={p} highlighted={p.highlighted} className="mt-7" />
                 </Card>
               ))}
+              <Card className="relative flex flex-col border-navy/10 bg-navy p-7 text-white">
+                <h3 className="text-lg font-semibold text-white">{ENTERPRISE.name}</h3>
+                <p className="mt-1 text-sm text-white/70">{ENTERPRISE.tagline}</p>
+                <div className="mt-5"><span className="font-display text-2xl text-white">{ENTERPRISE.price}</span></div>
+                <ul className="mt-6 flex-1 space-y-2.5 text-sm">
+                  {ENTERPRISE.features.map((f) => (
+                    <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-champagne" /><span className="text-white/80">{f}</span></li>
+                  ))}
+                </ul>
+                {BRAND.salesEmail ? (
+                  <Button asChild className="mt-7 bg-champagne text-navy hover:bg-champagne-light">
+                    <a href={`mailto:${BRAND.salesEmail}?subject=${encodeURIComponent("SYNARA AI Enterprise")}`}><Mail className="mr-2 h-4 w-4" /> Contact us</a>
+                  </Button>
+                ) : (
+                  <p className="mt-7 text-sm text-white/70">Contact details are coming soon.</p>
+                )}
+              </Card>
             </div>
-            <p className="mt-8 text-center text-sm text-muted-foreground">
-              Checkout and subscription management are handled by our billing partner. After payment, sign in with the
-              same email and your workspace unlocks automatically.
+            <p className="mt-8 text-center text-sm text-navy/70">
+              Payments are processed securely by Stripe. Manage your card, invoices and cancellation from Settings → Subscription.
             </p>
           </div>
         </section>
 
-        {/* Final CTA */}
-        <section className="border-t border-border/70 bg-card/30 py-20">
+        {/* FAQ: soft blue */}
+        <section id="faq" className="bg-sky py-20 sm:py-24">
+          <div className="mx-auto max-w-3xl px-5 sm:px-6">
+            <h2 className="text-center font-display text-3xl text-navy sm:text-4xl">Frequently asked questions</h2>
+            <Accordion type="single" collapsible className="mt-10 rounded-2xl border border-royal/10 bg-white px-6">
+              {faqs.map((f, i) => (
+                <AccordionItem key={f.q} value={`q${i}`} className={i === faqs.length - 1 ? "border-b-0" : "border-navy/10"}>
+                  <AccordionTrigger className="text-left text-navy hover:text-royal hover:no-underline">{f.q}</AccordionTrigger>
+                  <AccordionContent className="text-navy/75">{f.a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+
+        {/* Final call to action: navy-to-blue with gold */}
+        <section className="relative overflow-hidden bg-gradient-to-r from-navy via-navy to-royal py-20">
+          <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-champagne to-transparent" />
           <div className="mx-auto max-w-3xl px-5 text-center sm:px-6">
-            <h2 className="font-display text-3xl sm:text-4xl">Ready to build a real grant pipeline?</h2>
-            <p className="mt-3 text-muted-foreground">Set up your organization profile in minutes and start getting matched.</p>
-            <Button asChild size="lg" className="gradient-brand mt-8 text-primary-foreground shadow-brand transition-opacity hover:opacity-90">
-              <a href="#pricing">Choose your plan <ArrowRight className="ml-2 h-4 w-4" /></a>
-            </Button>
+            <h2 className="font-display text-3xl text-white sm:text-4xl">Ready to pursue your next opportunity?</h2>
+            <p className="mt-3 text-white/80">Create your account, set up your organization profile and see which opportunities fit.</p>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button asChild size="lg" className="bg-champagne text-navy hover:bg-champagne-light">
+                <a href="#pricing">Get started <ArrowRight className="ml-2 h-4 w-4" /></a>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white">
+                <a href="#how-it-works">See how it works</a>
+              </Button>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border/70 bg-background">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-6 md:grid-cols-4">
+      {/* Footer: deep navy */}
+      <footer className="bg-navy-900 text-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="gradient-brand flex h-8 w-8 items-center justify-center rounded-lg">
-                <ShieldCheck className="h-4 w-4 text-primary-foreground" />
-              </span>
-              <span className="font-display text-base">GrantFlow OS</span>
-            </div>
-            <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              Grant discovery, drafting, and pipeline management for nonprofits, founders, and consultants.
-            </p>
+            <BrandLogo tone="dark" variant="full" />
+            <p className="mt-4 max-w-xs font-display text-sm italic text-white/80">{BRAND.tagline}</p>
+            <p className="mt-2 text-xs uppercase tracking-[0.25em] text-champagne">{BRAND.endorsement}</p>
           </div>
           <div>
-            <h3 className="font-display text-sm">Product</h3>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li><a href="#how-it-works" className="hover:text-foreground">How it works</a></li>
-              <li><a href="#features" className="hover:text-foreground">Features</a></li>
-              <li><a href="#pricing" className="hover:text-foreground">Pricing</a></li>
-              <li><a href={PLANS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Subscribe</a></li>
+            <h3 className="text-sm font-semibold text-white">Product</h3>
+            <ul className="mt-3 space-y-2 text-sm text-white/70">
+              <li><a href="#how-it-works" className="hover:text-white">How it works</a></li>
+              <li><a href="#opportunities" className="hover:text-white">Opportunities</a></li>
+              <li><a href="#pricing" className="hover:text-white">Pricing</a></li>
+              <li><a href="#faq" className="hover:text-white">FAQ</a></li>
             </ul>
           </div>
           <div>
-            <h3 className="font-display text-sm">Account</h3>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/auth" className="hover:text-foreground">Sign in</Link></li>
-              <li><Link to="/auth?mode=signup" className="hover:text-foreground">Create account</Link></li>
-              <li><Link to="/reset-password" className="hover:text-foreground">Reset password</Link></li>
+            <h3 className="text-sm font-semibold text-white">Account</h3>
+            <ul className="mt-3 space-y-2 text-sm text-white/70">
+              <li><Link to="/auth" className="hover:text-white">Sign in</Link></li>
+              <li><Link to="/auth?mode=signup" className="hover:text-white">Create account</Link></li>
+              <li><Link to="/reset-password" className="hover:text-white">Reset password</Link></li>
             </ul>
           </div>
           <div>
-            <h3 className="font-display text-sm">Company</h3>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li>
-                <a href="mailto:support@grantflowos.com" className="inline-flex items-center gap-2 hover:text-foreground">
-                  <Mail className="h-3.5 w-3.5" /> support@grantflowos.com
-                </a>
-              </li>
-              <li><Link to="/privacy" className="hover:text-foreground">Privacy policy</Link></li>
-              <li><Link to="/terms" className="hover:text-foreground">Terms of service</Link></li>
+            <h3 className="text-sm font-semibold text-white">Company</h3>
+            <ul className="mt-3 space-y-2 text-sm text-white/70">
+              {BRAND.supportEmail && (
+                <li><a href={`mailto:${BRAND.supportEmail}`} className="inline-flex items-center gap-2 hover:text-white"><Mail className="h-3.5 w-3.5" /> {BRAND.supportEmail}</a></li>
+              )}
+              <li><Link to="/privacy" className="hover:text-white">Privacy policy</Link></li>
+              <li><Link to="/terms" className="hover:text-white">Terms of service</Link></li>
             </ul>
           </div>
         </div>
-        <div className="border-t border-border/70">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:px-6">
-            <span>© {new Date().getFullYear()} GrantFlow OS. All rights reserved.</span>
+        <div className="border-t border-white/10">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-white/60 sm:flex-row sm:px-6">
+            <span>© {new Date().getFullYear()} {BRAND.product} · {BRAND.productLine} · {BRAND.endorsement}</span>
             <div className="flex items-center gap-4">
-              <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
-              <Link to="/terms" className="hover:text-foreground">Terms</Link>
-              <ThemeToggle />
+              <Link to="/privacy" className="hover:text-white">Privacy</Link>
+              <Link to="/terms" className="hover:text-white">Terms</Link>
             </div>
           </div>
         </div>

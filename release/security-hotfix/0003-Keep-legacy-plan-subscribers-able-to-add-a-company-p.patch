@@ -1,0 +1,98 @@
+From ec8fb165e8af640f498fb63f0bad83a3bb945119 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 21:45:38 +0000
+Subject: [PATCH 3/4] Keep legacy-plan subscribers able to add a company
+ profile
+
+The Phase 0 company limit mapped any plan_tier other than
+individual/team/agency to a limit of 0, so an active subscriber still on a
+plan name from the earlier billing provider could not add a profile. Treat
+an unrecognised tier on an active, trialing or past_due subscription as
+individual. Existing data is untouched; the test fails without the fix.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KJ67hpmKNVgKCm9kwS98b9
+---
+ ...51500_hotfix_legacy_tier_company_limit.sql | 34 +++++++++++++++++++
+ .../016_legacy_tier_company_limit.test.sql    | 28 +++++++++++++++
+ 2 files changed, 62 insertions(+)
+ create mode 100644 supabase/migrations/20261207251500_hotfix_legacy_tier_company_limit.sql
+ create mode 100644 supabase/tests/016_legacy_tier_company_limit.test.sql
+
+diff --git a/supabase/migrations/20261207251500_hotfix_legacy_tier_company_limit.sql b/supabase/migrations/20261207251500_hotfix_legacy_tier_company_limit.sql
+new file mode 100644
+index 0000000..89eeac1
+--- /dev/null
++++ b/supabase/migrations/20261207251500_hotfix_legacy_tier_company_limit.sql
+@@ -0,0 +1,34 @@
++-- Hotfix: subscribers whose plan_tier predates the individual/team/agency names
++-- (for example 'pro' from the earlier billing provider) and whose subscription is
++-- still active were given an organization limit of 0 by enforce_company_limit, so
++-- they could not add a company profile. Treat an unrecognised tier on an active,
++-- trialing or past_due subscription as 'individual' (1 profile), matching how the
++-- full release's effective_plan treats legacy tiers. No data is changed.
++--
++-- ROLLBACK: re-run the enforce_company_limit definition from
++-- 20261207120000_phase0_security_hardening.sql.
++CREATE OR REPLACE FUNCTION app_private.enforce_company_limit()
++RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
++DECLARE
++  _tier text;
++  _status text;
++  _limit int;
++  _count int;
++BEGIN
++  IF coalesce(auth.role(), '') NOT IN ('authenticated', 'anon') THEN RETURN NEW; END IF;
++  IF app_private.is_platform_admin(NEW.owner_id) THEN RETURN NEW; END IF;
++  SELECT plan_tier, subscription_status INTO _tier, _status FROM public.profiles WHERE id = NEW.owner_id;
++  IF coalesce(_tier, 'none') NOT IN ('individual', 'team', 'agency', 'none')
++     AND coalesce(_status, '') IN ('active', 'trialing', 'past_due') THEN
++    _tier := 'individual';
++  END IF;
++  _limit := CASE _tier WHEN 'individual' THEN 1 WHEN 'team' THEN 3 WHEN 'agency' THEN NULL ELSE 0 END;
++  IF _limit IS NULL THEN RETURN NEW; END IF;
++  SELECT count(*) INTO _count FROM public.companies WHERE owner_id = NEW.owner_id;
++  IF _count >= _limit THEN
++    RAISE EXCEPTION 'Your % plan allows % company profile(s). Upgrade to add more.', coalesce(_tier, 'current'), _limit
++      USING ERRCODE = 'P0001', HINT = 'plan_limit';
++  END IF;
++  RETURN NEW;
++END; $$;
++REVOKE ALL ON FUNCTION app_private.enforce_company_limit() FROM PUBLIC, anon, authenticated;
+diff --git a/supabase/tests/016_legacy_tier_company_limit.test.sql b/supabase/tests/016_legacy_tier_company_limit.test.sql
+new file mode 100644
+index 0000000..14aeb62
+--- /dev/null
++++ b/supabase/tests/016_legacy_tier_company_limit.test.sql
+@@ -0,0 +1,28 @@
++-- Hotfix: an active subscriber with a legacy plan name can add one company profile;
++-- a second is refused, and an inactive legacy subscriber gets none.
++BEGIN;
++INSERT INTO auth.users (id, email) VALUES ('00000000-0000-0000-0000-00000000e101', 'legacy-active@example.invalid'),
++  ('00000000-0000-0000-0000-00000000e102', 'legacy-inactive@example.invalid') ON CONFLICT DO NOTHING;
++INSERT INTO public.profiles (id, plan_tier, subscription_status) VALUES
++  ('00000000-0000-0000-0000-00000000e101', 'pro', 'active'),
++  ('00000000-0000-0000-0000-00000000e102', 'pro', 'canceled')
++  ON CONFLICT (id) DO UPDATE SET plan_tier = EXCLUDED.plan_tier, subscription_status = EXCLUDED.subscription_status;
++DO $$
++BEGIN
++  PERFORM set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000e101","role":"authenticated"}', true);
++  INSERT INTO public.companies (owner_id, name) VALUES ('00000000-0000-0000-0000-00000000e101', 'Legacy One');
++  BEGIN
++    INSERT INTO public.companies (owner_id, name) VALUES ('00000000-0000-0000-0000-00000000e101', 'Legacy Two');
++    RAISE EXCEPTION 'FAIL: legacy active subscriber exceeded 1 profile';
++  EXCEPTION WHEN OTHERS THEN
++    IF SQLERRM NOT LIKE '%allows 1 company%' THEN RAISE; END IF;
++  END;
++  PERFORM set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000e102","role":"authenticated"}', true);
++  BEGIN
++    INSERT INTO public.companies (owner_id, name) VALUES ('00000000-0000-0000-0000-00000000e102', 'Lapsed');
++    RAISE EXCEPTION 'FAIL: inactive legacy subscriber created a profile';
++  EXCEPTION WHEN OTHERS THEN
++    IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF;
++  END;
++END $$;
++ROLLBACK;
+-- 
+2.43.0
+

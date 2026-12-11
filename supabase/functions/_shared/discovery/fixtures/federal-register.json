@@ -1,0 +1,136 @@
+{
+ "description": "Documents matching '\"notice of funding opportunity\" | \"notice of funding availability\" | \"applications for new awards\"' and of type Notice",
+ "count": 5833,
+ "total_pages": 1167,
+ "next_page_url": "https://www.federalregister.gov/api/v1/documents?conditions%5Bterm%5D=%22notice+of+funding+opportunity%22+%7C+%22notice+of+funding+availability%22+%7C+%22applications+for+new+awards%22&conditions%5Btype%5D%5B%5D=NOTICE&fields%5B%5D=document_number&fields%5B%5D=title&fields%5B%5D=abstract&fields%5B%5D=html_url&fields%5B%5D=publication_date&fields%5B%5D=agencies&fields%5B%5D=dates&fields%5B%5D=comments_close_on&fields%5B%5D=type&fields%5B%5D=action&format=json&order=newest&page=2&per_page=5",
+ "results": [
+  {
+   "document_number": "2026-24541",
+   "title": "Notice of Financial Documentation Requirements for the HUD Unified Grant System (HUGS) Recipient Portal",
+   "abstract": "This Notice announces the creation and implementation of the HUD Unified Grant System (HUGS) Recipient Portal, part of a multi-phase initiative to modernize grants management, enhance oversight of Federal investments, and improve visibility into the usage of grant funds. This Notice explains the basis for HUD's financial documentation and submission requirements, details the specific requirements of the HUGS Recipient Portal, and identifies which programs and grant awards are subject to the HUGS Recipient Portal requirements.",
+   "html_url": "https://www.federalregister.gov/documents/2026/12/03/2026-24541/notice-of-financial-documentation-requirements-for-the-hud-unified-grant-system-hugs-recipient",
+   "publication_date": "2026-12-03",
+   "agencies": [
+    {
+     "raw_name": "DEPARTMENT OF HOUSING AND URBAN DEVELOPMENT",
+     "name": "Housing and Urban Development Department",
+     "id": 228,
+     "url": "https://www.federalregister.gov/agencies/housing-and-urban-development-department",
+     "json_url": "https://www.federalregister.gov/api/v1/agencies/228",
+     "parent_id": null,
+     "slug": "housing-and-urban-development-department"
+    }
+   ],
+   "dates": null,
+   "comments_close_on": null,
+   "type": "Notice",
+   "action": "Notice."
+  },
+  {
+   "document_number": "2026-23720",
+   "title": "Information Collection Activities; Submission to the Office of Management and Budget (OMB) for Review and Approval; Comment Request; Streamlined Supply Chain Information Collection Request",
+   "abstract": null,
+   "html_url": "https://www.federalregister.gov/documents/2026/11/20/2026-23720/information-collection-activities-submission-to-the-office-of-management-and-budget-omb-for-review",
+   "publication_date": "2026-11-20",
+   "agencies": [
+    {
+     "raw_name": "DEPARTMENT OF COMMERCE",
+     "name": "Commerce Department",
+     "id": 54,
+     "url": "https://www.federalregister.gov/agencies/commerce-department",
+     "json_url": "https://www.federalregister.gov/api/v1/agencies/54",
+     "parent_id": null,
+     "slug": "commerce-department"
+    },
+    {
+     "raw_name": "National Institute of Standards and Technology",
+     "name": "National Institute of Standards and Technology",
+     "id": 352,
+     "url": "https://www.federalregister.gov/agencies/national-institute-of-standards-and-technology",
+     "json_url": "https://www.federalregister.gov/api/v1/agencies/352",
+     "parent_id": 54,
+     "slug": "national-institute-of-standards-and-technology"
+    }
+   ],
+   "dates": null,
+   "comments_close_on": null,
+   "type": "Notice",
+   "action": null
+  },
+  {
+   "document_number": "2026-23613",
+   "title": "Agency Information Collection Activities: Request for Comments for a New Information Collection",
+   "abstract": "The FHWA has forwarded the information collection request described in this notice to the Office of Management and Budget (OMB) to approve a new information collection. We are required to publish this notice in the Federal Register by the Paperwork Reduction Act of 1995.",
+   "html_url": "https://www.federalregister.gov/documents/2026/11/19/2026-23613/agency-information-collection-activities-request-for-comments-for-a-new-information-collection",
+   "publication_date": "2026-11-19",
+   "agencies": [
+    {
+     "raw_name": "DEPARTMENT OF TRANSPORTATION",
+     "name": "Transportation Department",
+     "id": 492,
+     "url": "https://www.federalregister.gov/agencies/transportation-department",
+     "json_url": "https://www.federalregister.gov/api/v1/agencies/492",
+     "parent_id": null,
+     "slug": "transportation-department"
+    },
+    {
+     "raw_name": "Federal Highway Administration",
+     "name": "Federal Highway Administration",
+     "id": 170,
+     "url": "https://www.federalregister.gov/agencies/federal-highway-administration",
+     "json_url": "https://www.federalregister.gov/api/v1/agencies/170",
+     "parent_id": 492,
+     "slug": "federal-highway-administration"
+    }
+   ],
+   "dates": "Please submit comments by December 21, 2026.",
+   "comments_close_on": "2026-12-21",
+   "type": "Notice",
+   "action": "Notice and request for comments."
+  },
+  {
+   "document_number": "2026-22989",
+   "title": "FY27 Social Impact Partnerships To Pay for Results Act Notice of Funding Opportunity",
+   "abstract": "Provide an evaluation design plan summary by following the following guidelines. Limit this to 3 pages or fewer. The summary should provide information demonstrating that the proposed evaluation will be designed to determine whether the outcomes were achieved as a result of the intervention. The summary must address the following six topics: i. Outcome metrics and data sources. Identify the outcome metric or metrics that will be used to determine whether the project achieved its outcome goals. For each metric, identify the data source, data owner, expected outcome target or payment threshold, and why the metric is an independent, objective indicator of impact that is not subject to manipulation by the service provider, intermediary, investors, or other project partners. ii. Evaluation design and comparison group. Identify the proposed evaluation design, such as a randomized controlled trial, regression discontinuity design, difference-in-differences design, matched comparison design, or another rigorous methodology. Describe the treatment group, the control or comparison group, how each group will be formed, and the expected difference in services received by each group. Briefly explain how the design will support causal conclusions. iii. Randomization feasibility. State whether random assignment is feasible. If random assignment is feasible, briefly describe how it would occur. If random assignment is not feasible, explain why and identify the strongest feasible alternative evaluation method. iv. Preliminary power calculation. Provide a preliminary power calculation for each primary outcome or payment metric. Identify the expected treatment and control or comparison group sizes, the expected effect the intervention is designed to achieve, and whether the proposed sample is large enough to detect that effect. Briefly state the main assumptions that affect the calculation, such as attrition, missing data, take-up, clustering, or repeated observations. v. Data access. Identify the data needed to conduct the evaluation, including data needed to measure outcomes, construct the treatment and control or comparison groups, and assess baseline characteristics. State the status of access to each major data source, including whether data-use agreements, memoranda of understanding, consent forms, or other approvals are in place or will be needed. If federal administrative data are required, identify the federal data source, expected access pathway, and any known gaps or risks. vi. Main risks to the evaluation. Identify the most important risks to the evaluation's ability to produce credible causal estimates, such as insufficient sample size, missing data, attrition, weak service contrast, contamination, changes in policy or service availability, implementation challenges, or inability to access required data. Briefly describe how the Applicant and independent evaluator expect to mitigate these risks. At the application stage, Applicants are not required to provide final regression equations, final covariate specifications, minimum detectable impact estimates, final hypothesis testing procedures, or a full implementation evaluation protocol. If selected for an award, the Awardee must submit a full Evaluation Design Plan after award, in the form and timeline required by Treasury. See Appendix III for a description of what will be required in the final evaluation design plan. (5) Independent evaluator qualifications: Provide a summary explaining the independence of the evaluator from the other entities involved in the project and the evaluator's experience in conducting rigorous evaluations of program effectiveness including, where available, well-implemented RCTs and quasi-experimental analyses on the intervention or similar interventions. When discussing experience, please note both personnel and organization experience. Applicants must address the following qualifications of the evaluator. Please limit this to 3 pages or fewer. i. Experience working with the datasets the project expects to use; ii. Prior work in conducting implementation and causal impact evaluation and how their past methodologies and evaluation design experience will be used in the proposed project. Please provide examples of evaluations that they have completed of similar size, scope and complexity; iii. Qualifications of the key personnel designing and overseeing the evaluation and ensuring its quality, including their education or training and type and years of experience; iv. Experience in managing similar evaluation protocols (e.g., type of sampling, data collection, analysis); and v. Experience dealing with unforeseen data or implementation issues in other program evaluations. Provide specific examples and experiences dealing with unforeseen data or implementation issues. (6) Independent evaluator contract or agreement. Provide a copy of the contract or agreement to be entered into between the State or local government and the independent evaluator. The contract or agreement must address the following information. i. Plan to obtain relevant datasets from various sources, for example, local agencies, state agencies, or other federal agencies, including the responsibilities of the grantee and evaluator in accomplishing this task; ii. Design and coding of a management information system, as needed, that is tailored for research or evaluation, to track participants and/or to obtain individual level data; iii. Collection or assessment of individual-level data. The independent evaluator must work directly with the Applicant and other organizations to enter into one or more agreements for the access and use of the data. These agreements must include assuring data quality and adherence to all federal and state data privacy statutes and policies and to all applicable data security standards; iv. Institutional Review Board (IRB) approval or a plan to get IRB approval to ensure the protection of human subjects, to the extent applicable; and v. Submission of progress reports to Treasury, the Interagency Council, and the head of the relevant agency in accordance with the reporting requirements described in Section 8.B.b, Evaluation Progress Reports and Section 8.B.c, Evaluation Final Report. vi. A payment plan that details the annual payment schedule that aligns with the other requirements of the independent evaluator. The selection of an independent evaluator is subject to the procurement requirements of the Uniform Guidance, including those related to competitive procurement.\\11\\ ---------------------------------------------------------------------------",
+   "html_url": "https://www.federalregister.gov/documents/2026/11/12/2026-22989/fy27-social-impact-partnerships-to-pay-for-results-act-notice-of-funding-opportunity",
+   "publication_date": "2026-11-12",
+   "agencies": [
+    {
+     "raw_name": "DEPARTMENT OF THE TREASURY",
+     "name": "Treasury Department",
+     "id": 497,
+     "url": "https://www.federalregister.gov/agencies/treasury-department",
+     "json_url": "https://www.federalregister.gov/api/v1/agencies/497",
+     "parent_id": null,
+     "slug": "treasury-department"
+    }
+   ],
+   "dates": null,
+   "comments_close_on": null,
+   "type": "Notice",
+   "action": null
+  },
+  {
+   "document_number": "2026-22417",
+   "title": "30-Day Notice Waiver for Continuum of Care Program (CoC); Notice of Waiver",
+   "abstract": "This notice announces a waiver, granted by the Secretary, through the Deputy Secretary, of the minimum 30-day application period required under section 102(a) of the HUD Reform Act for the FY2026 Continuum of Care Program (CoC) notice of funding opportunity (NOFO), which was re-opened for application submission on September 18, 2026 (CPD-2600-DC-0025).",
+   "html_url": "https://www.federalregister.gov/documents/2026/11/03/2026-22417/30-day-notice-waiver-for-continuum-of-care-program-coc-notice-of-waiver",
+   "publication_date": "2026-11-03",
+   "agencies": [
+    {
+     "raw_name": "DEPARTMENT OF HOUSING AND URBAN DEVELOPMENT",
+     "name": "Housing and Urban Development Department",
+     "id": 228,
+     "url": "https://www.federalregister.gov/agencies/housing-and-urban-development-department",
+     "json_url": "https://www.federalregister.gov/api/v1/agencies/228",
+     "parent_id": null,
+     "slug": "housing-and-urban-development-department"
+    }
+   ],
+   "dates": null,
+   "comments_close_on": null,
+   "type": "Notice",
+   "action": "Notice of waiver."
+  }
+ ]
+}

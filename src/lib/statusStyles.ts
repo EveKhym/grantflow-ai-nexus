@@ -1,5 +1,5 @@
 /**
- * Shared jewel-tone badge styling for GrantFlow OS.
+ * Shared jewel-tone badge styling for SYNARA AI.
  * Every value maps to a `.chip-*` utility defined in index.css, so colors stay
  * token-driven and theme-aware (never hardcoded).
  */

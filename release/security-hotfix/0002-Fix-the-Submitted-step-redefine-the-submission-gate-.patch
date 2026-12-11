@@ -1,0 +1,105 @@
+From 3aaaf9f3db89a9f8ae55e096d83ade4b6d908c1a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 15:34:27 +0000
+Subject: [PATCH 2/4] Fix the Submitted step: redefine the submission gate with
+ app_private.company_role
+
+The original trigger called public.company_role, which an earlier migration
+dropped, so moving any grant to Submitted failed. Rules are unchanged.
+Covered by supabase/tests/015_submission_gate.test.sql.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KJ67hpmKNVgKCm9kwS98b9
+---
+ .../20261207251000_fix_submission_gate.sql    | 35 ++++++++++++++++++
+ supabase/tests/015_submission_gate.test.sql   | 36 +++++++++++++++++++
+ 2 files changed, 71 insertions(+)
+ create mode 100644 supabase/migrations/20261207251000_fix_submission_gate.sql
+ create mode 100644 supabase/tests/015_submission_gate.test.sql
+
+diff --git a/supabase/migrations/20261207251000_fix_submission_gate.sql b/supabase/migrations/20261207251000_fix_submission_gate.sql
+new file mode 100644
+index 0000000..ea3be78
+--- /dev/null
++++ b/supabase/migrations/20261207251000_fix_submission_gate.sql
+@@ -0,0 +1,35 @@
++-- Fix the "Submitted" step. public.enforce_submission_gate() (20260821192845) still called public.company_role, which
++-- 20260821205504 dropped, so moving any grant to Submitted failed with "function does not exist". This redefines it with
++-- app_private.company_role; the rules are unchanged (signed-in Owner/Admin/Grant Manager, from Ready for Review).
++-- The same body is also defined in 20261207241000; this file exists so the security hotfix can ship it on its own,
++-- and it is a harmless repeat on the full branch.
++-- ROLLBACK: none needed (restoring the old body would break Submitted again).
++CREATE OR REPLACE FUNCTION public.enforce_submission_gate()
++RETURNS trigger
++LANGUAGE plpgsql
++SECURITY DEFINER
++SET search_path = public
++AS $$
++DECLARE
++  r public.app_role;
++BEGIN
++  IF NEW.stage = 'submitted' AND OLD.stage IS DISTINCT FROM 'submitted' THEN
++    IF auth.uid() IS NULL THEN
++      RAISE EXCEPTION 'Only a signed-in Owner, Admin or Grant Manager can submit a grant';
++    END IF;
++    r := app_private.company_role(NEW.company_id, auth.uid());
++    IF r IS NULL OR r NOT IN ('owner','admin','grant_manager') THEN
++      RAISE EXCEPTION 'Your role cannot move a grant to Submitted. Ask an Owner, Admin or Grant Manager.';
++    END IF;
++    IF OLD.stage <> 'ready_for_review' THEN
++      RAISE EXCEPTION 'A grant must pass through Ready for Review before it can be Submitted';
++    END IF;
++    NEW.submitted_by := auth.uid();
++    NEW.submitted_at := now();
++    IF NEW.submission_date IS NULL THEN
++      NEW.submission_date := current_date;
++    END IF;
++  END IF;
++  RETURN NEW;
++END; $$;
++REVOKE EXECUTE ON FUNCTION public.enforce_submission_gate() FROM PUBLIC, anon, authenticated;
+diff --git a/supabase/tests/015_submission_gate.test.sql b/supabase/tests/015_submission_gate.test.sql
+new file mode 100644
+index 0000000..7f98e81
+--- /dev/null
++++ b/supabase/tests/015_submission_gate.test.sql
+@@ -0,0 +1,36 @@
++-- Hotfix: the Submitted step works for a Grant Manager+ from Ready for Review, and is refused otherwise.
++BEGIN;
++INSERT INTO auth.users (id, email) VALUES ('00000000-0000-0000-0000-00000000f001', 'owner-sg@example.invalid'),
++  ('00000000-0000-0000-0000-00000000f002', 'viewer-sg@example.invalid') ON CONFLICT DO NOTHING;
++INSERT INTO public.companies (id, owner_id, name) VALUES ('f0f0f0f0-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000f001', 'Gate Co');
++INSERT INTO public.company_members (company_id, user_id, role) VALUES
++  ('f0f0f0f0-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000f002', 'viewer') ON CONFLICT DO NOTHING;
++INSERT INTO public.grants (id, company_id, created_by, name, stage) VALUES
++  ('f0f0f0f0-0000-0000-0000-0000000000a1', 'f0f0f0f0-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000f001', 'G1', 'ready_for_review'),
++  ('f0f0f0f0-0000-0000-0000-0000000000a2', 'f0f0f0f0-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000f001', 'G2', 'drafting_application');
++DO $$
++DECLARE ok boolean;
++BEGIN
++  -- viewer refused
++  PERFORM set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000f002","role":"authenticated"}', true);
++  BEGIN
++    UPDATE public.grants SET stage = 'submitted' WHERE id = 'f0f0f0f0-0000-0000-0000-0000000000a1';
++    RAISE EXCEPTION 'FAIL: viewer could submit';
++  EXCEPTION WHEN OTHERS THEN
++    IF SQLERRM LIKE 'FAIL%' OR SQLERRM LIKE '%does not exist%' THEN RAISE; END IF;
++  END;
++  -- owner: skipping Ready for Review refused
++  PERFORM set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000f001","role":"authenticated"}', true);
++  BEGIN
++    UPDATE public.grants SET stage = 'submitted' WHERE id = 'f0f0f0f0-0000-0000-0000-0000000000a2';
++    RAISE EXCEPTION 'FAIL: skipped Ready for Review';
++  EXCEPTION WHEN OTHERS THEN
++    IF SQLERRM NOT LIKE '%Ready for Review%' THEN RAISE; END IF;
++  END;
++  -- owner from Ready for Review: accepted, stamped
++  UPDATE public.grants SET stage = 'submitted' WHERE id = 'f0f0f0f0-0000-0000-0000-0000000000a1';
++  SELECT submitted_by = '00000000-0000-0000-0000-00000000f001' AND submitted_at IS NOT NULL INTO ok
++    FROM public.grants WHERE id = 'f0f0f0f0-0000-0000-0000-0000000000a1';
++  IF NOT coalesce(ok, false) THEN RAISE EXCEPTION 'FAIL: submission not stamped'; END IF;
++END $$;
++ROLLBACK;
+-- 
+2.43.0
+

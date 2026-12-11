@@ -9,48 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { FIELDS, normalizeGrantImport, parseCsv } from "@/lib/grantImport";
 
-const FIELDS = ["name", "funder", "amount", "deadline", "eligibility", "focus_area", "application_url", "description", "notes"] as const;
-
-function parseCsv(text: string): Record<string, string>[] {
-  const rows: string[][] = [];
-  let row: string[] = [], cell = "", quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
-      else if (c === '"') quoted = false;
-      else cell += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ",") { row.push(cell); cell = ""; }
-    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
-    else if (c !== "\r") cell += c;
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  const [header, ...body] = rows.filter((r) => r.some((v) => v.trim() !== ""));
-  if (!header) return [];
-  const keys = header.map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
-  return body.map((r) => Object.fromEntries(keys.map((k, i) => [k, (r[i] ?? "").trim()])));
-}
-
-function normalize(raw: Record<string, any>) {
-  const out: Record<string, any> = {};
-  for (const f of FIELDS) {
-    const v = raw[f] ?? raw[f.replace("_", " ")];
-    if (v === undefined || v === null || v === "") continue;
-    out[f] = String(v);
-  }
-  if (!out.name && raw.title) out.name = String(raw.title);
-  if (out.amount !== undefined) {
-    const n = Number(String(out.amount).replace(/[^0-9.]/g, ""));
-    out.amount = Number.isFinite(n) && n > 0 ? n : null;
-  }
-  if (out.deadline) {
-    const us = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(out.deadline);
-    out.deadline = us ? `${us[3]}-${us[1]}-${us[2]}` : (/^\d{4}-\d{2}-\d{2}/.exec(out.deadline)?.[0] ?? null);
-  }
-  return out;
-}
 
 export function BulkImportDialog({ open, onOpenChange, onImported }: { open: boolean; onOpenChange: (v: boolean) => void; onImported: () => void }) {
   const { user } = useAuth();
@@ -61,7 +21,7 @@ export function BulkImportDialog({ open, onOpenChange, onImported }: { open: boo
 
   const handleImport = async () => {
     if (!companyId) { toast.error("Choose a company"); return; }
-    let records: Record<string, any>[] = [];
+    let records: Record<string, unknown>[] = [];
     const trimmed = text.trim();
     if (!trimmed) { toast.error("Paste CSV or JSON first"); return; }
     try {
@@ -76,7 +36,7 @@ export function BulkImportDialog({ open, onOpenChange, onImported }: { open: boo
       return;
     }
 
-    const rows = records.map(normalize).filter((r) => r.name);
+    const rows = records.map(normalizeGrantImport).filter((r) => r.name);
     if (!rows.length) { toast.error("No rows with a 'name' (or 'title') column found"); return; }
 
     setBusy(true);

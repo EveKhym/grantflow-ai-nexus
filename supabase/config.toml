@@ -1,1 +1,61 @@
 project_id = "cespjhumhcutpqhnkbmk"
+# Functions that authenticate callers themselves (cron secret, webhook secret,
+# API key, or an in-function user/tenant check). The platform JWT gate is off
+# so the scheduler and external webhooks can reach them. See _shared/auth.ts.
+[functions.grants-gov-sync]
+verify_jwt = false
+
+[functions.grants-extract]
+verify_jwt = false
+
+[functions.grants-automatch]
+verify_jwt = false
+
+[functions.deadline-alerts]
+verify_jwt = false
+
+[functions.ghl-billing-webhook]
+verify_jwt = false
+
+[functions.leads-ingest]
+verify_jwt = false
+
+[functions.discovery-run]
+verify_jwt = false
+
+[functions.link-check]
+verify_jwt = false
+
+[functions.profile-assistant]
+verify_jwt = true
+
+[functions.briefing-email]
+verify_jwt = false
+
+[functions.match-review]
+verify_jwt = false
+
+[functions.opportunity-import]
+verify_jwt = true
+
+[functions.application-requirements]
+verify_jwt = true
+
+[functions.proposal-generate]
+verify_jwt = true
+
+# Resend inbound webhook: authenticated by its Svix signature (RESEND_INBOUND_WEBHOOK_SECRET), not a user JWT.
+[functions.email-intake]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.billing-checkout]
+verify_jwt = true
+
+[functions.billing-portal]
+verify_jwt = true
+
+[functions.application-questions]
+verify_jwt = true

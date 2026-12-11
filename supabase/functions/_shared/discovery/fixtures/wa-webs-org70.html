@@ -1,0 +1,245 @@
+
+
+<html>
+<head>
+    <title>WEBS</title>
+    <script language="javascript" src="includes/Main.js"></script>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+    <link href="includes/main2026.css" type="text/css" rel="stylesheet">
+     <style>
+         td{
+             font-size:16px;
+         }
+    </style>
+</head>
+<body onbeforeunload="doHourglass();" onunload="doHourglass();">
+    
+    <form name="Form1" method="post" action="./BidCalendar.aspx" id="Form1">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="/wEPDwUJOTYzNzQxMDgwD2QWAgIDD2QWCGYPDxYCHgRUZXh0BRhTdW5kYXksIERlY2VtYmVyIDYsIDIwMjZkZAICDxAPFgYeDkRhdGFWYWx1ZUZpZWxkBQVWYWx1ZR4NRGF0YVRleHRGaWVsZAUEVGV4dB4LXyFEYXRhQm91bmRnZBAVHwU8QWxsPhJDb21tZXJjZSwgRGVwdC4gb2YkQ291cnRzLCBBZG1pbmlzdHJhdGl2ZSBPZmZpY2Ugb2YgdGhlJENyaW1pbmFsIEp1c3RpY2UgVHJhaW5pbmcgQ29tbWlzc2lvbilEZXBhcnRtZW50IG9mIENoaWxkcmVuIFlvdXRoIGFuZCBGYW1pbGllcx1FYXN0ZXJuIFdhc2hpbmd0b24gVW5pdmVyc2l0eRZFY29sb2d5LCBEZXBhcnRtZW50IG9mIEVkdWNhdGlvbmFsIFNlcnZpY2UgRGlzdHJpY3QgMTEzHkVtcGxveW1lbnQgU2VjdXJpdHkgRGVwYXJ0bWVudCNFbnRlcnByaXNlIFNlcnZpY2VzIChERVMpLCBEZXB0LiBvZh9GaW5hbmNpYWwgTWFuYWdlbWVudCwgT2ZmaWNlIG9mIEZpc2ggYW5kIFdpbGRsaWZlLCBEZXBhcnRtZW50IG9mFUhlYWx0aCBDYXJlIEF1dGhvcml0eRVIZWFsdGgsIERlcGFydG1lbnQgb2YdS0lUU0FQIFBVQkxJQyBIRUFMVEggRElTVFJJQ1QhTGFib3IgJiBJbmR1c3RyaWVzLCBEZXBhcnRtZW50IG9mJExld2lzIENvdW50eSBQdWJsaWMgVXRpbGl0eSBEaXN0cmljdA5Mb3R0ZXJ5LCBTdGF0ZSBOYXR1cmFsIFJlc291cmNlcywgRGVwYXJ0bWVudCBvZiRQYXJrcyAmIFJlY3JlYXRpb24gQ29tbWlzc2lvbiwgU3RhdGUuU25vaG9taXNoIENvdW50eSBQdWJsaWMgVXRpbGl0eSBEaXN0cmljdCBOby4gMSlTb2NpYWwgYW5kIEhlYWx0aCBTZXJ2aWNlcywgRGVwYXJ0bWVudCBvZhlTcG9rYW5lIFRyYW5zaXQgQXV0aG9yaXR5L1N1cGVyaW50ZW5kZW50IG9mIFB1YmxpYyBJbnN0cnVjdGlvbiwgT2ZmaWNlIG9mF1RyYW5zcG9ydGF0aW9uLCBEZXB0IG9mGFVuaXZlcnNpdHkgb2YgV2FzaGluZ3RvbgtVVyBNZWRpY2luZSFXYXNoaW5ndG9uIFN0YXRlIEludmVzdG1lbnQgQm9hcmQbV2FzaGluZ3RvbiBTdGF0ZSBVbml2ZXJzaXR5KFdhc2hpbmd0b24gVGVjaG5vbG9neSBTb2x1dGlvbnMgKFdhVGVjaCkdV2VzdGVybiBXYXNoaW5ndG9uIFVuaXZlcnNpdHkVHwEwAzMyOAI3MAMyMTYENTMyMwI4MAMyNDUEMzA4NQMxMjEEMzUxMgI3MgMxOTQDMjg1AjY4BDI2MTUCMzgENTM2MgI1NwMxNjICMTUEMTUwMAI5MwQyNDQzAjg3AjE2AjIwBDIwMTYEMTcwNwI0NQQzNjg2AjExFCsDH2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dkZAIEDw8WAh8ABQpFeHBhbmQgQWxsZGQCBQ88KwALAQAPFggeCERhdGFLZXlzFgAeC18hSXRlbUNvdW50AgIeCVBhZ2VDb3VudAIBHhVfIURhdGFTb3VyY2VJdGVtQ291bnQCAmQWAmYPZBYEAgIPZBYIZg8PFgIfAAUFNTc2NjZkZAIBD2QWBGYPFQEIMTIvMDcvMjZkAgEPDxYCHwAFCDExLzEzLzI2ZGQCAg9kFgYCAQ8PFgIeC05hdmlnYXRlVXJsBR9TZWFyY2hfQmlkRGV0YWlscy5hc3B4P0lEPTU3NjY2ZBYCZg8VASFXQSBTdGF0ZSBBT0MgTXV0bGkgQ29uZmVyZW5jZSBSRlBkAgIPFQIKMjAyNi0xMC0xNfgBQU9DIGlzIHNvbGljaXRpbmcgY29tcGV0aXRpdmUgcHJvcG9zYWxzIGZyb20gdmFyaW91cyBjb25mZXJlbmNlIHZlbnVlcyB0byBlc3RhYmxpc2ggYW5kIGF3YXJkIGNvbnRyYWN0cyBieSBjYXRlZ29yeS9pZXMsIGJ5IHNwZWNpZmllZCBsb2NhdGlvbnMgYW5kIHNlYXNvbnMgdG8gc2VjdXJlIGRhdGVzLCB0aGUgYmVzdCBwb3NzaWJsZSBhY2NvbW1vZGF0aW9uIGFuZCBtZWV0aW5nIHNwYWNlIGZvciB1cGNvbWluZyBjb25mZXJlbmNlcy5kAgMPZBYCZg9kFggCAw8PFgIfAAUOMTAvMjkvMjYgMTE6MDBkZAIHDw8WAh8ABQgxMS8wNS8yNmRkAgoPDxYCHwAFAU5kZAIODw8WAh4HVmlzaWJsZWhkFgYCAw8QDxYCHwNnZBAVAWM5NzEtMzAtSG90ZWwvTW90ZWwgQWNjb21tb2RhdGlvbnMgKEluY2wuIExvZGdlcywgUmVzb3J0cywgQmVkL0JyZWFrZmFzdCBJbm5zLCBldGMuKSBSZW50YWwgb3IgTGVhc2UVAWM5NzEtMzAtSG90ZWwvTW90ZWwgQWNjb21tb2RhdGlvbnMgKEluY2wuIExvZGdlcywgUmVzb3J0cywgQmVkL0JyZWFrZmFzdCBJbm5zLCBldGMuKSBSZW50YWwgb3IgTGVhc2UUKwMBZxYAZAIFDw8WAh8JaGRkAgcPEA8WAh8DZ2RkFgBkAgMPZBYCZg8VAQpSb2JpbiBUb3RoZAIDD2QWCGYPDxYCHwAFBTU3NTIwZGQCAQ9kFgRmDxUBCDAxLzA0LzI3ZAIBDw8WAh8ABQgxMi8wMi8yNmRkAgIPZBYGAgEPDxYCHwgFH1NlYXJjaF9CaWREZXRhaWxzLmFzcHg/SUQ9NTc1MjBkFgJmDxUBM0p1dmVuaWxlIFJlZmVycmFsIGFuZCBEZXRlbnRpb24gTWFuYWdlbWVudCBTb2x1dGlvbmQCAg8VAgxSRkktMjAyNjEwMjCHA1RoZSBBT0MgaXMgZGV2ZWxvcGluZyBzcGVjaWZpY2F0aW9ucyBmb3IgYSBuZXcgSnV2ZW5pbGUgUmVmZXJyYWwgYW5kIERldGVudGlvbiBNYW5hZ2VtZW50IHNvbHV0aW9uIGZvciB0aGUgU3RhdGUgSnV2ZW5pbGUgQ291cnQuIFRvIHN1cHBvcnQgdGhpcyB3b3JrLCBBT0MgaXMgaXNzdWluZyB0aGlzIFJGSSB0byBnYXRoZXIgdmVuZG9yIGluZm9ybWF0aW9uIGFib3V0IHNvbHV0aW9ucyB0aGF0IG1lZXQgSkMgYnVzaW5lc3MgYW5kIHRlY2huaWNhbCBuZWVkcy4gVmVuZG9ycyBtYXkgcmVzcG9uZCB0byBib3RoIGZ1bmN0aW9uYWwgYXJlYXPigJRyZWZlcnJhbCBtYW5hZ2VtZW50IGFuZCBkZXRlbnRpb24gZXBpc29kZSBtYW5hZ2VtZW50IG9yIGFkZHJlc3MgYXJlYXMgc2VwYXJhdGVseS5kAgMPZBYCZg9kFgwCAQ8PFgIfCWhkZAIDDw8WAh8JaGRkAgUPDxYCHwloZGQCBw8PFgIfCWhkZAIKDw8WAh8ABQFOZGQCDg8PFgIfCWhkFgYCAw8QDxYCHwNnZBAVJRY5NTItMTUtQ2FzZSBNYW5hZ2VtZW50QTIwNC00Ny1JbnRlZ3JhdGVkIEhhcmR3YXJlLVNvZnR3YXJlIEkuVC4gU29sdXRpb24gKE1pY3JvY29tcHV0ZXIpZTIwNS00Ny1JbnRlZ3JhdGVkIEhhcmR3YXJlLVNvZnR3YXJlIEkuVC4gU29sdXRpb24gKE1pY3JvY29tcHV0ZXIpLCBFbnZpcm9ubWVudGFsbHkgQ2VydGlmaWVkIFByb2R1Y3RzSzIwNi01NS1JbnRlZ3JhdGVkIEhhcmR3YXJlLVNvZnR3YXJlIEkuVC4gU29sdXRpb24gKE1pbmkvTWFpbmZyYW1lIENvbXB1dGVyKWAyMDktMTEtQWNjb3VudGluZy9GaW5hbmNpYWw6IEJvb2trZWVwaW5nLCBCaWxsaW5nIGFuZCBJbnZvaWNpbmcsIEJ1ZGdldGluZywgUGF5cm9sbCwgVGF4ZXMsIGV0Yy5gMjA4LTEwLUFjY291bnRpbmcvRmluYW5jaWFsOiBCb29ra2VlcGluZywgQmlsbGluZyBhbmQgSW52b2ljaW5nLCBCdWRnZXRpbmcsIFBheXJvbGwsIFRheGVzLCBldGMuGjIwOC01My1JbnRlZ3JhdGVkIFNvZnR3YXJlKjIwOC0xMS1BcHBsaWNhdGlvbiBTb2Z0d2FyZSwgTWljcm9jb21wdXRlciUyMDgtMjEtQnVzaW5lc3MgSW50ZWxsaWdlbmNlIFNvZnR3YXJlLjIwOC0zNi1EYXRhIFByb2Nlc3NpbmcgU29mdHdhcmUsIE1pY3JvY29tcHV0ZXJCMjA0LTI5LURhdGEvRmlsZSBTZWN1cml0eSBIYXJkd2FyZS9Tb2Z0d2FyZSwgdG8gSW5jbHVkZSBFbmNyeXB0aW9uZjIwNS0yOS1EYXRhL0ZpbGUgU2VjdXJpdHkgSGFyZHdhcmUvU29mdHdhcmUsIHRvIEluY2x1ZGUgRW5jcnlwdGlvbiwgRW52aXJvbm1lbnRhbGx5IENlcnRpZmllZCBQcm9kdWN0cyIyMDgtNjAtTWVkaWNhbCBTb2Z0d2FyZSwgQWxsIFR5cGVzHzIwOC02MS1PQ1IgYW5kIFNjYW5uZXIgU29mdHdhcmUZMjA4LTYzLVBlcnNvbm5lbCBTb2Z0d2FyZSQyMDgtNjItUGhvdG8gSWRlbnRpZmljYXRpb24gU29mdHdhcmUdMjA4LTY1LVBvaW50IG9mIFNhbGUgU29mdHdhcmUsMjA4LTY0LVBvc3RhZ2UvTWFpbGluZyBhbmQgU2hpcHBpbmcgU29mdHdhcmVGMjA4LTY2LVByb2Zlc3Npb25hbDogQ29tcHV0ZXIgVHJhaW5pbmcsIEhvc3BpdGFsL1BoYXJtYWN5LCBMZWdhbCwgZXRjLhkyMDgtNjgtUHJvamVjdCBNYW5hZ2VtZW50JjIwOC03Ni1SZWFsIEVzdGF0ZS9Qcm9wZXJ0eSBNYW5hZ2VtZW50LDIwOC03OC1SZWRhY3Rpb24sIERlLWlkZW50aWZpY2F0aW9uIFNvZnR3YXJlNDIwOS00Mi1FLUNvbW1lcmNlIFNvZnR3YXJlIChNaW5pL01haW5mcmFtZSBDb21wdXRlcilqMjA4LTgyLVNjaWVudGlmaWMsIFN0YXRpc3RpY2FsLCBFbmdpbmVlcmluZywgTWF0aGVtYXRpY2FsLCBhbmQgTWFwcGluZyBTb2Z0d2FyZSAoSW5jbHVkaW5nIFBob3RvZ3JhbW1ldHJ5KTkyMDgtODAtU29mdHdhcmUsIE1pY3JvY29tcHV0ZXIgKE5vdCBPdGhlcndpc2UgQ2xhc3NpZmllZCkbMjA4LTg4LVNvZnR3YXJlLCBNb25pdG9yaW5nIjIwOC04Ny1Ub29scywgUHJvZ3JhbW1pbmcgYW5kIENhc2WqATIwOC05MC1VdGlsaXRpZXM6IEJhY2stdXAsIEJhdGNoIEZpbGUsIEZpcmV3YWxsLCBNZW51cywgT3BlcmF0aW5nIFN5c3RlbSwgTmV0d29yayBPcGVyYXRpbmcgU3lzdGVtLCBOZXR3b3JrIE1hbmFnZW1lbnQsIFJlY292ZXJ5LCBTY3JlZW4sIFNlY3VyaXR5LCBWaXJ1cyBQcm90ZWN0aW9uLCBldGMuSDkyMC0wNS1BcHBsaWNhdGlvbiwgSW5mcmFzdHJ1Y3R1cmUsIEhvc3RpbmcgYW5kIENsb3VkIENvbXB1dGluZyBTZXJ2aWNlc3U5MjAtMDctQXBwbGljYXRpb25zIFNvZnR3YXJlIGZvciBNaWNyb2NvbXB1dGVyIFN5c3RlbXM6IEJ1c2luZXNzLCBNYXRoZW1hdGljYWwvU3RhdGlzdGljYWwsIE1lZGljYWwsIFNjaWVudGlmaWMsIGV0Yy46OTQ2LTI5LUNhc2ggTWFuYWdlbWVudCBTZXJ2aWNlcyAoSW5jbC4gQnVkZ2V0aW5nIFNlcnZpY2VzKSM5NTgtMjMtQ29tcHV0ZXIgTWFuYWdlbWVudCBTZXJ2aWNlc0I5MjAtMzktUHJvY2Vzc2luZyBTeXN0ZW0gU2VydmljZXMsIERhdGEgKE5vdCBPdGhlcndpc2UgQ2xhc3NpZmllZCl2OTU4LTgyLVJlY29yZHMgTWFuYWdlbWVudCBTZXJ2aWNlcyAoSW5jbHVkaW5nIERvY3VtZW50IE1hbmFnZW1lbnQgU2VydmljZXMgd2hpY2ggYWxzbyBpbmNsdWRlcyBUZWNobm9sb2d5IEludGVncmF0aW9uKTw5MTgtOTAtU3RyYXRlZ2ljIFRlY2hub2xvZ3kgUGxhbm5pbmcgYW5kIENvbnN1bHRpbmcgU2VydmljZXMpMjA5LTEzLUFwcGxpY2F0aW9uIFNvZnR3YXJlLCBNaW5pY29tcHV0ZXJDMjA5LTg3LVNvZnR3YXJlLCBNaW5pL01haW5mcmFtZSBDb21wdXRlciAoTm90IE90aGVyd2lzZSBDbGFzc2lmaWVkKRUlFjk1Mi0xNS1DYXNlIE1hbmFnZW1lbnRBMjA0LTQ3LUludGVncmF0ZWQgSGFyZHdhcmUtU29mdHdhcmUgSS5ULiBTb2x1dGlvbiAoTWljcm9jb21wdXRlcillMjA1LTQ3LUludGVncmF0ZWQgSGFyZHdhcmUtU29mdHdhcmUgSS5ULiBTb2x1dGlvbiAoTWljcm9jb21wdXRlciksIEVudmlyb25tZW50YWxseSBDZXJ0aWZpZWQgUHJvZHVjdHNLMjA2LTU1LUludGVncmF0ZWQgSGFyZHdhcmUtU29mdHdhcmUgSS5ULiBTb2x1dGlvbiAoTWluaS9NYWluZnJhbWUgQ29tcHV0ZXIpYDIwOS0xMS1BY2NvdW50aW5nL0ZpbmFuY2lhbDogQm9va2tlZXBpbmcsIEJpbGxpbmcgYW5kIEludm9pY2luZywgQnVkZ2V0aW5nLCBQYXlyb2xsLCBUYXhlcywgZXRjLmAyMDgtMTAtQWNjb3VudGluZy9GaW5hbmNpYWw6IEJvb2trZWVwaW5nLCBCaWxsaW5nIGFuZCBJbnZvaWNpbmcsIEJ1ZGdldGluZywgUGF5cm9sbCwgVGF4ZXMsIGV0Yy4aMjA4LTUzLUludGVncmF0ZWQgU29mdHdhcmUqMjA4LTExLUFwcGxpY2F0aW9uIFNvZnR3YXJlLCBNaWNyb2NvbXB1dGVyJTIwOC0yMS1CdXNpbmVzcyBJbnRlbGxpZ2VuY2UgU29mdHdhcmUuMjA4LTM2LURhdGEgUHJvY2Vzc2luZyBTb2Z0d2FyZSwgTWljcm9jb21wdXRlckIyMDQtMjktRGF0YS9GaWxlIFNlY3VyaXR5IEhhcmR3YXJlL1NvZnR3YXJlLCB0byBJbmNsdWRlIEVuY3J5cHRpb25mMjA1LTI5LURhdGEvRmlsZSBTZWN1cml0eSBIYXJkd2FyZS9Tb2Z0d2FyZSwgdG8gSW5jbHVkZSBFbmNyeXB0aW9uLCBFbnZpcm9ubWVudGFsbHkgQ2VydGlmaWVkIFByb2R1Y3RzIjIwOC02MC1NZWRpY2FsIFNvZnR3YXJlLCBBbGwgVHlwZXMfMjA4LTYxLU9DUiBhbmQgU2Nhbm5lciBTb2Z0d2FyZRkyMDgtNjMtUGVyc29ubmVsIFNvZnR3YXJlJDIwOC02Mi1QaG90byBJZGVudGlmaWNhdGlvbiBTb2Z0d2FyZR0yMDgtNjUtUG9pbnQgb2YgU2FsZSBTb2Z0d2FyZSwyMDgtNjQtUG9zdGFnZS9NYWlsaW5nIGFuZCBTaGlwcGluZyBTb2Z0d2FyZUYyMDgtNjYtUHJvZmVzc2lvbmFsOiBDb21wdXRlciBUcmFpbmluZywgSG9zcGl0YWwvUGhhcm1hY3ksIExlZ2FsLCBldGMuGTIwOC02OC1Qcm9qZWN0IE1hbmFnZW1lbnQmMjA4LTc2LVJlYWwgRXN0YXRlL1Byb3BlcnR5IE1hbmFnZW1lbnQsMjA4LTc4LVJlZGFjdGlvbiwgRGUtaWRlbnRpZmljYXRpb24gU29mdHdhcmU0MjA5LTQyLUUtQ29tbWVyY2UgU29mdHdhcmUgKE1pbmkvTWFpbmZyYW1lIENvbXB1dGVyKWoyMDgtODItU2NpZW50aWZpYywgU3RhdGlzdGljYWwsIEVuZ2luZWVyaW5nLCBNYXRoZW1hdGljYWwsIGFuZCBNYXBwaW5nIFNvZnR3YXJlIChJbmNsdWRpbmcgUGhvdG9ncmFtbWV0cnkpOTIwOC04MC1Tb2Z0d2FyZSwgTWljcm9jb21wdXRlciAoTm90IE90aGVyd2lzZSBDbGFzc2lmaWVkKRsyMDgtODgtU29mdHdhcmUsIE1vbml0b3JpbmciMjA4LTg3LVRvb2xzLCBQcm9ncmFtbWluZyBhbmQgQ2FzZaoBMjA4LTkwLVV0aWxpdGllczogQmFjay11cCwgQmF0Y2ggRmlsZSwgRmlyZXdhbGwsIE1lbnVzLCBPcGVyYXRpbmcgU3lzdGVtLCBOZXR3b3JrIE9wZXJhdGluZyBTeXN0ZW0sIE5ldHdvcmsgTWFuYWdlbWVudCwgUmVjb3ZlcnksIFNjcmVlbiwgU2VjdXJpdHksIFZpcnVzIFByb3RlY3Rpb24sIGV0Yy5IOTIwLTA1LUFwcGxpY2F0aW9uLCBJbmZyYXN0cnVjdHVyZSwgSG9zdGluZyBhbmQgQ2xvdWQgQ29tcHV0aW5nIFNlcnZpY2VzdTkyMC0wNy1BcHBsaWNhdGlvbnMgU29mdHdhcmUgZm9yIE1pY3JvY29tcHV0ZXIgU3lzdGVtczogQnVzaW5lc3MsIE1hdGhlbWF0aWNhbC9TdGF0aXN0aWNhbCwgTWVkaWNhbCwgU2NpZW50aWZpYywgZXRjLjo5NDYtMjktQ2FzaCBNYW5hZ2VtZW50IFNlcnZpY2VzIChJbmNsLiBCdWRnZXRpbmcgU2VydmljZXMpIzk1OC0yMy1Db21wdXRlciBNYW5hZ2VtZW50IFNlcnZpY2VzQjkyMC0zOS1Qcm9jZXNzaW5nIFN5c3RlbSBTZXJ2aWNlcywgRGF0YSAoTm90IE90aGVyd2lzZSBDbGFzc2lmaWVkKXY5NTgtODItUmVjb3JkcyBNYW5hZ2VtZW50IFNlcnZpY2VzIChJbmNsdWRpbmcgRG9jdW1lbnQgTWFuYWdlbWVudCBTZXJ2aWNlcyB3aGljaCBhbHNvIGluY2x1ZGVzIFRlY2hub2xvZ3kgSW50ZWdyYXRpb24pPDkxOC05MC1TdHJhdGVnaWMgVGVjaG5vbG9neSBQbGFubmluZyBhbmQgQ29uc3VsdGluZyBTZXJ2aWNlcykyMDktMTMtQXBwbGljYXRpb24gU29mdHdhcmUsIE1pbmljb21wdXRlckMyMDktODctU29mdHdhcmUsIE1pbmkvTWFpbmZyYW1lIENvbXB1dGVyIChOb3QgT3RoZXJ3aXNlIENsYXNzaWZpZWQpFCsDJWdnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2cWAGQCBQ8PFgIfCWhkZAIHDxAPFgIfA2dkZBYAZAIDD2QWAmYPFQEPRWR3YXJkICBNZW5kb3phZGTTKMTagD/h3x2a84b7vCk2M/hbF4BFgX9L1GcpDXCV7Q==" />
+
+
+<script src="/ScriptResource.axd?d=HmadkymBpW7QanWH2FLbk6obu_aPt1JJBvrnZ80wWWa6uytf-CFcXXQskhVT4_4Z_SuDgImpnrplFBfCd4PKD6wOs_xdjGBFxPCu5bZxc93rBXSjCWmBGFITDppuDq39WtOHalXd_ojjkaLEE4DUwIbLPC5ZD9x8DDhkubneyDhHPAzbNofhnykdIAq6zW220&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<script type="text/javascript">
+//<![CDATA[
+if (typeof(Sys) === 'undefined') throw new Error('ASP.NET Ajax client-side framework failed to load.');
+//]]>
+</script>
+
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="2D31D5C6" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="/wEdACUZs0RfXBybSYLyHWIM7BFKtTfNpOz0CH4vKngBfzxDIXzJm/wQG/dm23YUEcodLhtYKMOSTzEtuBxxQm/RKD082KpWYqSL0xXD4SzR3t1FHIRKgtYSUtThUPNDFxlnyxlwLVDmaige7zP8RRe6Flvl9TrySeeIa9b6sJpbMDb2ZhuPnxXtOBWavhS1olHIw+T2bMrHoiHkESkmNjPeChXEioCi4m/hK7bfjKQWpLfvPUXZp/zVlwAQ1IVIfunjBSS6DgpRD+VIqYkRStNbRoB5uMZfCgzLed2VByMO6EzhQU92soD1J2pQrtth2oxFSgGGQedtx5bLKUCA8Q+dAQhpdAQhPJZLFVEMr2MUNQutJ6CVxN1gr58epGuo28khkiX7ucCvu98hvcU4W/LFzItGUw3JFdmEHYITyqv/5mv7GY5iKEiqlcPXpZy9MGNE0PBsZDrh2FRjtKK+p5ap7g2jJfcY+yhW3LiEftLRhpIoSkyGl6jvKcEmoPoIWHTO3ESLAe2aa2wzGYH/7MslN7h/+TUw6v4X7zyi6tOYjFdVAhMA86WfQbTo9S1quOc+UgYBWXb8oNSYAddGb0ypeUou6YO4CmtdcIJqCoKJf9lAx9NMw/tDQvgGboDSkALKdy1GezYWp9Y1EFa8/qjvS11nSyaUCX7yUOSBUoIn1uXDCDsYLAPH0KcIeBLnMz8MtfjpkAKvHlFmeWUpJ6tT4i4qKYmMD99Sf7soqYjctx/SyWkKBaKseg64yeehhusZH4RJdoTrmewg1Ahd8OE/Rqb2NLAJ8+qzV+dDxN5MT+aj5gnQEFJyulH444+G9AyD/Uw=" />
+    <table width="100%" cellspacing="0" cellpadding="0" class="DESHeader">
+        <tr>
+            <td>
+                <a href="https://des.wa.gov">
+                    <img src="https://apps.des.wa.gov/Images/DES-Logo-White-Horiz.svg" id="DESLogo">
+                </a>
+            </td>
+            <td class="banner">
+                Washington's Electronic Business Solution 
+            </td>
+        </tr>
+        <tr>
+              <td colspan="2" class="gradient_bar"></td>
+        </tr>
+    </table>
+
+        <table class="containing_table_width">
+            <tr>
+                <td class="text_center">
+                    <h2>Bid Opportunities</h2>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="space_big_bottom space_big_top">
+                    <h3><span id="lblToday">Sunday, December 6, 2026</span></h3>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <h3>
+                        <a id="LinkButton1" href="javascript:__doPostBack(&#39;LinkButton1&#39;,&#39;&#39;)">Search Past Solicitations</a>
+                    </h3>
+                        </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <h2>We are currently soliciting responses to the following invitations.</h2>
+                    <strong class="heading_inline">Filter by Government Organization:</strong>
+                    <select name="ddlOrgNames" id="ddlOrgNames">
+	<option value="0">&lt;All&gt;</option>
+	<option value="328">Commerce, Dept. of</option>
+	<option selected="selected" value="70">Courts, Administrative Office of the</option>
+	<option value="216">Criminal Justice Training Commission</option>
+	<option value="5323">Department of Children Youth and Families</option>
+	<option value="80">Eastern Washington University</option>
+	<option value="245">Ecology, Department of</option>
+	<option value="3085">Educational Service District 113</option>
+	<option value="121">Employment Security Department</option>
+	<option value="3512">Enterprise Services (DES), Dept. of</option>
+	<option value="72">Financial Management, Office of</option>
+	<option value="194">Fish and Wildlife, Department of</option>
+	<option value="285">Health Care Authority</option>
+	<option value="68">Health, Department of</option>
+	<option value="2615">KITSAP PUBLIC HEALTH DISTRICT</option>
+	<option value="38">Labor &amp; Industries, Department of</option>
+	<option value="5362">Lewis County Public Utility District</option>
+	<option value="57">Lottery, State</option>
+	<option value="162">Natural Resources, Department of</option>
+	<option value="15">Parks &amp; Recreation Commission, State</option>
+	<option value="1500">Snohomish County Public Utility District No. 1</option>
+	<option value="93">Social and Health Services, Department of</option>
+	<option value="2443">Spokane Transit Authority</option>
+	<option value="87">Superintendent of Public Instruction, Office of</option>
+	<option value="16">Transportation, Dept of</option>
+	<option value="20">University of Washington</option>
+	<option value="2016">UW Medicine</option>
+	<option value="1707">Washington State Investment Board</option>
+	<option value="45">Washington State University</option>
+	<option value="3686">Washington Technology Solutions (WaTech)</option>
+	<option value="11">Western Washington University</option>
+
+</select>
+                    <input type="submit" name="ImageButton1" value="Search" id="ImageButton1" class="btn_inline" />
+                    <!-- and the selections	in the chooser should be
+						the	values in the CustomerName field in	the	DB.	 Only active customers would
+						display	-->
+                </td>
+            </tr>
+            <tr>
+                <td class="text_right space_big_bottom space_big_top" colspan="2">
+                    <h2 class="width_90">
+                        <a id="ExpandAllLinkButton" class="heading_inline" href="javascript:__doPostBack(&#39;ExpandAllLinkButton&#39;,&#39;&#39;)">Expand All</a>
+                    </h2>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <table cellspacing="0" border="0" id="DataGrid1" width="75%">
+	<tr class="GridHeader">
+		<td>Solicitation Close Date/ Amendment Date</td><td>Title/Description</td><td>Contact</td>
+	</tr><tr class="grid_item">
+		<td>
+
+                                    <div class="grid_item_td" width="10%">
+                                        12/07/26
+                                        <br />
+                                        <span id="DataGrid1__ctl3_lblAmendmentDate" class="lgtext-red">11/13/26</span>
+                                        <span id="DataGrid1__ctl3_lblSelective" class="lgtext-red"></span>
+                                    </div>
+
+                                </td><td>
+
+                                    <a id="DataGrid1__ctl3_DetailsHyperlink" href="Search_BidDetails.aspx?ID=57666">WA State AOC Mutli Conference RFP</a>
+                                    <br />
+                                    Ref#:2026-10-15
+                                    <br />
+                                    AOC is soliciting competitive proposals from various conference venues to establish and award contracts by category/ies, by specified locations and seasons to secure dates, the best possible accommodation and meeting space for upcoming conferences.
+
+                                    <div id="DataGrid1__ctl3_SolicitationsUpdatePanel">
+			
+                                            <table class="width_90 margin_left_0">
+                                                <tr>
+                                                    <td>
+                                                        <span id="DataGrid1__ctl3_PreBidConferenceCaptionLabel">Pre-Bid Conference: </span>
+                                                        <span id="DataGrid1__ctl3_PreBidConferenceLabel">10/29/26 11:00</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span id="DataGrid1__ctl3_QAPeriodCaptionLabel">Deadline for Submitting Questions: </span>
+                                                        <span id="DataGrid1__ctl3_QAPeriodLabel">11/05/26</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span id="DataGrid1__ctl3_InclusionPlanCaptionLabel">Includes an Inclusion Plan: </span><span id="DataGrid1__ctl3_InclusionPlanLabel">N</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <a id="DataGrid1__ctl3_AdditionalDataLinkButton" href="javascript:__doPostBack(&#39;DataGrid1$_ctl3$AdditionalDataLinkButton&#39;,&#39;&#39;)">Additional Data</a>
+                                                    </td>
+                                                </tr>
+                                                
+                                            </table>
+                                        
+		</div>
+
+                                </td><td>
+
+                                    <span class="grid_item_td">Robin Toth
+                                    </span>
+
+                                </td>
+	</tr><tr class="grid_item_alt">
+		<td>
+
+                                    <div class="grid_item_td" width="10%">
+                                        01/04/27
+                                        <br />
+                                        <span id="DataGrid1__ctl4_lblAmendmentDate" class="lgtext-red">12/02/26</span>
+                                        <span id="DataGrid1__ctl4_lblSelective" class="lgtext-red"></span>
+                                    </div>
+
+                                </td><td>
+
+                                    <a id="DataGrid1__ctl4_DetailsHyperlink" href="Search_BidDetails.aspx?ID=57520">Juvenile Referral and Detention Management Solution</a>
+                                    <br />
+                                    Ref#:RFI-20261020
+                                    <br />
+                                    The AOC is developing specifications for a new Juvenile Referral and Detention Management solution for the State Juvenile Court. To support this work, AOC is issuing this RFI to gather vendor information about solutions that meet JC business and technical needs. Vendors may respond to both functional areas—referral management and detention episode management or address areas separately.
+
+                                    <div id="DataGrid1__ctl4_SolicitationsUpdatePanel">
+			
+                                            <table class="width_90 margin_left_0">
+                                                <tr>
+                                                    <td>
+                                                        
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span id="DataGrid1__ctl4_InclusionPlanCaptionLabel">Includes an Inclusion Plan: </span><span id="DataGrid1__ctl4_InclusionPlanLabel">N</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <a id="DataGrid1__ctl4_AdditionalDataLinkButton" href="javascript:__doPostBack(&#39;DataGrid1$_ctl4$AdditionalDataLinkButton&#39;,&#39;&#39;)">Additional Data</a>
+                                                    </td>
+                                                </tr>
+                                                
+                                            </table>
+                                        
+		</div>
+
+                                </td><td>
+
+                                    <span class="grid_item_td">Edward  Mendoza
+                                    </span>
+
+                                </td>
+	</tr><tr align="right">
+		<td colspan="3"><span>1</span></td>
+	</tr>
+</table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2"><a href="javascript:history.go(-1);" class="btn_inline">Back</a>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="footer">&copy;Washington State Department of Enterprise Services 2026
+                </td>
+            </tr>
+        </table>
+    </form>
+</body>
+</html>

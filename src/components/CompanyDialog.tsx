@@ -6,7 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
+import type { EntityType } from "@/lib/db";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { z } from "zod";
@@ -81,7 +83,7 @@ export function CompanyDialog({ open, onOpenChange, onSaved, company }: Props) {
     e.preventDefault();
     if (!user) return;
     const parsed = schema.safeParse(form);
-    if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
+    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     setBusy(true);
     const { legal_name, state_registration, ubi, uei, cage_code, sam_status, ...companyFields } = parsed.data;
     const payload = {
@@ -95,13 +97,13 @@ export function CompanyDialog({ open, onOpenChange, onSaved, company }: Props) {
       profile_data: withRegistrationDetails(company?.profile_data ?? {}, {
         legal_name: legal_name ?? "", state_registration: state_registration ?? "", ubi: ubi ?? "",
         uei: uei ?? "", cage_code: cage_code ?? "", sam_status: sam_status ?? "",
-      }),
+      }) as Json,
     };
     let error;
     if (company) {
-      ({ error } = await supabase.from("companies").update(payload as any).eq("id", company.id));
+      ({ error } = await supabase.from("companies").update({ ...payload, entity_type: payload.entity_type as EntityType }).eq("id", company.id));
     } else {
-      ({ error } = await supabase.from("companies").insert({ ...payload, owner_id: user.id } as any));
+      ({ error } = await supabase.from("companies").insert({ ...payload, entity_type: payload.entity_type as EntityType, owner_id: user.id }));
     }
     setBusy(false);
     if (error) { toast.error(error.message); return; }

@@ -1,79 +1,71 @@
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+// Draft one section of a grant application or contract proposal for human review (PROJECT_REQUIREMENTS §9.4).
+// Inputs: the organization and its confirmed profile facts, the linked opportunity (catalog listing or private import,
+// including an excerpt of the solicitation text), the compliance matrix and the user's budget lines.
+// APPROVAL GATE: this function only returns draft text. It never writes to the application or changes its stage;
+// approval and submission are human actions enforced in the database (approve_application, enforce_submission_gate).
+import { adminClient, requireCompanyRole, requireUser } from "../_shared/auth.ts";
+import { corsHeaders, errorResponse, HttpError, isUuid, json } from "../_shared/http.ts";
+import { AI_DRAFTING_MODEL, AI_URL, aiApiKey } from "../_shared/ai.ts";
+import { cleanDraft, DRAFT_SYSTEM, draftPrompt, SECTIONS } from "../_shared/application.ts";
 
-const SECTION_PROMPTS: Record<string, string> = {
-  executive_summary: "Write a compelling 1-paragraph executive summary for this grant proposal.",
-  statement_of_need: "Write a 2-3 paragraph Statement of Need explaining the problem this organization addresses and why funding is critical.",
-  program_description: "Describe the programs and activities that will be funded, with concrete deliverables.",
-  budget_narrative: "Write a 1-2 paragraph budget narrative explaining how funds will be allocated.",
-  impact_statement: "Write an impact statement describing measurable outcomes and beneficiaries.",
-  founder_bio: "Write a professional founder/leader bio for the proposal.",
-  sustainability_plan: "Describe how the program will be sustained beyond this grant.",
-};
-
-// APPROVAL GATE: this function only returns draft prose for a single section.
-// It must never write to grants.stage — advancing a grant (especially to
-// 'submitted') requires an explicit human action by an Owner/Admin/Grant Manager,
-// enforced by the enforce_submission_gate database trigger.
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   try {
-    const { grantId, section } = await req.json();
-    if (!grantId || !section || !SECTION_PROMPTS[section]) {
-      return new Response(JSON.stringify({ error: "invalid input" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const admin = adminClient();
+    const user = await requireUser(req, admin);
+    const body = await req.json().catch(() => ({}));
+    const section = typeof body?.section === "string" ? body.section : "";
+    if (!isUuid(body?.grantId) || !SECTIONS[section]) throw new HttpError(400, "invalid input");
+
+    const { data: grant } = await admin.from("grants").select("*").eq("id", body.grantId).maybeSingle();
+    if (!grant) throw new HttpError(404, "Not found");
+    await requireCompanyRole(grant.company_id, user.id, "grant_writer", admin);
+    const [{ data: company }, { data: profile }] = await Promise.all([
+      admin.from("companies").select("name, entity_type, mission, programs, target_population, founder_name, website").eq("id", grant.company_id).maybeSingle(),
+      admin.from("applicant_profiles").select("*").eq("company_id", grant.company_id).maybeSingle(),
+    ]);
+    if (!company) throw new HttpError(404, "Not found");
+
+    let opportunity: Record<string, unknown> = { title: grant.name, funder: grant.funder, amount: grant.amount, deadline: grant.deadline,
+      eligibility: grant.eligibility, description: grant.description };
+    let excerpt: string | null = null;
+    if (grant.opportunity_id) {
+      const { data: o } = await admin.from("funding_opportunities").select("title, opportunity_number, provider_name, opportunity_kind, solicitation_type, summary, eligibility_text, application_instructions, submission_method, amount_min, amount_max, close_date, required_documents, application_questions, place_of_performance")
+        .eq("id", grant.opportunity_id).maybeSingle();
+      if (o) opportunity = o;
+    } else if (grant.private_opportunity_id) {
+      const { data: p } = await admin.from("private_opportunities").select("title, opportunity_number, provider_name, opportunity_kind, solicitation_type, summary, eligibility_text, application_instructions, amount_max, close_date, required_documents, source_text, company_id")
+        .eq("id", grant.private_opportunity_id).maybeSingle();
+      if (p && p.company_id === grant.company_id) {
+        const { source_text, company_id: _c, ...rest } = p;
+        opportunity = rest;
+        excerpt = source_text ? String(source_text).slice(0, 12000) : null;
+      }
     }
 
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY")!;
+    const apiKey = aiApiKey();
+    if (!apiKey) throw new HttpError(503, "AI drafting is not configured yet. You can write this section yourself.");
+    const perOrg = Number(Deno.env.get("AI_DRAFT_DAILY_PER_ORG") ?? 40) || 40;
+    const global = Number(Deno.env.get("AI_DAILY_GLOBAL_LIMIT") ?? 1000) || 1000;
+    const { data: ok } = await admin.rpc("claim_ai_budget", { _company_id: grant.company_id, _user_id: user.id, _feature: "application_prep",
+      _units: 1, _company_daily_limit: perOrg, _global_daily_limit: global });
+    if (ok !== true) throw new HttpError(429, "Today's AI drafting limit for this organization has been reached. Try again tomorrow.");
 
-    const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: req.headers.get("Authorization") ?? "" } });
-    if (!userRes.ok) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-
-    const headers = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
-    const [grant] = await (await fetch(`${SUPABASE_URL}/rest/v1/grants?id=eq.${grantId}&select=*`, { headers })).json();
-    if (!grant) return new Response(JSON.stringify({ error: "grant not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    const [company] = await (await fetch(`${SUPABASE_URL}/rest/v1/companies?id=eq.${grant.company_id}&select=*`, { headers })).json();
-
-    const prompt = `You are an expert grant writer. ${SECTION_PROMPTS[section]}
-
-ORGANIZATION:
-Name: ${company.name}
-Type: ${company.entity_type}
-Mission: ${company.mission ?? "n/a"}
-Programs: ${company.programs ?? "n/a"}
-Target population: ${company.target_population ?? "n/a"}
-Founder: ${company.founder_name ?? "n/a"}
-
-GRANT:
-Name: ${grant.name}
-Funder: ${grant.funder ?? "n/a"}
-Amount: ${grant.amount ?? "n/a"}
-Focus: ${grant.focus_area ?? "n/a"}
-Eligibility: ${grant.eligibility ?? "n/a"}
-
-Write polished, professional prose. Do NOT use markdown headings. Return only the text content for this section.`;
-
-    const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const prompt = draftPrompt({ section, company, profile, opportunity, excerpt,
+      requirements: Array.isArray(grant.requirements) ? grant.requirements : [], budget: grant.budget ?? null });
+    const aiRes = await fetch(AI_URL, {
       method: "POST",
-      headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [{ role: "user", content: prompt }],
-      }),
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: AI_DRAFTING_MODEL, max_tokens: 2500, messages: [{ role: "system", content: DRAFT_SYSTEM }, { role: "user", content: prompt }] }),
     });
-
-    if (aiRes.status === 429) return new Response(JSON.stringify({ error: "Rate limit. Try again shortly." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    if (aiRes.status === 402) return new Response(JSON.stringify({ error: "AI credits exhausted." }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    if (!aiRes.ok) return new Response(JSON.stringify({ error: "AI gateway error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-
+    if (aiRes.status === 429) throw new HttpError(429, "Rate limit. Try again shortly.");
+    if (aiRes.status === 402) throw new HttpError(503, "AI capacity is temporarily unavailable.");
+    if (!aiRes.ok) throw new HttpError(502, "AI service error");
     const data = await aiRes.json();
-    const content = data.choices?.[0]?.message?.content ?? "";
-    return new Response(JSON.stringify({ content }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const { content, removed } = cleanDraft(String(data.choices?.[0]?.message?.content ?? ""));
+    return json({ content, removed_promises: removed, placeholders: (content.match(/\[[^\]]{2,80}\]/g) ?? []).length });
   } catch (e) {
-    console.error(e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return errorResponse(e);
   }
 });

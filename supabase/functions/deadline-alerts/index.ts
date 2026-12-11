@@ -1,3 +1,6 @@
+import { requireCronOrPlatformAdmin } from "../_shared/auth.ts";
+import { errorResponse } from "../_shared/http.ts";
+import { BRAND } from "../_shared/brand.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -5,7 +8,6 @@ const JOB = "deadline-alerts";
 const LEASE_MINUTES = 10;
 const WINDOWS = [14, 7, 2, 0];
 const MAX_EMAILS = 200;
-const FROM = "GrantFlow OS <onboarding@resend.dev>";
 
 const admin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -13,7 +15,6 @@ const admin = createClient(
   { auth: { persistSession: false } },
 );
 
-const APP_URL = "https://grantflow-ai-nexus.lovable.app";
 
 function esc(s: unknown) {
   return String(s ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]!));
@@ -33,13 +34,16 @@ async function sendEmail(apiKey: string, to: string, subject: string, html: stri
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html }),
+    body: JSON.stringify({ from: BRAND.emailFrom, to: [to], subject, html }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  // Audit S3: only the scheduler (x-cron-secret) or a platform admin may run this job.
+  try { await requireCronOrPlatformAdmin(req); } catch (e) { return errorResponse(e); }
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -94,7 +98,9 @@ Deno.serve(async (req) => {
     const { data: profiles } = userIds.size
       ? await admin.from("profiles").select("id, email, display_name").in("id", [...userIds])
       : { data: [] as any[] };
-    const emailOf = new Map((profiles ?? []).map((p: any) => [p.id, p.email]).filter(([, e]) => Boolean(e)));
+    const emailOf = new Map<string, string>(
+      (profiles ?? []).filter((p: any) => Boolean(p.email)).map((p: any) => [p.id as string, p.email as string] as [string, string]),
+    );
 
     type Item = { entityType: "grant" | "task"; id: string; companyId: string; title: string; subtitle: string; date: string; days: number; recipients: string[]; link: string };
     const items: Item[] = [];
@@ -102,12 +108,12 @@ Deno.serve(async (req) => {
     for (const g of (grants ?? []) as any[]) {
       const days = dates.find((d) => d.date === g.deadline)?.days ?? 0;
       const recipients = [...new Set([g.assigned_to, g.created_by, g.companies?.owner_id].map((id) => emailOf.get(id)).filter(Boolean) as string[])];
-      items.push({ entityType: "grant", id: g.id, companyId: g.company_id, title: g.name, subtitle: `${g.funder ?? "Grant"} · ${g.companies?.name ?? ""}`, date: g.deadline, days, recipients, link: `${APP_URL}/grants/${g.id}` });
+      items.push({ entityType: "grant", id: g.id, companyId: g.company_id, title: g.name, subtitle: `${g.funder ?? "Grant"} · ${g.companies?.name ?? ""}`, date: g.deadline, days, recipients, link: `${BRAND.appUrl}/grants/${g.id}` });
     }
     for (const t of (tasks ?? []) as any[]) {
       const days = dates.find((d) => d.date === t.due_date)?.days ?? 0;
       const recipients = [...new Set([t.assigned_to, t.created_by, t.companies?.owner_id].map((id) => emailOf.get(id)).filter(Boolean) as string[])];
-      items.push({ entityType: "task", id: t.id, companyId: t.company_id, title: t.title, subtitle: `Task · ${t.companies?.name ?? ""}`, date: t.due_date, days, recipients, link: `${APP_URL}/tasks` });
+      items.push({ entityType: "task", id: t.id, companyId: t.company_id, title: t.title, subtitle: `Task · ${t.companies?.name ?? ""}`, date: t.due_date, days, recipients, link: `${BRAND.appUrl}/tasks` });
     }
 
     let sent = 0, skipped = 0, failed = 0;
@@ -130,12 +136,12 @@ Deno.serve(async (req) => {
         const when = item.days === 0 ? "is due today" : `is due in ${item.days} day${item.days === 1 ? "" : "s"}`;
         const subject = `${item.entityType === "grant" ? "Grant deadline" : "Task due"}: ${item.title} ${when}`;
         const html = `
-          <div style="font-family:Inter,Arial,sans-serif;background:#0d0d0d;color:#f5f2ea;padding:28px">
-            <h1 style="font-family:Georgia,serif;color:#c9a84c;font-size:20px;margin:0 0 12px">GrantFlow OS</h1>
+          <div style="font-family:${BRAND.bodyFont};background:${BRAND.colors.bg};color:${BRAND.colors.text};padding:28px">
+            <img src="${esc(BRAND.appUrl)}/brand/synara-logo-email.png" width="240" alt="${esc(BRAND.product)}" style="display:block;border:0;margin:0 0 16px;color:${BRAND.colors.gold};font-family:${BRAND.headingFont};font-size:20px">
             <p style="margin:0 0 6px;font-size:16px"><strong>${esc(item.title)}</strong> ${esc(when)}.</p>
-            <p style="margin:0 0 4px;color:#b3ada0;font-size:14px">${esc(item.subtitle)}</p>
-            <p style="margin:0 0 18px;color:#b3ada0;font-size:14px">Deadline: ${esc(item.date)}</p>
-            <a href="${esc(item.link)}" style="background:#c9a84c;color:#0d0d0d;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open in GrantFlow OS</a>
+            <p style="margin:0 0 4px;color:${BRAND.colors.muted};font-size:14px">${esc(item.subtitle)}</p>
+            <p style="margin:0 0 18px;color:${BRAND.colors.muted};font-size:14px">Deadline: ${esc(item.date)}</p>
+            <a href="${esc(item.link)}" style="background:${BRAND.colors.gold};color:${BRAND.colors.bg};border:0;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open in ${esc(BRAND.shortName)}</a>
           </div>`;
 
         try {

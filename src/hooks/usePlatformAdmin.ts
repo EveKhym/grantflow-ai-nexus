@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
-/** True when the signed-in user is on the internal GrantFlow team (platform_admins). */
+/** True when the signed-in user is on the internal Synara team (platform_admins). */
 export function usePlatformAdmin() {
   const { user } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);

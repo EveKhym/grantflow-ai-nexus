@@ -1,0 +1,203 @@
+From f195a5a6f5566107931f6eff6578a6c44e9eb6b7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 21:51:43 +0000
+Subject: [PATCH 4/4] Stop admins taking company ownership and forged vault
+ paths
+
+Found in the pre-launch security review, both present in production:
+
+- A company admin could set companies.owner_id to themselves (or anyone),
+  locking the real owner out. Owner and id are now fixed for end-user
+  requests.
+- Vault access trusted any documents row with a matching storage_path, so a
+  member of one company could insert a row pointing at another company's
+  file and read it. End-user documents rows must use their own company's
+  folder, and vault access ignores rows from a different company than the
+  file's folder.
+
+Existing rows are not changed or re-validated. Test 017 fails without the
+fix.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KJ67hpmKNVgKCm9kwS98b9
+---
+ ...00_hotfix_company_owner_and_vault_path.sql | 73 ++++++++++++++++
+ .../017_company_owner_vault_path.test.sql     | 86 +++++++++++++++++++
+ 2 files changed, 159 insertions(+)
+ create mode 100644 supabase/migrations/20261207251600_hotfix_company_owner_and_vault_path.sql
+ create mode 100644 supabase/tests/017_company_owner_vault_path.test.sql
+
+diff --git a/supabase/migrations/20261207251600_hotfix_company_owner_and_vault_path.sql b/supabase/migrations/20261207251600_hotfix_company_owner_and_vault_path.sql
+new file mode 100644
+index 0000000..c45fdd8
+--- /dev/null
++++ b/supabase/migrations/20261207251600_hotfix_company_owner_and_vault_path.sql
+@@ -0,0 +1,73 @@
++-- Hotfix: two tenant-isolation gaps found in the pre-launch security review.
++--
++-- 1. A company admin (not the owner) could run
++--      UPDATE companies SET owner_id = auth.uid()
++--    because companies_update_admin allows admins to update every column. The
++--    admin became owner and the real owner lost all access. Owner and id are now
++--    fixed for end-user requests; service-role maintenance is unaffected.
++--
++-- 2. Vault access looked up documents by storage_path alone, then authorised
++--    against that row's company. A member of company A could insert a documents
++--    row pointing at company B's file path and read B's file. Paths are always
++--    '<company_id>/<document_id>/<file name>', so:
++--      - new or changed documents rows from end users must use their own
++--        company's folder (existing rows are not touched or re-validated);
++--      - vault access only honours a documents row whose company matches the
++--        folder the file is in.
++--
++-- No data is changed.
++-- ROLLBACK:
++--   DROP TRIGGER IF EXISTS trg_companies_identity_guard ON public.companies;
++--   DROP TRIGGER IF EXISTS trg_documents_path_guard ON public.documents;
++--   DROP FUNCTION IF EXISTS app_private.guard_company_identity();
++--   DROP FUNCTION IF EXISTS app_private.guard_document_path();
++--   and re-run can_access_vault_object from 20261207120000_phase0_security_hardening.sql.
++
++CREATE OR REPLACE FUNCTION app_private.guard_company_identity()
++RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
++BEGIN
++  IF coalesce(auth.role(), '') IN ('authenticated', 'anon')
++     AND (NEW.owner_id IS DISTINCT FROM OLD.owner_id OR NEW.id IS DISTINCT FROM OLD.id) THEN
++    RAISE EXCEPTION 'A company''s owner cannot be changed here.' USING ERRCODE = '42501';
++  END IF;
++  RETURN NEW;
++END; $$;
++REVOKE ALL ON FUNCTION app_private.guard_company_identity() FROM PUBLIC, anon, authenticated;
++DROP TRIGGER IF EXISTS trg_companies_identity_guard ON public.companies;
++CREATE TRIGGER trg_companies_identity_guard BEFORE UPDATE ON public.companies
++  FOR EACH ROW EXECUTE FUNCTION app_private.guard_company_identity();
++
++CREATE OR REPLACE FUNCTION app_private.guard_document_path()
++RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
++BEGIN
++  IF coalesce(auth.role(), '') IN ('authenticated', 'anon')
++     AND NEW.storage_path IS NOT NULL
++     AND lower(split_part(NEW.storage_path, '/', 1)) IS DISTINCT FROM NEW.company_id::text THEN
++    RAISE EXCEPTION 'Document files must be stored in their own company''s folder.' USING ERRCODE = '42501';
++  END IF;
++  RETURN NEW;
++END; $$;
++REVOKE ALL ON FUNCTION app_private.guard_document_path() FROM PUBLIC, anon, authenticated;
++DROP TRIGGER IF EXISTS trg_documents_path_guard ON public.documents;
++CREATE TRIGGER trg_documents_path_guard BEFORE INSERT OR UPDATE OF storage_path, company_id ON public.documents
++  FOR EACH ROW EXECUTE FUNCTION app_private.guard_document_path();
++
++CREATE OR REPLACE FUNCTION app_private.can_access_vault_object(_name text, _owner uuid, _user_id uuid)
++RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
++DECLARE
++  _doc_id uuid;
++  _company text := lower(split_part(_name, '/', 1));
++BEGIN
++  IF _company !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN RETURN false; END IF;
++  -- Only a documents row in the same company as the file's folder decides access.
++  SELECT id INTO _doc_id FROM public.documents
++   WHERE storage_path = _name AND company_id = _company::uuid
++   ORDER BY created_at LIMIT 1;
++  IF _doc_id IS NOT NULL THEN
++    RETURN app_private.can_access_document(_doc_id, _user_id);
++  END IF;
++  RETURN app_private.is_company_admin(_company::uuid, _user_id)
++      OR (_owner IS NOT NULL AND _owner = _user_id AND app_private.is_company_member(_company::uuid, _user_id));
++END; $$;
++REVOKE ALL ON FUNCTION app_private.can_access_vault_object(text, uuid, uuid) FROM PUBLIC, anon;
++GRANT EXECUTE ON FUNCTION app_private.can_access_vault_object(text, uuid, uuid) TO authenticated, service_role;
+diff --git a/supabase/tests/017_company_owner_vault_path.test.sql b/supabase/tests/017_company_owner_vault_path.test.sql
+new file mode 100644
+index 0000000..dee32bc
+--- /dev/null
++++ b/supabase/tests/017_company_owner_vault_path.test.sql
+@@ -0,0 +1,86 @@
++-- Hotfix: an admin cannot take ownership of a company, and a member of one
++-- company cannot reach another company's vault file through a forged documents row.
++BEGIN;
++SET client_min_messages = warning;
++INSERT INTO auth.users (id, email, email_confirmed_at) VALUES
++  ('00000000-0000-0000-0000-00000000d101', 'own-a@example.invalid', now()),
++  ('00000000-0000-0000-0000-00000000d102', 'adm-a@example.invalid', now()),
++  ('00000000-0000-0000-0000-00000000d103', 'wri-a@example.invalid', now()),
++  ('00000000-0000-0000-0000-00000000d104', 'own-b@example.invalid', now())
++  ON CONFLICT DO NOTHING;
++INSERT INTO public.profiles (id, plan_tier, subscription_status) VALUES
++  ('00000000-0000-0000-0000-00000000d101', 'team', 'active')
++  ON CONFLICT (id) DO UPDATE SET plan_tier = EXCLUDED.plan_tier, subscription_status = EXCLUDED.subscription_status;
++INSERT INTO public.companies (id, owner_id, name) VALUES
++  ('d1d1d1d1-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000d101', 'Owner Co A'),
++  ('d2d2d2d2-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000d104', 'Owner Co B');
++INSERT INTO public.company_members (company_id, user_id, role) VALUES
++  ('d1d1d1d1-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000d102', 'admin'),
++  ('d1d1d1d1-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000d103', 'grant_writer')
++  ON CONFLICT DO NOTHING;
++-- A file in company B's folder with no documents row (e.g. left by a failed upload).
++INSERT INTO storage.buckets (id, name) VALUES ('vault', 'vault') ON CONFLICT DO NOTHING;
++INSERT INTO storage.objects (bucket_id, name, owner) VALUES
++  ('vault', 'd2d2d2d2-0000-0000-0000-000000000001/d2d2d2d2-0000-0000-0000-0000000000f1/tax.pdf', '00000000-0000-0000-0000-00000000d104');
++-- A legacy forged row inserted directly (bypassing the new guard) must still be ignored.
++INSERT INTO public.documents (id, company_id, uploaded_by, file_name, storage_path, access_level) VALUES
++  ('d1d1d1d1-0000-0000-0000-0000000000f9', 'd1d1d1d1-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000d103',
++   'tax.pdf', 'd2d2d2d2-0000-0000-0000-000000000001/d2d2d2d2-0000-0000-0000-0000000000f1/tax.pdf', 'team_view');
++DO $$
++DECLARE ok boolean; n int;
++BEGIN
++  -- 1. Admin cannot make themselves (or anyone) owner.
++  PERFORM set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000d102","role":"authenticated"}', true);
++  BEGIN
++    UPDATE public.companies SET owner_id = '00000000-0000-0000-0000-00000000d102' WHERE id = 'd1d1d1d1-0000-0000-0000-000000000001';
++    RAISE EXCEPTION 'FAIL: admin took ownership';
++  EXCEPTION WHEN OTHERS THEN
++    IF SQLERRM NOT LIKE '%owner cannot be changed%' THEN RAISE; END IF;
++  END;
++  -- Admin can still edit ordinary fields.
++  UPDATE public.companies SET name = 'Owner Co A (renamed)' WHERE id = 'd1d1d1d1-0000-0000-0000-000000000001';
++  GET DIAGNOSTICS n = ROW_COUNT;
++  IF n <> 1 THEN RAISE EXCEPTION 'FAIL: admin could not rename the company'; END IF;
++  -- The owner cannot hand the company to someone else either.
++  PERFORM set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000d101","role":"authenticated"}', true);
++  BEGIN
++    UPDATE public.companies SET owner_id = '00000000-0000-0000-0000-00000000d104' WHERE id = 'd1d1d1d1-0000-0000-0000-000000000001';
++    RAISE EXCEPTION 'FAIL: owner moved company into another account';
++  EXCEPTION WHEN OTHERS THEN
++    IF SQLERRM NOT LIKE '%owner cannot be changed%' THEN RAISE; END IF;
++  END;
++
++  -- 2. A grant writer in A cannot create a documents row pointing into B's folder.
++  PERFORM set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000d103","role":"authenticated"}', true);
++  BEGIN
++    INSERT INTO public.documents (company_id, uploaded_by, file_name, storage_path, access_level, file_size) VALUES
++      ('d1d1d1d1-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000d103', 'x.pdf',
++       'd2d2d2d2-0000-0000-0000-000000000001/d2d2d2d2-0000-0000-0000-0000000000f2/x.pdf', 'team_view', 1000);
++    RAISE EXCEPTION 'FAIL: forged cross-company path accepted';
++  EXCEPTION WHEN OTHERS THEN
++    IF SQLERRM NOT LIKE '%own company''s folder%' THEN RAISE; END IF;
++  END;
++  -- ...nor repoint an existing row of their own.
++  BEGIN
++    UPDATE public.documents SET storage_path = 'd2d2d2d2-0000-0000-0000-000000000001/zz/x.pdf'
++     WHERE id = 'd1d1d1d1-0000-0000-0000-0000000000f9';
++    GET DIAGNOSTICS n = ROW_COUNT;
++    IF n > 0 THEN RAISE EXCEPTION 'FAIL: path repointed into another company'; END IF;
++  EXCEPTION WHEN OTHERS THEN
++    IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF;
++  END;
++  -- Own-folder uploads still work.
++  INSERT INTO public.documents (company_id, uploaded_by, file_name, storage_path, access_level, file_size) VALUES
++    ('d1d1d1d1-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000d103', 'ok.pdf',
++     'd1d1d1d1-0000-0000-0000-000000000001/d1d1d1d1-0000-0000-0000-0000000000f3/ok.pdf', 'team_view', 1000);
++
++  -- 3. The forged legacy row does not open B's file to A's members.
++  ok := app_private.can_access_vault_object('d2d2d2d2-0000-0000-0000-000000000001/d2d2d2d2-0000-0000-0000-0000000000f1/tax.pdf',
++        '00000000-0000-0000-0000-00000000d104', '00000000-0000-0000-0000-00000000d103');
++  IF ok THEN RAISE EXCEPTION 'FAIL: forged documents row opened another company''s file'; END IF;
++  -- B's owner still can.
++  ok := app_private.can_access_vault_object('d2d2d2d2-0000-0000-0000-000000000001/d2d2d2d2-0000-0000-0000-0000000000f1/tax.pdf',
++        '00000000-0000-0000-0000-00000000d104', '00000000-0000-0000-0000-00000000d104');
++  IF NOT ok THEN RAISE EXCEPTION 'FAIL: owner lost access to own file'; END IF;
++END $$;
++ROLLBACK;
+-- 
+2.43.0
+

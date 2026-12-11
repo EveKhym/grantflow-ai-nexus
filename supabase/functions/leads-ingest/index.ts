@@ -101,6 +101,9 @@ Deno.serve(async (req) => {
     .upsert(rows, { onConflict: "source,opportunity_id" })
     .select("id");
 
-  if (error) return json({ error: error.message, errors }, 500);
+  if (error) {
+    console.error("leads-ingest upsert failed", error.message);
+    return json({ error: "Could not store records", errors }, 500);
+  }
   return json({ ok: true, accepted: data?.length ?? 0, rejected: errors.length, errors });
 });
