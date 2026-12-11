@@ -240,12 +240,22 @@ if (!up) { server.kill(); throw new Error("vite preview did not start"); }
 
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`); };
+// Fails a page that scrolls sideways (content wider than the viewport), which breaks phone layouts.
+const noSideScroll = async (page, label) => {
+  const w = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, vw: window.innerWidth }));
+  check(`${label} fits the screen width`, w.doc <= w.vw + 1, `${w.doc}px content in a ${w.vw}px viewport`);
+};
 const grantRow = (id) => JSON.parse(psql(`SELECT to_jsonb(g) FROM public.grants g WHERE id = '${id}'`));
 
 const browser = await chromium.launch();
 let page;
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1360, height: 1000 }, deviceScaleFactor: 1, acceptDownloads: true });
+  // E2E_MOBILE=1 runs the same journey on a phone-sized touch screen.
+  const mobile = process.env.E2E_MOBILE === "1";
+  const ctx = await browser.newContext({
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1360, height: 1000 },
+    isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1, acceptDownloads: true,
+  });
   await ctx.addInitScript(([key, s, co]) => { localStorage.setItem(key, JSON.stringify(s)); localStorage.setItem("activeCompanyId", co); }, [`sb-${REF}-auth-token`, session, COMPANY_ID]);
   await ctx.route(`${SUPABASE}/**`, handle);
   page = await ctx.newPage();
@@ -279,6 +289,7 @@ try {
   const webs = await page.getByTestId("check-registration:state_vendor").getAttribute("data-status");
   check("WEBS registration the RFQ requires is listed for the subscriber to confirm", webs === "needs_confirmation", webs);
   await page.screenshot({ path: `${OUT}/a01-import-detail.png`, fullPage: true });
+  await noSideScroll(page, "Opportunity detail");
 
   // 2. Isolation: not in the shared catalog, invisible to another subscriber.
   const search = JSON.parse(asUser(`SELECT public.search_funding_opportunities(_q => 'Exampleton', _statuses => ARRAY['verified_open','verification_pending','closed','expired'])`));
@@ -314,6 +325,7 @@ try {
   check("Official link goes to the issuer's address from the document", (await page.getByRole("link", { name: /Open the official application/ }).getAttribute("href")) === "https://exampleton.example.gov/bids/ext-2027-014");
   check("Contract drafts offer contract sections (technical approach, capability statement)", await page.getByRole("tab", { name: "Proposal drafts" }).count() === 1);
   await page.screenshot({ path: `${OUT}/a02-workspace.png`, fullPage: true });
+  await noSideScroll(page, "Application workspace");
 
   // 5. Submitted is refused before approval (UI and database).
   await page.getByRole("combobox", { name: "Stage" }).click();
@@ -416,6 +428,7 @@ try {
   await page.goto(`${BASE}/grants/${grantId}/package`);
   await page.getByTestId("package").waitFor();
   check("Approved package has no DRAFT mark", await page.getByTestId("draft-mark").count() === 0);
+  await noSideScroll(page, "Package page");
   const [mdDl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Markdown" }).click()]);
   const md = readFileSync(await mdDl.path(), "utf8");
   writeFileSync(`${OUT}/package.md`, md);

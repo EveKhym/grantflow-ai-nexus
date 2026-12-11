@@ -107,7 +107,7 @@ export default function ApplicationPackage() {
     <div className="max-w-4xl space-y-4" data-testid="package">
       <div className="flex items-center justify-between gap-2 flex-wrap print:hidden">
         <Button asChild variant="ghost" size="sm"><Link to={`/grants/${g.id}`}><ArrowLeft className="h-4 w-4 mr-1.5" />Back to application</Link></Button>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => window.print()}><Printer className="h-4 w-4 mr-1.5" />Print / Save as PDF</Button>
           <Button size="sm" variant="outline" onClick={() => download(`${base}.docx`, docx(), DOCX_TYPE)} data-testid="export-docx"><FileText className="h-4 w-4 mr-1.5" />Word (.docx)</Button>
           <Button size="sm" variant="outline" onClick={zip} disabled={zipping} data-testid="export-zip">{zipping ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <FileArchive className="h-4 w-4 mr-1.5" />}ZIP package</Button>
@@ -167,23 +167,23 @@ export default function ApplicationPackage() {
         {(budget.lines ?? []).length > 0 && (
           <section>
             <h2 className="font-serif text-lg mb-1">{g.application_kind === "contract" ? "Pricing" : "Budget"}</h2>
-            <table className="w-full text-left">
+            <div className="overflow-x-auto print:overflow-visible"><table className="w-full min-w-[28rem] text-left">
               <thead><tr className="border-b"><th className="py-1">Category</th><th>Description</th><th className="text-right">Amount</th><th className="pl-3">Basis</th></tr></thead>
               <tbody>
                 {budget.lines!.map((l, i) => <tr key={i} className="border-b border-border/50"><td className="py-1">{BUDGET_LABEL[l.category]}</td><td>{l.description}</td><td className="text-right">{usd(l.amount)}</td><td className="pl-3">{l.basis}</td></tr>)}
                 <tr className="font-semibold"><td className="py-1">Total</td><td /><td className="text-right">{usd(budgetTotal(budget))}</td><td /></tr>
               </tbody>
-            </table>
+            </table></div>
           </section>
         )}
 
         {items.length > 0 && (
           <section>
             <h2 className="font-serif text-lg mb-1">Compliance checklist</h2>
-            <table className="w-full text-left">
+            <div className="overflow-x-auto print:overflow-visible"><table className="w-full min-w-[28rem] text-left">
               <thead><tr className="border-b"><th className="py-1">Requirement</th><th>Required</th><th>Status</th><th>Source</th></tr></thead>
               <tbody>{items.map((i) => <tr key={i.id} className="border-b border-border/50 align-top"><td className="py-1 pr-2">{i.text}</td><td>{i.mandatory ? "Yes" : "No"}</td><td>{STATUS_LABEL[i.status]}</td><td>{ORIGIN_LABEL[i.origin]}</td></tr>)}</tbody>
-            </table>
+            </table></div>
           </section>
         )}
 
