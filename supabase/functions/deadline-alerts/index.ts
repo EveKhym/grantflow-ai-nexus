@@ -136,12 +136,12 @@ Deno.serve(async (req) => {
         const when = item.days === 0 ? "is due today" : `is due in ${item.days} day${item.days === 1 ? "" : "s"}`;
         const subject = `${item.entityType === "grant" ? "Grant deadline" : "Task due"}: ${item.title} ${when}`;
         const html = `
-          <div style="font-family:Inter,Arial,sans-serif;background:#0d0d0d;color:#f5f2ea;padding:28px">
-            <h1 style="font-family:Georgia,serif;color:#c9a84c;font-size:20px;margin:0 0 12px">${esc(BRAND.product)}</h1>
+          <div style="font-family:${BRAND.bodyFont};background:${BRAND.colors.bg};color:${BRAND.colors.text};padding:28px">
+            <h1 style="font-family:${BRAND.headingFont};color:${BRAND.colors.gold};font-size:20px;margin:0 0 12px">${esc(BRAND.product)}</h1>
             <p style="margin:0 0 6px;font-size:16px"><strong>${esc(item.title)}</strong> ${esc(when)}.</p>
-            <p style="margin:0 0 4px;color:#b3ada0;font-size:14px">${esc(item.subtitle)}</p>
-            <p style="margin:0 0 18px;color:#b3ada0;font-size:14px">Deadline: ${esc(item.date)}</p>
-            <a href="${esc(item.link)}" style="background:#c9a84c;color:#0d0d0d;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open in ${esc(BRAND.shortName)}</a>
+            <p style="margin:0 0 4px;color:${BRAND.colors.muted};font-size:14px">${esc(item.subtitle)}</p>
+            <p style="margin:0 0 18px;color:${BRAND.colors.muted};font-size:14px">Deadline: ${esc(item.date)}</p>
+            <a href="${esc(item.link)}" style="background:${BRAND.colors.gold};color:${BRAND.colors.bg};padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open in ${esc(BRAND.shortName)}</a>
           </div>`;
 
         try {

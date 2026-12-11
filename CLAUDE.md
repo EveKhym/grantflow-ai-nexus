@@ -5,11 +5,29 @@
 2. Don't repeat work that `PROJECT_PROGRESS.md` marks done. Don't reopen decisions recorded in `PROJECT_REQUIREMENTS.md §6`.
 3. Update `PROJECT_PROGRESS.md` (and the other files where relevant) at the end of every phase or work block, and commit them with the code.
 
+## Permanent project identity (founder master instructions, 11 Dec 2026)
+- **SYNARA AI** · Funding & Opportunity OS · "Intelligent Funding. Limitless Possibilities." · Powered by SynthBridge. Formerly GrantFlow AI Nexus (internal names such as the Supabase/Vercel project `grantflow-ai-nexus` stay; customer-facing text says SYNARA AI).
+- Repository `EveKhym/synara-ai-grantflow`. Integration branch with all launch work: `claude/magical-wozniak-79hhdt` (later thread branches build on it). Security-only release branch: `claude/security-hotfix`.
+- This app is independent of BizLaunch WA, Legal Alchemy, My Clarity Digital Journal, CareLume, CelluRae (the app), Shaya Studio and Synco OS. Never modify their repositories. If an instruction belongs to another project, stop and say so.
+- Hosting: Vercel is the approved production frontend host (team `synthbridge-ai`, project `grantflow-ai-nexus`, preview per commit). The existing Lovable Cloud Supabase project `cespjhumhcutpqhnkbmk` stays the only backend; never create another Supabase project or migrate data without explicit approval. Keep https://grantflow-ai-nexus.lovable.app live until the Vercel site is verified.
+- Providers: Stripe (billing, **test mode** until the founder approves live), Resend (email; inbound forwarding off until domain, sender and webhook checks pass), SAM.gov official API (`SAM_GOV_API_KEY`), AI via `_shared/ai.ts` (Lovable gateway or `AI_BASE_URL`/`AI_API_KEY`).
+- Plans: Individual $29/mo, Team $89/mo, Agency $199/mo; annual prices need founder approval.
+- Brand tokens (only in `src/index.css`, `tailwind.config.ts`, `src/lib/brand.ts`, `supabase/functions/_shared/brand.ts`): black/charcoal #141414, champagne gold #C9AB75, platinum #E5E4E2, warm ivory #F8F5EF, optional lavender #B9AEC9. Playfair Display for h1/h2 and `font-display`; Inter for everything else. Keep eligibility/warning colours meaningful and text at WCAG AA.
+- Founder workspace: five private organizations (Sweet Home Private Care LLC, CelluRae Health, Quaint Management & Staffing, Pathways of Hope Foundation, SynthBridge AI & Consulting). Check existing profiles first; never duplicate them; never invent identifiers, certifications or financials. Founder briefing 06:00 America/Los_Angeles.
+- Truthfulness: no fabricated testimonials, statistics, partnerships or success stories; no "nationwide" coverage claim without evidence; AI never overrides mandatory eligibility; nothing is called production-ready until a live test passes; mocked vs live tests are always labelled.
+- Future Synco OS integration is roadmap only and must not delay launch or expose subscriber data.
+
+## Approval boundaries (founder must approve in writing)
+Merging to `main` or deploying production; production database changes; live billing; DNS changes; purchases; external communications; destructive database operations. Everything else (development, tests, docs, previews, PRs) proceeds without asking. Never ask for secret values in chat: point to the secure settings location by exact variable name.
+
+## Where status lives
+`PROJECT_PROGRESS.md` (latest status, commits, CI), `RELEASE_PLAN.md` (security release), `FOUNDER_ACTION_CHECKLIST.md` (the only founder to-do list), `docs/VERCEL_HOSTING.md`, `docs/POST_RELEASE_CHECKS.md`.
+
 ## Product
 SYNARA AI — Synara Funding OS, powered by SynthBridge (formerly "GrantFlow OS"). A US funding intelligence SaaS: grant discovery, procurement, AI matching, AI grant writing, vault, multi-company, paid subscriptions.
 
 ## Hard rules
-- **Never push to or merge into `main`** without the founder's explicit approval. `main` is synced to Lovable, which deploys production. Develop on the assigned `claude/*` branch.
+- **Never push to or merge into `main`** without the founder's explicit approval. `main` is synced to Lovable, which deploys the current production site and the backend (edge functions, migrations); Vercel builds every branch as a preview. Develop on the assigned `claude/*` branch.
 - **Never** commit secrets, activate paid services, create duplicate infrastructure, or touch other repositories.
 - **Migrations:** add new files only, timestamped after the latest one. Never edit or delete an applied migration. Changes must be additive and safe for existing production data. Note the rollback in a comment at the top. Schedule cron jobs with `cron.unschedule(...) WHERE EXISTS` before `cron.schedule`.
 - Every security-relevant change needs a test in `supabase/tests/`.

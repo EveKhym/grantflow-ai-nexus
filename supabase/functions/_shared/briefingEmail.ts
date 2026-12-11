@@ -55,6 +55,13 @@ function daysLeft(close: string | null | undefined, today: string): string {
   return d === 0 ? `due today (${close})` : d === 1 ? `due tomorrow (${close})` : `due ${close} · ${d} days left`;
 }
 
+// Approved palette and fonts (kept here, not imported from brand.ts, so this module stays pure: brand.ts reads env).
+const STYLE = {
+  bg: "#141414", gold: "#C9AB75", platinum: "#E5E4E2", ivory: "#F8F5EF",
+  headingFont: "'Playfair Display',Georgia,serif", bodyFont: "Inter,Arial,Helvetica,sans-serif",
+  tagline: "Intelligent Funding. Limitless Possibilities.", endorsement: "Powered by SynthBridge",
+} as const;
+
 export function renderBriefingEmail(d: Delivery, appUrl: string, product = "SYNARA AI") {
   const app = appUrl.replace(/\/+$/, "");
   const totals = { ready: 0, closing: 0, fresh: 0 };
@@ -66,7 +73,8 @@ export function renderBriefingEmail(d: Delivery, appUrl: string, product = "SYNA
   const subject = `Your ${product} briefing for ${d.briefing_date}: ${totals.ready} ready to apply, ${totals.closing} closing within 14 days`;
   const html: string[] = [];
   const text: string[] = [];
-  html.push(`<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#1a1a1a">`);
+  html.push(`<div style="font-family:${STYLE.bodyFont};max-width:640px;margin:0 auto;color:#141414;background:${STYLE.ivory}">`);
+  html.push(`<div style="background:${STYLE.bg};padding:16px 20px"><span style="font-family:${STYLE.headingFont};color:${STYLE.gold};font-size:20px;letter-spacing:0.04em">${esc(product)}</span><br><span style="color:${STYLE.platinum};font-size:12px">${esc(STYLE.tagline)}</span></div><div style="padding:4px 20px 20px">`);
   html.push(`<h1 style="font-size:20px">Good morning${d.display_name ? `, ${esc(d.display_name)}` : ""}</h1>`);
   html.push(`<p>Your daily briefing for ${esc(d.briefing_date)}: ${totals.ready} ready to apply, ${totals.closing} closing within 14 days, ${totals.fresh} new.</p>`);
   text.push(`Your daily briefing for ${d.briefing_date}: ${totals.ready} ready to apply, ${totals.closing} closing within 14 days, ${totals.fresh} new.`, "");
@@ -115,7 +123,7 @@ export function renderBriefingEmail(d: Delivery, appUrl: string, product = "SYNA
   }
   const note = d.briefings[0]?.content.note ?? "Recommendations are suggestions based on your profile and published requirements. Funders decide eligibility and awards.";
   html.push(`<p style="font-size:12px;color:#666;margin-top:24px">${esc(note)} Always confirm details on the official listing before applying.</p>`);
-  html.push(`<p style="font-size:12px;color:#666"><a href="${esc(app)}/recommendations">Open recommendations</a> · <a href="${esc(app)}/settings">Change briefing time or turn off these emails</a></p><p style="font-size:11px;color:#8a7a52">${esc(product)} · Powered by SynthBridge</p></div>`);
+  html.push(`<p style="font-size:12px;color:#666"><a href="${esc(app)}/recommendations">Open recommendations</a> · <a href="${esc(app)}/settings">Change briefing time or turn off these emails</a></p><p style="font-size:11px;color:#6b5a3a">${esc(product)} · ${esc(STYLE.endorsement)}</p></div></div>`);
   text.push(note, "", `Open recommendations: ${app}/recommendations`, `Change briefing time or turn off these emails: ${app}/settings`);
   return { subject, html: html.join(""), text: text.join("\n") };
 }

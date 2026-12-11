@@ -9,5 +9,8 @@ export const BRAND = {
   supportEmail: Deno.env.get("SUPPORT_EMAIL") ?? null,
   appUrl: (Deno.env.get("APP_URL") ?? "https://grantflow-ai-nexus.lovable.app").replace(/\/+$/, ""),
   emailFrom: Deno.env.get("EMAIL_FROM") ?? "SYNARA AI <onboarding@resend.dev>",
-  colors: { bg: "#0d0d0d", text: "#f5f2ea", muted: "#b3ada0", gold: "#c9a84c" },
+  // Approved palette: black/charcoal, warm ivory, platinum, champagne gold.
+  colors: { bg: "#141414", text: "#F8F5EF", muted: "#B8B4AC", gold: "#C9AB75", platinum: "#E5E4E2", ivory: "#F8F5EF" },
+  headingFont: "'Playfair Display',Georgia,serif",
+  bodyFont: "Inter,Arial,Helvetica,sans-serif",
 } as const;
