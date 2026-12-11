@@ -168,6 +168,9 @@ try {
   check("Discarded suggestions are disclosed", /discarded because the quoted words weren't found/.test(dialogText));
   check("Identifiers, revenue and certifications are listed as needing confirmation", /EIN · UEI · Washington UBI/.test(dialogText));
   await page.screenshot({ path: `${OUT}/p02-assistant-suggestions.png` });
+  const box = await page.getByRole("dialog").boundingBox();
+  const vw = page.viewportSize().width;
+  check("Assistant dialog fits the screen width", !!box && box.x >= 0 && box.x + box.width <= vw + 1, box ? `${Math.round(box.x)}–${Math.round(box.x + box.width)} of ${vw}px` : "no dialog");
   for (const name of ["Branding, printing and promotional products", "Scrubs, uniforms and nursing essentials", "Academy and corporate training",
     "Healthcare and care organizations", "Universities and schools", "Professional development"]) {
     await page.getByTestId("assistant-result").locator("label").filter({ hasText: name }).first().locator("button[role=checkbox]").click();
