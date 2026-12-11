@@ -62,6 +62,27 @@ async function checkResolves(host: string, resolver: Resolver | null) {
   if (addrs.some(isPrivateAddress)) throw new FetchRefused("That link points to a private network.", "private_address");
 }
 
+/**
+ * A fetch for features that read a subscriber-supplied website page by page (the profile assistant): every
+ * request and every redirect hop gets the same URL-shape and DNS checks as safeFetch, so it cannot reach IP
+ * literals, private networks or non-standard ports. Returns the final Response; callers apply their own limits.
+ */
+export function guardedFetch(inner: typeof fetch = fetch, resolver: Resolver | null = defaultResolver): typeof fetch {
+  return async (input, init = {}) => {
+    let url = checkUrlShape(input instanceof Request ? input.url : String(input));
+    for (let hop = 0; hop <= 3; hop++) {
+      await checkResolves(url.hostname, resolver);
+      const res = await inner(url.toString(), { ...init, redirect: "manual" });
+      if (![301, 302, 303, 307, 308].includes(res.status)) return res;
+      const loc = res.headers.get("location");
+      await res.body?.cancel();
+      if (!loc) throw new FetchRefused("The site redirected without a destination.", "bad_redirect");
+      url = checkUrlShape(new URL(loc, url).toString());
+    }
+    throw new FetchRefused("Too many redirects.", "redirects");
+  };
+}
+
 export const IMPORT_AGENT = "SynaraFundingOS/1.0 (subscriber-requested import of one page; respects robots.txt)";
 const ACCEPTED = /^(text\/html|application\/xhtml\+xml|text\/plain|application\/pdf|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|application\/octet-stream)\b/i;
 

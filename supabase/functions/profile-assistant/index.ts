@@ -6,6 +6,7 @@ import { corsHeaders, errorResponse, HttpError, isUuid, json } from "../_shared/
 import { AiUnavailableError, callTool } from "../_shared/ai.ts";
 import { robotsAllows } from "../_shared/discovery/robots.ts";
 import { fetchWithRetry } from "../_shared/discovery/util.ts";
+import { guardedFetch } from "../_shared/intake/fetchGuard.ts";
 import {
   CODES_SYSTEM, CODES_TOOL, type CodeCandidate, type CodeChoice, EXTRACT_SYSTEM, EXTRACT_TOOL, extractPrompt, type RawExtraction,
   runProfileAssistant,
@@ -35,7 +36,8 @@ Deno.serve(async (req) => {
     if (error) throw new Error(error.message);
     if (!ok) throw new HttpError(429, "Daily AI limit reached for this organization. Try again tomorrow.");
 
-    const fetchFn: typeof fetch = (u, init) => fetchWithRetry(String(u), init, { retries: 1, timeoutMs: 15_000 });
+    // The website is subscriber-supplied: every page, redirect and robots.txt request goes through the SSRF guard.
+    const fetchFn = guardedFetch((u, init) => fetchWithRetry(String(u), init, { retries: 1, timeoutMs: 15_000 }));
     const result = await runProfileAssistant(hasSite ? website : null, {
       fetchFn,
       robotsAllows: (u) => robotsAllows(u, fetchFn),
