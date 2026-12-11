@@ -81,7 +81,7 @@ export default function Landing() {
             </Button>
             <Button asChild size="lg" variant="outline" className="w-full sm:w-auto"><a href="#how-it-works">See how it works</a></Button>
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">Paid plans from $29/month · Cancel anytime · No free tier</p>
+          <p className="mt-4 text-xs text-muted-foreground">Paid plans from $33/month · Cancel anytime · No free tier</p>
 
           <p className="mx-auto mt-14 max-w-2xl border-t border-border/70 pt-8 text-xs leading-relaxed text-muted-foreground">
             Synara does not guarantee awards or contracts, and funders decide eligibility. Source coverage is listed in the

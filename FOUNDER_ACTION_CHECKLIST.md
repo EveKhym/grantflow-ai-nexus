@@ -36,7 +36,7 @@ Do these top to bottom. Each one has a safe test that touches only your own test
 | **L9** | **Custom domain** (changes DNS: your approval) | vercel.com → project → **Settings → Domains → Add** `app.<your-domain>`; add the DNS record Vercel shows at your registrar. Then add secret `APP_URL` = `https://app.<your-domain>` and the same address under Lovable → Cloud → **Authentication → URL configuration** (Site URL and Redirect URLs). | `https://app.<your-domain>` loads with a valid padlock; a password-reset email links back to it. | B5 |
 | **L10** | **Legal** | Send the legal entity name and address for the Terms and Privacy pages (C3). Have counsel confirm the "facts with a link" basis (A7). Until counsel confirms, sources marked `curated_facts_with_link` or `needs_permission` stay off. | — | C3, A7 |
 | **L11** | **Approve the full release** | Reply **"approve full release"** after the hotfix has run cleanly for a day. Merging it deploys the new site on Vercel and Lovable. | `docs/POST_RELEASE_CHECKS.md` part 2. | `RELEASE_PLAN.md §10` |
-| **L12** | **Approve live billing** (last) | Only after L6 passes end to end. Reply **"approve live billing"**; then repeat L6 in live mode and add `STRIPE_LIVE_MODE` = `approved`. | One real $29 purchase on your own card, then refund it in Stripe. | B6 step 8 |
+| **L12** | **Approve live billing** (last) | Only after L6 passes end to end. Reply **"approve live billing"**; then repeat L6 in live mode and add `STRIPE_LIVE_MODE` = `approved`. | One real $33 purchase on your own card, then refund it in Stripe. | B6 step 8 |
 
 ## 2. Optional, after launch
 
@@ -50,7 +50,7 @@ Do these top to bottom. Each one has a safe test that touches only your own test
 
 - [x] **Hosting: Vercel** for the website; the backend (database, sign-in, storage, edge functions, scheduled jobs) stays on Lovable Cloud. No data moves.
 - [x] **Billing: Stripe**, test mode until L12.
-- [x] **Plans:** Individual $29, Team $89, Agency $199 per month.
+- [x] **Plans (final, 11 Dec 2026):** Individual $33/month or $330/year (1 organization); Team Plus $88/month or $880/year, marked Most popular (3 organizations); Agency $144/month or $1,440/year (10 organizations). The lookup keys keep the internal id `team` for Team Plus.
 
 ## A. Reference: approvals and decisions
 
@@ -175,15 +175,15 @@ The feature stays off until all three settings below exist. Until then, the page
 
 ### B6. Stripe: billing in TEST mode (live payments stay off)
 1. Create an account at https://dashboard.stripe.com/register. Make sure **Test mode** is on (the toggle at the top right).
-2. Create the products. In **Product catalog → Add product**, create three products: *Synara Individual*, *Synara Team* and *Synara Agency*.
+2. Create the products. In **Product catalog → Add product**, create three products: *Synara Individual*, *Synara Team Plus* and *Synara Agency*.
    - Give each product two recurring prices, monthly and annual.
    - Under each price, open **Advanced pricing options** and set the **Lookup key** exactly as below. The app finds prices by these keys, so no price IDs are needed.
 
      | Product | Monthly price | Monthly lookup key | Annual price | Annual lookup key |
      |---|---|---|---|---|
-     | Individual | $29 | `synara_individual_monthly` | your choice, e.g. $290 | `synara_individual_annual` |
-     | Team | $89 | `synara_team_monthly` | e.g. $890 | `synara_team_annual` |
-     | Agency | $199 | `synara_agency_monthly` | e.g. $1,990 | `synara_agency_annual` |
+     | Individual | $33 | `synara_individual_monthly` | $330 | `synara_individual_annual` |
+     | Team Plus | $88 | `synara_team_monthly` | $880 | `synara_team_annual` |
+     | Agency | $144 | `synara_agency_monthly` | $1,440 | `synara_agency_annual` |
 3. Create the API key. In **Developers → API keys**, use the **test** secret key (`sk_test_…`). A restricted test key (`rk_test_…`) also works if it has these permissions:
    - write: Customers, Checkout Sessions, Subscriptions, Customer portal;
    - read: Prices, Products, Invoices.

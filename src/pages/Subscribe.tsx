@@ -67,7 +67,10 @@ export default function Subscribe() {
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
           {PLANS.map(p => (
             <Card key={p.id} className={`flex flex-col p-7 ${p.highlighted ? "border-primary shadow-brand" : "border-border/70"}`}>
-              <span className={`self-start rounded-full border px-2.5 py-1 text-xs font-medium ${tierChip(p.id)}`}>{p.name}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${tierChip(p.id)}`}>{p.name}</span>
+                {p.highlighted && <span className="gradient-brand rounded-full px-2.5 py-1 text-xs font-semibold text-primary-foreground">Most popular</span>}
+              </div>
               <div className="mt-5 flex items-baseline gap-1">
                 <span className="font-display text-4xl">{interval === "year" ? p.annual : p.monthly}</span>
                 <span className="text-sm text-muted-foreground">/{interval === "year" ? "year" : "month"}</span>

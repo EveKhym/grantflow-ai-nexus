@@ -21,54 +21,65 @@ export type Plan = {
   features: string[];
 };
 
-// Features list only what every plan actually includes today; the numbers are the plan_limits defaults.
+// Final pricing approved by the founder (11 Dec 2026). Annual = 10 x monthly. Features list only what the product does
+// today; the numbers are the plan_limits defaults (migration 20261207257000 sets Agency to 10 organizations).
 export const PLANS: Plan[] = [
   {
     id: "individual",
     name: "Individual",
-    monthly: "$29",
-    annual: "$290",
-    tagline: "For individuals, solo founders and consultants.",
+    monthly: "$33",
+    annual: "$330",
+    tagline: "For individuals, entrepreneurs, solo founders and small businesses.",
     features: [
-      "1 organization profile, up to 2 people",
-      "Grant and contract discovery with eligibility checks",
-      "Import any opportunity by link, document or text",
-      "Application workspace: checklist, questions, budget",
-      "30 AI-assisted actions per day",
-      "Word, PDF and ZIP application packages",
-      "1 GB secure document vault",
-      "Daily briefing and deadline alerts",
+      "1 organization profile",
+      "Grant and government contract discovery",
+      "Personalized opportunity matching",
+      "Eligibility assessment with AI-assisted review",
+      "AI grant and proposal drafting",
+      "Business profile from your website, with NAICS code help",
+      "Secure document vault (1 GB)",
+      "Private opportunity imports",
+      "Daily personalized funding briefings and deadline alerts",
+      "Budget preparation and application tracking",
+      "Word, PDF and ZIP application exports",
+      "Direct links to official applications",
     ],
   },
   {
     id: "team",
-    name: "Team",
-    monthly: "$89",
-    annual: "$890",
-    tagline: "For nonprofits and growing businesses.",
+    name: "Team Plus",
+    monthly: "$88",
+    annual: "$880",
+    tagline: "For growing businesses, nonprofits, teams and entrepreneurs managing multiple companies.",
     highlighted: true,
     features: [
-      "Up to 3 organization profiles",
-      "Up to 10 people per organization",
+      "Up to 3 independent organization profiles",
       "Everything in Individual",
-      "Team roles, tasks and approval before submission",
-      "80 AI-assisted actions per organization per day",
-      "10 GB document vault per organization",
+      "Separate document vaults and funding pipelines",
+      "Organization-specific recommendations",
+      "Team collaboration with roles and permissions (up to 10 people per organization)",
+      "Task assignments and collaborative application review",
+      "Shared activity log",
+      "Automated daily opportunity matching",
+      "Higher AI allowance: 80 AI-assisted actions per organization per day",
+      "Higher storage: 10 GB per organization",
+      "Opportunity email forwarding, once enabled",
     ],
   },
   {
     id: "agency",
     name: "Agency",
-    monthly: "$199",
-    annual: "$1,990",
-    tagline: "For grant writers and consultants serving several clients.",
+    monthly: "$144",
+    annual: "$1,440",
+    tagline: "For grant writers, consultants, agencies, professional service providers and multi-business entrepreneurs.",
     features: [
-      "Unlimited organization profiles",
+      "Up to 10 independent organization profiles",
+      "Everything in Team Plus",
+      "Multi-client management",
+      "Centralized opportunity and application overview",
       "Up to 25 people per organization",
-      "Everything in Team",
       "200 AI-assisted actions per organization per day",
       "50 GB document vault per organization",
-      "One pipeline across all client organizations",
     ],
   },
 ];
@@ -84,7 +95,7 @@ export const planById = (id?: string | null) => PLANS.find((p) => p.id === id);
 export const PLAN_COMPANY_LIMIT: Record<PlanId, number> = {
   individual: 1,
   team: 3,
-  agency: Infinity,
+  agency: 10,
 };
 
 /** Required grant niche / focus options collected during onboarding. */
