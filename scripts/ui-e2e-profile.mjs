@@ -309,9 +309,11 @@ try {
   check("AI review is shown with its evidence and the eligibility disclaimer", /AI review · strong fit · ranking \+10/.test(aiText) && /eligibility is decided by the rules above, not by AI/.test(aiText) && /Based on: “printing”/.test(aiText), aiText.split("\n").slice(0, 2).join(" | "));
   check("AI review never changes the tier", (await aiCard.getAttribute("data-tier")) === "partner");
   const order = await page.getByTestId("match").evaluateAll((els) => els.map((e) => e.getAttribute("data-tier")));
+  // Same ranks as src/lib/matching.ts: grants and contracts share one list, ordered by rank.
+  const TIER_RANK = { high_priority: 0, go: 0, good_possibility: 1, prepare: 1, partner: 2, subcontract: 2, long_shot: 3, not_eligible: 4, no_go: 4 };
   const firstPartner = order.indexOf("partner");
   const aiIndex = await page.getByTestId("match").evaluateAll((els) => els.findIndex((e) => e.querySelector("[data-testid=ai-review]")));
-  check("AI nudge moves the match up within its tier only", aiIndex >= firstPartner && order[aiIndex] === "partner" && order.slice(0, firstPartner).every((t) => t === "go" || t === "prepare"), `position ${aiIndex}, first partner ${firstPartner}, order ${order.join(",")}`);
+  check("AI nudge moves the match up within its tier only", aiIndex >= firstPartner && order[aiIndex] === "partner" && order.slice(0, firstPartner).every((t) => (TIER_RANK[t] ?? 9) < TIER_RANK.partner), `position ${aiIndex}, first partner ${firstPartner}, order ${order.join(",")}`);
   await aiCard.screenshot({ path: `${OUT}/p05b-ai-review.png` });
 
   // 9. Daily briefing schedule: founder default 06:00 Pacific; the subscriber changes it; DST-aware next delivery.
