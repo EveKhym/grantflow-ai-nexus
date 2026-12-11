@@ -43,7 +43,7 @@ export function Privacy() {
   return (
     <LegalShell title="Privacy Policy" updated="August 2026">
       <section><h2>What we collect</h2><p>We collect the account details you provide (name, email), the organization profiles, documents, grants, and tasks you create in the app, and standard technical logs needed to operate the service.</p></section>
-      <section><h2>How we use it</h2><p>Your data is used to operate {BRAND.productLine}: matching grant opportunities to your organization profile, generating proposal drafts, sending deadline reminders, and providing team collaboration features. We do not sell your data.</p></section>
+      <section><h2>How we use it</h2><p>Your data is used to operate {BRAND.product}: matching grant opportunities to your organization profile, generating proposal drafts, sending deadline reminders, and providing team collaboration features. We do not sell your data.</p></section>
       <section><h2>AI processing</h2><p>Grant text and the organization profile fields you choose to store are sent to our AI provider solely to produce fit scores, summaries, and draft text. Uploaded vault documents are not used to train third-party models.</p></section>
       <section><h2>Storage and access</h2><p>Data is stored on managed cloud infrastructure with row-level security, so records are only accessible to members of the organization they belong to, according to their assigned role.</p></section>
       <section><h2>Your choices</h2><p>You can edit or delete your organizations, documents, and account data at any time from within the app, or request deletion by email.</p></section>
@@ -54,7 +54,7 @@ export function Privacy() {
 export function Terms() {
   return (
     <LegalShell title="Terms of Service" updated="August 2026">
-      <section><h2>Using the service</h2><p>{BRAND.productLine} provides grant discovery, document storage, AI-assisted drafting, and pipeline tracking. You are responsible for the accuracy of the information you submit to funders and for complying with each funder's rules.</p></section>
+      <section><h2>Using the service</h2><p>{BRAND.product} provides discovery of grants, contracts and other funding opportunities, document storage, AI-assisted application preparation, and application tracking. You are responsible for the accuracy of the information you submit to funders and for complying with each funder's rules.</p></section>
       <section><h2>AI-generated content</h2><p>Drafts and fit scores are assistive only. Every application must be reviewed and approved by an authorized person in your organization before submission. We make no guarantee of funding outcomes.</p></section>
       <section><h2>Accounts and roles</h2><p>You are responsible for the members you invite and the roles you assign. Owners and Admins can manage access and remove members at any time.</p></section>
       <section><h2>Subscriptions</h2><p>Paid plans are billed monthly per organization through our checkout partner. Plans can be cancelled at any time and remain active through the end of the paid period.</p></section>

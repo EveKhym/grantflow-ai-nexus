@@ -89,7 +89,7 @@ export default function Dashboard() {
           <div className="h-12 w-12 rounded-lg gradient-brand flex items-center justify-center mb-3 shadow-brand">
             <Sparkles className="h-6 w-6 text-primary-foreground" />
           </div>
-          <CardTitle className="font-serif text-2xl">Welcome to {BRAND.productLine}</CardTitle>
+          <CardTitle className="font-serif text-2xl">Welcome to {BRAND.shortName}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-muted-foreground">

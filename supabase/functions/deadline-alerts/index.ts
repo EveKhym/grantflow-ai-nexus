@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
             <p style="margin:0 0 6px;font-size:16px"><strong>${esc(item.title)}</strong> ${esc(when)}.</p>
             <p style="margin:0 0 4px;color:#b3ada0;font-size:14px">${esc(item.subtitle)}</p>
             <p style="margin:0 0 18px;color:#b3ada0;font-size:14px">Deadline: ${esc(item.date)}</p>
-            <a href="${esc(item.link)}" style="background:#c9a84c;color:#0d0d0d;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open in ${esc(BRAND.productLine)}</a>
+            <a href="${esc(item.link)}" style="background:#c9a84c;color:#0d0d0d;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open in ${esc(BRAND.shortName)}</a>
           </div>`;
 
         try {

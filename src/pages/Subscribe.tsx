@@ -46,7 +46,7 @@ export default function Subscribe() {
       <main className="mx-auto max-w-5xl px-5 py-14">
         <div className="text-center">
           <Badge variant="outline" className="mb-3">{active ? "Plans" : "Subscription required"}</Badge>
-          <h1 className="font-display text-3xl sm:text-4xl">{active ? "Change your plan" : `Choose your plan to activate ${BRAND.productLine}`}</h1>
+          <h1 className="font-display text-3xl sm:text-4xl">{active ? "Change your plan" : `Choose your plan to activate ${BRAND.shortName}`}</h1>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
             Every plan is paid from day one — there's no free tier or trial. Pay securely with Stripe; your workspace
             unlocks as soon as Stripe confirms the payment. Switching plans is prorated.

@@ -21,20 +21,23 @@ export type Plan = {
   features: string[];
 };
 
+// Features list only what every plan actually includes today; the numbers are the plan_limits defaults.
 export const PLANS: Plan[] = [
   {
     id: "individual",
     name: "Individual",
     monthly: "$29",
     annual: "$290",
-    tagline: "For solo founders and consultants.",
+    tagline: "For individuals, solo founders and consultants.",
     features: [
-      "1 company profile",
-      "Unlimited grant discovery",
-      "AI fit scoring & match reasons",
-      "AI proposal drafting",
-      "Document vault",
-      "Deadline alerts",
+      "1 organization profile, up to 2 people",
+      "Grant and contract discovery with eligibility checks",
+      "Import any opportunity by link, document or text",
+      "Application workspace: checklist, questions, budget",
+      "30 AI-assisted actions per day",
+      "Word, PDF and ZIP application packages",
+      "1 GB secure document vault",
+      "Daily briefing and deadline alerts",
     ],
   },
   {
@@ -42,15 +45,15 @@ export const PLANS: Plan[] = [
     name: "Team",
     monthly: "$89",
     annual: "$890",
-    tagline: "For nonprofits and growing orgs.",
+    tagline: "For nonprofits and growing businesses.",
     highlighted: true,
     features: [
-      "Up to 3 company profiles",
+      "Up to 3 organization profiles",
+      "Up to 10 people per organization",
       "Everything in Individual",
-      "Team roles & task assignment",
-      "Approval gate before submission",
-      "Auto-import of strong matches",
-      "Shared activity log",
+      "Team roles, tasks and approval before submission",
+      "80 AI-assisted actions per organization per day",
+      "10 GB document vault per organization",
     ],
   },
   {
@@ -58,14 +61,14 @@ export const PLANS: Plan[] = [
     name: "Agency",
     monthly: "$199",
     annual: "$1,990",
-    tagline: "For grant writers managing multiple clients.",
+    tagline: "For grant writers and consultants serving several clients.",
     features: [
-      "Unlimited company profiles",
+      "Unlimited organization profiles",
+      "Up to 25 people per organization",
       "Everything in Team",
-      "Bulk lead import (CSV/JSON)",
-      "Authenticated leads API",
-      "Priority AI throughput",
-      "Multi-client pipeline view",
+      "200 AI-assisted actions per organization per day",
+      "50 GB document vault per organization",
+      "One pipeline across all client organizations",
     ],
   },
 ];

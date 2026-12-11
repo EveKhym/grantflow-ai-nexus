@@ -8,33 +8,26 @@ import { PLANS } from "@/lib/plans";
 import { BRAND } from "@/lib/brand";
 import { CheckoutButton } from "@/components/PlanLink";
 import {
-  Search, FileLock2, Sparkles, KanbanSquare, Users, BellRing, Check, ArrowRight,
-  ShieldCheck, Mail, Layers,
+  Search, FileLock2, Sparkles, BellRing, Check, ArrowRight,
+  ShieldCheck, Mail, Layers, FileInput, FileDown,
 } from "lucide-react";
 
 const features = [
-  { icon: Search, title: "Live grant discovery", body: "Daily ingestion of federal opportunities from Grants.gov, structured by AI into funders, deadlines, award ranges and eligibility." },
-  { icon: Sparkles, title: "AI eligibility matching", body: "Every opportunity is scored against your organization profile, with a plain-language reason for the fit." },
-  { icon: FileLock2, title: "Secure document vault", body: "Category-based storage with per-role access levels and document locking, enforced on the server." },
-  { icon: KanbanSquare, title: "Application pipeline", body: "Ten stages from discovery to award, with a human approval gate before anything is marked submitted." },
-  { icon: Layers, title: "Multi-company workspaces", body: "Manage several organizations, or an agency's whole client portfolio, from one account." },
-  { icon: BellRing, title: "Deadline alerts", body: "Automated email reminders at 14, 7, 2 and 0 days for grants and tasks." },
+  { icon: Search, title: "Grants and contracts in one place", body: "Federal grants from Grants.gov and public contracts from official procurement sources, each linked to the official listing. Coverage is growing source by source." },
+  { icon: ShieldCheck, title: "Eligibility you can check", body: "Every opportunity is checked against your organization profile: applicant type, location, registrations and deadlines, with the sentence each rule comes from." },
+  { icon: FileInput, title: "Bring your own opportunities", body: "Found a bid or grant elsewhere? Import it by link, document or pasted text. It stays private to your organization." },
+  { icon: Sparkles, title: "AI-assisted application answers", body: "Answers are drafted only from your profile and the documents you choose. Missing facts are flagged for you to fill in, never invented." },
+  { icon: FileLock2, title: "Secure document vault", body: "Store registrations, financials and certificates with per-role access, enforced on the server." },
+  { icon: FileDown, title: "Ready-to-submit packages", body: "Compliance checklist, budget or pricing, Word, PDF and ZIP exports, and the official way to submit. You review and approve before anything is marked submitted." },
+  { icon: Layers, title: "Several organizations, one account", body: "Manage your own organizations, or an agency's clients, each with its own profile, team and vault." },
+  { icon: BellRing, title: "Daily briefings and deadline alerts", body: "A morning summary of new matches and closing deadlines, at the time you choose." },
 ];
 
 const steps = [
-  { n: "01", title: "Build your profile", body: "Add your organization details, mission, budget, and eligibility once. Upload core documents to the vault." },
-  { n: "02", title: "Get matched daily", body: `${BRAND.shortName} ingests live federal opportunities, structures them with AI, and scores each one against your profile.` },
-  { n: "03", title: "Draft and assign", body: "Generate proposal sections with AI, assign writers and reviewers, and track every task with due dates." },
-  { n: "04", title: "Review, submit, win", body: "A human approval gate keeps unreviewed applications from going out. Track outcomes through award." },
-];
-
-// Only factual statements about the current product. Customer counts, quotes
-// or outcome claims may be added only once verified (decision D5).
-const stats = [
-  { value: "Daily", label: "Grants.gov sync" },
-  { value: "10", label: "Pipeline stages, discovery to award" },
-  { value: "6", label: "Team roles with granular access" },
-  { value: "4", label: "Automated deadline reminders" },
+  { n: "01", title: "Discover", body: "Build your organization profile once. Synara finds grants, contracts and other funding that may fit." },
+  { n: "02", title: "Evaluate", body: "See which requirements you meet, which need attention, and the official source for each." },
+  { n: "03", title: "Prepare", body: "Work through the checklist, answer the application questions, and build the budget or pricing with AI assistance." },
+  { n: "04", title: "Pursue", body: "Approve the package, submit through the official channel, and track every application to its outcome." },
 ];
 
 export default function Landing() {
@@ -45,13 +38,13 @@ export default function Landing() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-6">
-          <Link to="/" className="flex items-center gap-2">
+          <Link to="/" className="flex shrink-0 items-center gap-2">
             <span className="gradient-brand flex h-8 w-8 items-center justify-center rounded-lg">
               <ShieldCheck className="h-4.5 w-4.5 text-primary-foreground" />
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="font-display text-lg tracking-tight">{BRAND.product}</span>
-              <span className="text-[10px] uppercase tracking-widest text-muted-foreground">{BRAND.productLine}</span>
+              <span className="whitespace-nowrap font-display text-lg tracking-tight">{BRAND.product}</span>
+              <span className="hidden sm:block text-[10px] uppercase tracking-widest text-muted-foreground">{BRAND.productLine}</span>
             </span>
           </Link>
           <nav className="flex items-center gap-1 sm:gap-2">
@@ -72,16 +65,15 @@ export default function Landing() {
         <section className="mx-auto max-w-6xl px-5 py-20 text-center sm:px-6 sm:py-28">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
-            Live Grants.gov ingestion · AI matching · Human approval gates
+            {BRAND.product} · {BRAND.productLine}
           </span>
           <h1 className="font-display mx-auto mt-6 max-w-4xl text-4xl leading-[1.1] sm:text-5xl lg:text-6xl">
-            Find the right funding.<br />
-            <span className="gradient-text-brand">Win more of it.</span>
+            Intelligent Funding.<br />
+            <span className="gradient-text-brand">Limitless Possibilities.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            {BRAND.productLine} is funding intelligence for U.S. businesses, nonprofits, startups and
-            grant-writing agencies: AI-matched discovery, a secure document vault, AI proposal drafting,
-            team workflows, and a pipeline that tracks every application from lead to award.
+            {BRAND.description} One workspace for discovery, eligibility checks, application preparation,
+            team review and tracking.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" className="gradient-brand w-full text-primary-foreground shadow-brand transition-opacity hover:opacity-90 sm:w-auto">
@@ -91,14 +83,10 @@ export default function Landing() {
           </div>
           <p className="mt-4 text-xs text-muted-foreground">Paid plans from $29/month · Cancel anytime · No free tier</p>
 
-          <div className="mt-16 grid grid-cols-2 gap-4 border-t border-border/70 pt-10 lg:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <div className="font-display text-2xl text-primary sm:text-3xl">{s.value}</div>
-                <div className="mt-1 text-xs text-muted-foreground sm:text-sm">{s.label}</div>
-              </div>
-            ))}
-          </div>
+          <p className="mx-auto mt-14 max-w-2xl border-t border-border/70 pt-8 text-xs leading-relaxed text-muted-foreground">
+            Synara does not guarantee awards or contracts, and funders decide eligibility. Source coverage is listed in the
+            app and grows over time; it is not yet nationwide for state and local opportunities.
+          </p>
         </section>
 
         {/* How it works */}
@@ -107,7 +95,7 @@ export default function Landing() {
             <div className="text-center">
               <h2 className="font-display text-3xl sm:text-4xl">How {BRAND.shortName} works</h2>
               <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-                Four steps from a blank profile to a submitted, reviewed application.
+                Discover, evaluate, prepare and pursue: four steps from a blank profile to a reviewed application.
               </p>
             </div>
             <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -125,12 +113,12 @@ export default function Landing() {
         {/* Features */}
         <section id="features" className="mx-auto max-w-6xl px-5 py-20 sm:px-6 sm:py-24">
           <div className="text-center">
-            <h2 className="font-display text-3xl sm:text-4xl">Everything a grant team needs</h2>
+            <h2 className="font-display text-3xl sm:text-4xl">Built for the whole funding lifecycle</h2>
             <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-              Purpose-built for the full lifecycle — not a spreadsheet with extra steps.
+              For individuals, businesses and nonprofit organizations pursuing grants, contracts and other funding.
             </p>
           </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((f) => (
               <Card key={f.title} className="hover-lift border-border/70 bg-card p-6">
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
@@ -151,7 +139,7 @@ export default function Landing() {
             <div className="text-center">
               <h2 className="font-display text-3xl sm:text-4xl">Simple, per-organization pricing</h2>
               <p className="mt-3 text-muted-foreground">
-                Every plan is paid from day one — pick the tier that fits and your workspace activates as soon as checkout completes.
+                Monthly or annual billing. Your workspace activates as soon as checkout completes, and you can change or cancel your plan any time.
               </p>
             </div>
 
@@ -188,8 +176,7 @@ export default function Landing() {
               ))}
             </div>
             <p className="mt-8 text-center text-sm text-muted-foreground">
-              Checkout and subscription management are handled by our billing partner. After payment, sign in with the
-              same email and your workspace unlocks automatically.
+              Payments are processed securely by Stripe. Manage your card, invoices and cancellation from Settings → Subscription.
             </p>
           </div>
         </section>
@@ -197,8 +184,8 @@ export default function Landing() {
         {/* Final CTA */}
         <section className="border-t border-border/70 bg-card/30 py-20">
           <div className="mx-auto max-w-3xl px-5 text-center sm:px-6">
-            <h2 className="font-display text-3xl sm:text-4xl">Ready to build a real grant pipeline?</h2>
-            <p className="mt-3 text-muted-foreground">Set up your organization profile in minutes and start getting matched.</p>
+            <h2 className="font-display text-3xl sm:text-4xl">Ready to pursue your next opportunity?</h2>
+            <p className="mt-3 text-muted-foreground">Create your account, set up your organization profile and see which opportunities fit.</p>
             <Button asChild size="lg" className="gradient-brand mt-8 text-primary-foreground shadow-brand transition-opacity hover:opacity-90">
               <a href="#pricing">Choose your plan <ArrowRight className="ml-2 h-4 w-4" /></a>
             </Button>
@@ -216,8 +203,7 @@ export default function Landing() {
               <span className="font-display text-base">{BRAND.product}</span>
             </div>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              {BRAND.productLine}, {BRAND.endorsement}. Funding discovery, AI drafting and pipeline management
-              for businesses, nonprofits, startups and grant agencies.
+              {BRAND.productLine}. {BRAND.tagline} {BRAND.endorsement}.
             </p>
           </div>
           <div>
@@ -254,7 +240,7 @@ export default function Landing() {
         </div>
         <div className="border-t border-border/70">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:px-6">
-            <span>© {new Date().getFullYear()} {BRAND.product}. {BRAND.productLine}, {BRAND.endorsement}.</span>
+            <span>© {new Date().getFullYear()} {BRAND.product} · {BRAND.productLine} · {BRAND.endorsement}</span>
             <div className="flex items-center gap-4">
               <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
               <Link to="/terms" className="hover:text-foreground">Terms</Link>

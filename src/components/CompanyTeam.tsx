@@ -135,7 +135,7 @@ function InviteDialog({ open, onOpenChange, companyId, canAddAdmin, onAdded }: {
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     if (data === "not_found") {
-      toast.error(`No ${BRAND.productLine} account uses that email yet. Ask them to sign up, then add them here.`);
+      toast.error(`No ${BRAND.shortName} account uses that email yet. Ask them to sign up, then add them here.`);
       return;
     }
     if (data === "already_owner") { toast.info("That person already owns this company."); return; }
@@ -151,7 +151,7 @@ function InviteDialog({ open, onOpenChange, companyId, canAddAdmin, onAdded }: {
         <form onSubmit={submit} className="space-y-3">
           <div className="space-y-1.5"><Label htmlFor="member-email">Email</Label>
             <Input id="member-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <p className="text-xs text-muted-foreground">They must already have a {BRAND.productLine} account. Members use this company's subscription.</p>
+            <p className="text-xs text-muted-foreground">They must already have a {BRAND.shortName} account. Members use this company's subscription.</p>
           </div>
           <div className="space-y-1.5"><Label>Role</Label>
             <Select value={role} onValueChange={(v) => setRole(v as AppRole)}>

@@ -22,7 +22,7 @@ const delivery = (over: Partial<Delivery> = {}): Delivery => ({
 
 Deno.test("renders counts, links to the app, official https links only, and escapes names", () => {
   const m = renderBriefingEmail(delivery(), "https://app.example/");
-  assertEquals(m.subject, "Your Synara Funding OS briefing for 2027-01-15: 1 ready to apply, 1 closing within 14 days");
+  assertEquals(m.subject, "Your SYNARA AI briefing for 2027-01-15: 1 ready to apply, 1 closing within 14 days");
   assertStringIncludes(m.html, 'href="https://app.example/discover/o1"');
   assertStringIncludes(m.html, "Org &amp; Co");
   assertStringIncludes(m.html, "Lou &lt;script&gt;");

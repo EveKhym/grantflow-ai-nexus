@@ -5,14 +5,17 @@
 export const BRAND = {
   /** Company/product brand. */
   product: "SYNARA AI",
-  /** Product line name used for the app itself. */
-  productLine: "Synara Funding OS",
+  /** Product line shown under the name. */
+  productLine: "Funding & Opportunity OS",
   /** Endorsement line. */
-  endorsement: "powered by SynthBridge",
-  /** Short name for tight spaces (sidebar, mobile header). */
+  endorsement: "Powered by SynthBridge",
+  /** Short name for tight spaces and in sentences ("your Synara account"). */
   shortName: "Synara",
-  tagline: "Funding intelligence for U.S. businesses, nonprofits, startups and grant agencies.",
-  /** Public support address — empty until the founder confirms one (FOUNDER_ACTION_CHECKLIST C2). */
+  tagline: "Intelligent Funding. Limitless Possibilities.",
+  /** One-sentence description of what the product does (no coverage or outcome claims). */
+  description:
+    "Synara helps individuals, businesses and nonprofit organizations discover, evaluate, prepare and pursue grants, contracts and funding opportunities.",
+  /** Public support address — empty until the founder confirms one (FOUNDER_ACTION_CHECKLIST). */
   supportEmail: (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined) ?? "",
 } as const;
 

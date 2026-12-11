@@ -55,7 +55,7 @@ function daysLeft(close: string | null | undefined, today: string): string {
   return d === 0 ? `due today (${close})` : d === 1 ? `due tomorrow (${close})` : `due ${close} · ${d} days left`;
 }
 
-export function renderBriefingEmail(d: Delivery, appUrl: string, product = "Synara Funding OS") {
+export function renderBriefingEmail(d: Delivery, appUrl: string, product = "SYNARA AI") {
   const app = appUrl.replace(/\/+$/, "");
   const totals = { ready: 0, closing: 0, fresh: 0 };
   for (const b of d.briefings) {
@@ -115,7 +115,7 @@ export function renderBriefingEmail(d: Delivery, appUrl: string, product = "Syna
   }
   const note = d.briefings[0]?.content.note ?? "Recommendations are suggestions based on your profile and published requirements. Funders decide eligibility and awards.";
   html.push(`<p style="font-size:12px;color:#666;margin-top:24px">${esc(note)} Always confirm details on the official listing before applying.</p>`);
-  html.push(`<p style="font-size:12px;color:#666"><a href="${esc(app)}/recommendations">Open recommendations</a> · <a href="${esc(app)}/settings">Change briefing time or turn off these emails</a></p></div>`);
+  html.push(`<p style="font-size:12px;color:#666"><a href="${esc(app)}/recommendations">Open recommendations</a> · <a href="${esc(app)}/settings">Change briefing time or turn off these emails</a></p><p style="font-size:11px;color:#8a7a52">${esc(product)} · Powered by SynthBridge</p></div>`);
   text.push(note, "", `Open recommendations: ${app}/recommendations`, `Change briefing time or turn off these emails: ${app}/settings`);
   return { subject, html: html.join(""), text: text.join("\n") };
 }
