@@ -2,7 +2,9 @@
 
 Branch: `claude/magical-wozniak-79hhdt` (from `main` @ `ffa1677`). **Nothing is merged to `main`.** Production and the Lovable app are untouched until the founder approves (checklist A1).
 
-## Status: Phases 0–8 done. Stripe billing (test mode), an admin coverage dashboard and a provider-neutral AI layer are added, and Vercel hosting is assessed. An isolated security hotfix with its release plan is ready and waiting for approval. Subscribers can:
+## Status (11 Dec 2026): launch preparation. Branding is final; the security hotfix branch `claude/security-hotfix` is pushed with 4 commits and waiting for approval; the pre-launch security review's findings are fixed; the customer journey passes on desktop and phone with local stand-ins for the backend services. Next is the founder's launch-blocker list (`FOUNDER_ACTION_CHECKLIST.md §1`).
+
+Earlier status: Phases 0–8 done. Stripe billing (test mode), an admin coverage dashboard and a provider-neutral AI layer are added, and Vercel hosting is assessed. An isolated security hotfix with its release plan is ready and waiting for approval. Subscribers can:
 - bring their own opportunities (link, document, pasted text, or a private forwarding address) and see eligibility and requirements with their sources;
 - prepare grant and contract applications: compliance checklist, a question-and-answer workflow with limits, drafts, budget/pricing, human approval, and Word/ZIP/PDF/Markdown packages.
 
@@ -61,6 +63,12 @@ Nothing is merged to `main`. Live AI drafting, email and Stripe can only be veri
 | 2026-12-07 | 8.14 | **Admin coverage dashboard** (`/admin/coverage`, `20261207253000`, test 120). Shows per-state coverage (healthy enabled state/local sources), "nationwide" only once demonstrated, categories, and the latest run of each job. Includes a source on/off switch that the authorization gate still enforces. | ✅ |
 | 2026-12-07 | 8 | **Application Q&A, Word and ZIP:**<ul><li>Questions are found by rules in the listing or solicitation, with their quote and word/character limit. Typical questions are labelled when none are found.</li><li>Live counters; the database refuses a final answer over its limit (`20261207254000`, test 130).</li><li>AI answers come only from the profile and the vault documents the user picks and may open. Missing facts become `[MISSING: …]` prompts, and drafts are never auto-saved.</li><li>Approval needs final answers or an acknowledgement per question.</li><li>Editable **.docx** (checked with python-docx and LibreOffice), and a **ZIP** with README, Word, Markdown, CSV and, after approval only, the matched attachments.</li><li>Indirect-cost calculator at the applicant's own rate.</li></ul>Browser test `scripts/ui-e2e-application.mjs`: **46/46**. | ✅ (live AI answer test: B4) |
 | 2026-12-07 | Docs | `FOUNDER_ACTION_CHECKLIST.md` consolidated, including main's items (founder sign-in, CelluRae site, profile facts). It gives exact steps for Stripe, Resend outbound and inbound, SAM.gov, AI, domain and the Vercel preview. Also added: `docs/POST_RELEASE_CHECKS.md`, `docs/OUTREACH_DRAFTS.md` (drafts only, with legal-review flags) and `docs/VENDOR_REGISTRATION_CHECKLIST.md`. | ✅ |
+| 2026-12-11 | Launch | **Branding:** SYNARA AI · Funding & Opportunity OS · "Intelligent Funding. Limitless Possibilities." · Powered by SynthBridge. Black/gold/platinum/ivory palette (Black is the default theme; the old stored theme key is honoured), brand favicon and metadata, landing copy for individuals, businesses and nonprofits, a disclaimer instead of statistics (no award guarantee, coverage not nationwide), plan features matching `plan_limits`, branded briefing email footer. | ✅ lint/tsc/53 unit/build/86 Deno; screenshots of the landing and sign-in pages on desktop and phone in both themes, no horizontal scroll. |
+| 2026-12-11 | Launch | **Hotfix branch pushed** (`claude/security-hotfix` = `main` + 4 commits). New: `20261207251500` keeps legacy-plan subscribers able to add a company profile (they got a limit of 0). | ✅ Tests 010/015/016/017 pass; 016 fails without the fix; `hotfix.sql` alone on a `main` database passes all four; Vercel build ✅. |
+| 2026-12-11 | Launch | **Security review fixes.** S8: an admin could make themselves owner. S9: a forged document record could open another company's vault file. Both are in production and fixed in the hotfix and the full branch (`20261207251600`, test 017). Full branch only: SSRF guard on profile-assistant fetches (`guardedFetch`, Deno test), paywall on `prepare_application` (`20261207256000`, test 150), and a Content-Security-Policy in `vercel.json`. Accepted low risks are listed in `RELEASE_PLAN.md §10`. | ✅ 017 fails without the fix; 16 DB suites, 87 Deno tests pass; no CSP violations. |
+| 2026-12-11 | Launch | **Phone layout:** the package page was 809px wide on a 390px screen. Buttons now wrap and tables scroll inside their own box. The e2e scripts take `E2E_MOBILE=1` and fail any page that scrolls sideways. | ✅ Application journey 49/49 on desktop and 49/49 on phone. |
+| 2026-12-11 | Launch | **Billing simulation:** the real checkout and webhook functions against a local Stripe stand-in. | ✅ 20/20. This is not a live Stripe test; that is checklist L6. |
+| 2026-12-11 | Launch | **Founder checklist** rewritten: launch blockers L1–L12 in order, each with the website, where to click and a safe test, then optional items. | ✅ |
 
 ## Known limitations / follow-ups
 - Admin review screen for submitted reports and leads comes with the coverage dashboard.
@@ -77,9 +85,9 @@ Nothing is merged to `main`. Live AI drafting, email and Stripe can only be veri
 - Migrations reach production only after the merge (A1). Lovable applies them; confirm in the Lovable dashboard.
 
 ## Next up
-0. Founder decisions: hotfix release approval (A1), then the Stripe test keys (B6), SAM.gov key (B3) and Resend (B1/B2).
-1. Once the keys are in place: the live AI test (B4), Stripe test-mode run-through, and scheduled-job and email verification.
-2. Customer journey test end to end on the Vercel preview (B9) with a test account.
+0. Founder: the launch blockers in `FOUNDER_ACTION_CHECKLIST.md §1` (L1–L12), starting with admin access, backup and the hotfix approval.
+1. Once the keys are in place: the live AI test (L7), the Stripe test-mode run-through (L6), and scheduled-job and email verification (L5).
+2. Customer journey on the Vercel preview with a test account (L8); this environment can't reach the preview.
 3. Curate verified private, community-foundation and healthcare programs; add more state portals (coverage dashboard shows the gaps).
 4. Re-verify the listing right before approval; send match notifications for forwarded notices.
 
@@ -89,7 +97,7 @@ Don't advertise nationwide or comprehensive coverage. Actual coverage is federal
 ## Open blockers (all in `FOUNDER_ACTION_CHECKLIST.md`)
 | Blocker | Needed for | Item |
 |---|---|---|
-| Hotfix release approval, then full release | Anything reaching production | A1, A1b |
+| Hotfix release approval, then full release | Anything reaching production | L3, L11 |
 | Stripe test keys and webhook | Billing test run | B6 |
 | SAM.gov API key | Procurement and SAM registration lookups | B3 |
 | Web-search API decision | Web-search leads (§8.5) | D |

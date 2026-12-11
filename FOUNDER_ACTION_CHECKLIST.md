@@ -1,35 +1,60 @@
 # FOUNDER ACTION CHECKLIST
 
-This is the only list that needs you. Engineering continues everything else without waiting. Items are in priority order within each section.
+This is the only list that needs you. Engineering continues everything else without waiting.
 
-**Never paste a key, password or token into chat, email or the repository.** Enter each secret only in the place named below. Then tell engineering, for example, "B3 done".
+**Never paste a key, password or token into chat, email or the repository.** Enter each secret only in the place named below. Then tell engineering, for example, "L4 done".
 
 ## Where settings go
 
 | Kind | Place | Who reads it |
 |---|---|---|
 | **Secrets** (API keys, webhook secrets, server settings) | **Lovable → your project → Cloud → Secrets** (the "Add secret" button) | Edge functions, on the server only |
-| **Public frontend settings** (names start with `VITE_`) | **Lovable → Project settings → Environment** (rebuilds the app). On Vercel: Project → Settings → Environment Variables | The browser. Never put a secret here. |
+| **Public frontend settings** (names start with `VITE_`) | **Vercel → project `grantflow-ai-nexus` → Settings → Environment Variables** (and Lovable → Project settings → Environment while Lovable hosting stays on) | The browser. Never put a secret here. |
 | **DNS records** | Your domain registrar, where the Synara domain's DNS is managed | Resend and Vercel, to verify domains |
 
 **Backend address for webhooks.** Webhook URLs below use `https://cespjhumhcutpqhnkbmk.supabase.co/functions/v1/<function>`.
 - That is the standard address of your Lovable Cloud backend (project `cespjhumhcutpqhnkbmk`).
-- Lovable's latest commit also points the app at `https://c--165a1b33-fd96-4492-943c-7130fc4d48db-prod.lovable.cloud`, which is Lovable's address for the same project.
+- Lovable also serves the same project at `https://c--165a1b33-fd96-4492-943c-7130fc4d48db-prod.lovable.cloud`.
 - If a webhook test with the first address fails with "not found", use the second one with the same `/functions/v1/<function>` path.
 
 ---
 
-## A. Approvals and decisions
+## 1. Launch blockers, in order
 
-- [ ] **A1. Approve the security hotfix release.**
-  - Read `RELEASE_PLAN.md`: §1 explains what is exposed today, §3–§8 cover the steps, backup, rollback and downtime (none).
-  - Then reply **"approve hotfix release"**. Engineering pushes the branch `claude/security-hotfix` (current `main` plus the two security commits) and gives you the merge link.
-  - Before you merge, do the 3 steps in `RELEASE_PLAN.md §3`:
-    1. Confirm you are in `platform_admins`.
-    2. Look at the active subscribers.
-    3. Export a CSV backup.
-  - After the merge, run the checks in `docs/POST_RELEASE_CHECKS.md` (part 1).
-- [ ] **A1b. Later: approve the full release** ("approve full release"). This brings in everything else: catalog, contracts, matching, briefings, imports, the application workspace, billing in test mode and the admin dashboards. It is a separate decision, made after the hotfix has run cleanly for a day or two.
+Do these top to bottom. Each one has a safe test that touches only your own test data.
+
+| # | What | Website and where to click | Safe test | Details |
+|---|---|---|---|---|
+| **L1** | **Founder admin access** | lovable.dev → your project → **Cloud → Database → Tables → `platform_admins`**: one row with your user ID (find it in `profiles` by your email). If it's missing, ask engineering for the one-line SQL. | Sign in to the app: the sidebar shows an **Internal** group (Source registry, Coverage, Billing admin). | `RELEASE_PLAN.md §3` |
+| **L2** | **Database backup** | lovable.dev → project → **Cloud → Database → Tables**: export `profiles`, `companies`, `company_members`, `grants`, `documents`, `tasks`, `platform_admins` to CSV. If there is no export button, ask Lovable's chat for a backup. | Open each CSV; the row counts match the table view. | `RELEASE_PLAN.md §6` |
+| **L3** | **Approve and merge the security hotfix** | Reply **"approve hotfix release"**. The branch `claude/security-hotfix` is already pushed (current `main` + 4 security commits, all tests passing). Merge it in GitHub; Lovable deploys. | `docs/POST_RELEASE_CHECKS.md` part 1 (5 minutes). | `RELEASE_PLAN.md` |
+| **L4** | **SAM.gov key** (federal contracts) | sam.gov → sign in → your name → **Account Details → Public API Key**. Add secret `SAM_GOV_API_KEY`. | Within an hour: sidebar → Internal → Source registry → "SAM.gov contract opportunities" shows *ok*. | B3 |
+| **L5** | **Resend outgoing email** (daily briefings, deadline alerts) | resend.com → **Domains → Add Domain** (`mail.<your-domain>`, add the DNS records) → **API Keys → Create**. Add secrets `RESEND_API_KEY`, `EMAIL_FROM`, `SUPPORT_EMAIL`. | Turn on your own daily briefing for 10 minutes from now; Resend → **Emails** shows it *Delivered* to you only. | B1 |
+| **L6** | **Stripe in test mode** | dashboard.stripe.com (Test mode on) → 3 products with lookup keys → **Developers → API keys** (test key) and **Developers → Webhooks**. Add secrets `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. | Checkout with card `4242 4242 4242 4242`, switch plan, cancel, failed card `4000 0000 0000 0341`; every webhook delivery shows **200**. | B6 steps 1–7 |
+| **L7** | **Production AI check** (no setup; the key is automatic) | In the app: an application → **Application → Proposal questions → Draft with AI**. | The answer uses only your profile and document facts and marks anything missing as `[MISSING: …]`. Report anything invented. | B4 |
+| **L8** | **Vercel** | vercel.com → team **synthbridge-ai** → project `grantflow-ai-nexus`. (1) **Settings → Billing**: confirm the team is on **Pro**, because Vercel's Hobby plan doesn't allow commercial use (paid item, needs your yes). (2) **Settings → Git**: Production Branch = `main`. (3) Lovable → Cloud → **Authentication → URL configuration → Redirect URLs**: add `https://grantflow-ai-nexus-*-synthbridge-ai.vercel.app/**`. | Open the latest preview (GitHub → the branch's latest commit → checks → **Vercel → Details**) and sign in with a test account. Confirmation and password-reset emails come back to the preview address. | B9 |
+| **L9** | **Custom domain** (changes DNS: your approval) | vercel.com → project → **Settings → Domains → Add** `app.<your-domain>`; add the DNS record Vercel shows at your registrar. Then add secret `APP_URL` = `https://app.<your-domain>` and the same address under Lovable → Cloud → **Authentication → URL configuration** (Site URL and Redirect URLs). | `https://app.<your-domain>` loads with a valid padlock; a password-reset email links back to it. | B5 |
+| **L10** | **Legal** | Send the legal entity name and address for the Terms and Privacy pages (C3). Have counsel confirm the "facts with a link" basis (A7). Until counsel confirms, sources marked `curated_facts_with_link` or `needs_permission` stay off. | — | C3, A7 |
+| **L11** | **Approve the full release** | Reply **"approve full release"** after the hotfix has run cleanly for a day. Merging it deploys the new site on Vercel and Lovable. | `docs/POST_RELEASE_CHECKS.md` part 2. | `RELEASE_PLAN.md §10` |
+| **L12** | **Approve live billing** (last) | Only after L6 passes end to end. Reply **"approve live billing"**; then repeat L6 in live mode and add `STRIPE_LIVE_MODE` = `approved`. | One real $29 purchase on your own card, then refund it in Stripe. | B6 step 8 |
+
+## 2. Optional, after launch
+
+- **Email forwarding of notices** (B2). Keep it off until its safe test passes.
+- **C1** attach your two founder organizations to your account; **C6–C8** organization facts and vendor registrations.
+- **A3** plan limits: the defaults below apply until you change them.
+- **A4** real testimonials (with written permission); **A5** free staging project; **A6** outreach drafts (you send them yourself).
+- **B8** leads intake API for partners; **D** paid items.
+
+## Decisions on record
+
+- [x] **Hosting: Vercel** for the website; the backend (database, sign-in, storage, edge functions, scheduled jobs) stays on Lovable Cloud. No data moves.
+- [x] **Billing: Stripe**, test mode until L12.
+- [x] **Plans:** Individual $29, Team $89, Agency $199 per month.
+
+## A. Reference: approvals and decisions
+
+- **A1 / A1b. Hotfix and full release approvals:** now L3 and L11 above.
 - [x] **A2. Billing provider: Stripe** (decided). It is built and tested in test mode. GoHighLevel checkout links are no longer used; leave `GHL_WEBHOOK_SECRET` unset.
 - [ ] **A3. Confirm limits per plan.**
   - Current defaults (organizations / members per organization / AI actions per organization per day / storage):
@@ -59,13 +84,10 @@ This is the only list that needs you. Engineering continues everything else with
   - Sources that need a license or permission stay switched off. The database refuses to enable a source without an authorization basis.
   - The licensing record for each source (basis, terms link, date checked, contact) is kept in the Source registry and in `INTEGRATION_STATUS.md`.
   - **Publicly accessible doesn't mean redistributable.** Commercial databases such as GrantWatch, Candid and Instrumentl, and bid aggregators, are not ingested without a written license that allows it.
-- [ ] **A8. Approve live billing** (later, after Stripe test mode has been checked end to end; see B6 step 8).
-- [ ] **A9. Decide on hosting** (no rush; see `docs/VERCEL_HOSTING.md`).
-  - Option 1: keep Lovable hosting.
-  - Option 2: move the public site to Vercel. The backend stays on Lovable Cloud and no data moves.
-  - Either way, test the Vercel preview first (B9).
+- **A8. Live billing approval:** now L12 above.
+- [x] **A9. Hosting:** decided, Vercel (see "Decisions on record").
 
-## B. Credentials and settings (exact steps)
+## B. Reference: credentials and settings (exact steps)
 
 ### B1. Resend: outgoing email (daily briefings, deadline alerts)
 1. Go to https://resend.com/signup and create an account. The free plan is enough to start: 3,000 emails/month, 100/day, and received emails count towards it.
@@ -209,6 +231,8 @@ Vercel already builds every commit of the development branch. Each commit's prev
 2. Open the preview link and sign in with a **test** account. The preview uses the production backend; RLS still applies.
 3. Run the 5-minute checklist at the end of `docs/VERCEL_HOSTING.md`.
 4. Your live Lovable site keeps running unchanged.
+5. **Environment variables on Vercel:** none are required. The backend address and publishable (public) key are in the repository's `.env`, so every build points at the existing backend. Optional: `VITE_SUPPORT_EMAIL`, and `VITE_INTAKE_EMAIL_DOMAIN` once B2 is done. Never add a secret here.
+6. **Security headers** (including a Content-Security-Policy) come from `vercel.json`; nothing to configure.
 
 ### No longer needed
 - `CRON_SECRET`: the database generates and keeps it (D4).

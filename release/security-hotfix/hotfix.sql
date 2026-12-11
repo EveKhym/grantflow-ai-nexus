@@ -489,6 +489,7 @@ BEGIN
     $cmd$, _base || _j[3]));
   END LOOP;
 END $$;
+
 -- Fix the "Submitted" step. public.enforce_submission_gate() (20260821192845) still called public.company_role, which
 -- 20260821205504 dropped, so moving any grant to Submitted failed with "function does not exist". This redefines it with
 -- app_private.company_role; the rules are unchanged (signed-in Owner/Admin/Grant Manager, from Ready for Review).
@@ -524,3 +525,112 @@ BEGIN
   RETURN NEW;
 END; $$;
 REVOKE EXECUTE ON FUNCTION public.enforce_submission_gate() FROM PUBLIC, anon, authenticated;
+
+-- Hotfix: subscribers whose plan_tier predates the individual/team/agency names
+-- (for example 'pro' from the earlier billing provider) and whose subscription is
+-- still active were given an organization limit of 0 by enforce_company_limit, so
+-- they could not add a company profile. Treat an unrecognised tier on an active,
+-- trialing or past_due subscription as 'individual' (1 profile), matching how the
+-- full release's effective_plan treats legacy tiers. No data is changed.
+--
+-- ROLLBACK: re-run the enforce_company_limit definition from
+-- 20261207120000_phase0_security_hardening.sql.
+CREATE OR REPLACE FUNCTION app_private.enforce_company_limit()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  _tier text;
+  _status text;
+  _limit int;
+  _count int;
+BEGIN
+  IF coalesce(auth.role(), '') NOT IN ('authenticated', 'anon') THEN RETURN NEW; END IF;
+  IF app_private.is_platform_admin(NEW.owner_id) THEN RETURN NEW; END IF;
+  SELECT plan_tier, subscription_status INTO _tier, _status FROM public.profiles WHERE id = NEW.owner_id;
+  IF coalesce(_tier, 'none') NOT IN ('individual', 'team', 'agency', 'none')
+     AND coalesce(_status, '') IN ('active', 'trialing', 'past_due') THEN
+    _tier := 'individual';
+  END IF;
+  _limit := CASE _tier WHEN 'individual' THEN 1 WHEN 'team' THEN 3 WHEN 'agency' THEN NULL ELSE 0 END;
+  IF _limit IS NULL THEN RETURN NEW; END IF;
+  SELECT count(*) INTO _count FROM public.companies WHERE owner_id = NEW.owner_id;
+  IF _count >= _limit THEN
+    RAISE EXCEPTION 'Your % plan allows % company profile(s). Upgrade to add more.', coalesce(_tier, 'current'), _limit
+      USING ERRCODE = 'P0001', HINT = 'plan_limit';
+  END IF;
+  RETURN NEW;
+END; $$;
+REVOKE ALL ON FUNCTION app_private.enforce_company_limit() FROM PUBLIC, anon, authenticated;
+
+-- Hotfix: two tenant-isolation gaps found in the pre-launch security review.
+--
+-- 1. A company admin (not the owner) could run
+--      UPDATE companies SET owner_id = auth.uid()
+--    because companies_update_admin allows admins to update every column. The
+--    admin became owner and the real owner lost all access. Owner and id are now
+--    fixed for end-user requests; service-role maintenance is unaffected.
+--
+-- 2. Vault access looked up documents by storage_path alone, then authorised
+--    against that row's company. A member of company A could insert a documents
+--    row pointing at company B's file path and read B's file. Paths are always
+--    '<company_id>/<document_id>/<file name>', so:
+--      - new or changed documents rows from end users must use their own
+--        company's folder (existing rows are not touched or re-validated);
+--      - vault access only honours a documents row whose company matches the
+--        folder the file is in.
+--
+-- No data is changed.
+-- ROLLBACK:
+--   DROP TRIGGER IF EXISTS trg_companies_identity_guard ON public.companies;
+--   DROP TRIGGER IF EXISTS trg_documents_path_guard ON public.documents;
+--   DROP FUNCTION IF EXISTS app_private.guard_company_identity();
+--   DROP FUNCTION IF EXISTS app_private.guard_document_path();
+--   and re-run can_access_vault_object from 20261207120000_phase0_security_hardening.sql.
+
+CREATE OR REPLACE FUNCTION app_private.guard_company_identity()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF coalesce(auth.role(), '') IN ('authenticated', 'anon')
+     AND (NEW.owner_id IS DISTINCT FROM OLD.owner_id OR NEW.id IS DISTINCT FROM OLD.id) THEN
+    RAISE EXCEPTION 'A company''s owner cannot be changed here.' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END; $$;
+REVOKE ALL ON FUNCTION app_private.guard_company_identity() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS trg_companies_identity_guard ON public.companies;
+CREATE TRIGGER trg_companies_identity_guard BEFORE UPDATE ON public.companies
+  FOR EACH ROW EXECUTE FUNCTION app_private.guard_company_identity();
+
+CREATE OR REPLACE FUNCTION app_private.guard_document_path()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF coalesce(auth.role(), '') IN ('authenticated', 'anon')
+     AND NEW.storage_path IS NOT NULL
+     AND lower(split_part(NEW.storage_path, '/', 1)) IS DISTINCT FROM NEW.company_id::text THEN
+    RAISE EXCEPTION 'Document files must be stored in their own company''s folder.' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END; $$;
+REVOKE ALL ON FUNCTION app_private.guard_document_path() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS trg_documents_path_guard ON public.documents;
+CREATE TRIGGER trg_documents_path_guard BEFORE INSERT OR UPDATE OF storage_path, company_id ON public.documents
+  FOR EACH ROW EXECUTE FUNCTION app_private.guard_document_path();
+
+CREATE OR REPLACE FUNCTION app_private.can_access_vault_object(_name text, _owner uuid, _user_id uuid)
+RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  _doc_id uuid;
+  _company text := lower(split_part(_name, '/', 1));
+BEGIN
+  IF _company !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN RETURN false; END IF;
+  -- Only a documents row in the same company as the file's folder decides access.
+  SELECT id INTO _doc_id FROM public.documents
+   WHERE storage_path = _name AND company_id = _company::uuid
+   ORDER BY created_at LIMIT 1;
+  IF _doc_id IS NOT NULL THEN
+    RETURN app_private.can_access_document(_doc_id, _user_id);
+  END IF;
+  RETURN app_private.is_company_admin(_company::uuid, _user_id)
+      OR (_owner IS NOT NULL AND _owner = _user_id AND app_private.is_company_member(_company::uuid, _user_id));
+END; $$;
+REVOKE ALL ON FUNCTION app_private.can_access_vault_object(text, uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION app_private.can_access_vault_object(text, uuid, uuid) TO authenticated, service_role;

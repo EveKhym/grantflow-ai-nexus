@@ -83,7 +83,9 @@ const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); c
 
 const browser = await chromium.launch();
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 1 });
+  // E2E_MOBILE=1 runs the same journey on a phone-sized touch screen.
+  const mobile = process.env.E2E_MOBILE === "1";
+  const ctx = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1360, height: 900 }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
   await ctx.addInitScript(([key, s]) => localStorage.setItem(key, JSON.stringify(s)), [`sb-${REF}-auth-token`, session]);
   await ctx.route(`${SUPABASE}/**`, handle);
   const page = await ctx.newPage();

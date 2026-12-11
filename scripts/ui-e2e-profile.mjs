@@ -141,7 +141,9 @@ const dbProfile = () => JSON.parse(psql(`SELECT coalesce(to_jsonb(p), 'null') FR
 const browser = await chromium.launch();
 let page;
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1360, height: 1000 }, deviceScaleFactor: 1 });
+  // E2E_MOBILE=1 runs the same journey on a phone-sized touch screen.
+  const mobile = process.env.E2E_MOBILE === "1";
+  const ctx = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1360, height: 1000 }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
   await ctx.addInitScript(([key, s]) => localStorage.setItem(key, JSON.stringify(s)), [`sb-${REF}-auth-token`, session]);
   await ctx.route(`${SUPABASE}/**`, handle);
   page = await ctx.newPage();
