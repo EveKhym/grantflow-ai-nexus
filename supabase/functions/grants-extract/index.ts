@@ -1,3 +1,5 @@
+import { requireCronOrPlatformAdmin } from "../_shared/auth.ts";
+import { errorResponse } from "../_shared/http.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -108,6 +110,9 @@ async function fetchDetail(opportunityId: string) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  // Audit S3: only the scheduler (x-cron-secret) or a platform admin may run this job.
+  try { await requireCronOrPlatformAdmin(req); } catch (e) { return errorResponse(e); }
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -241,7 +246,7 @@ Deno.serve(async (req) => {
 
       // Validate/clamp everything the model returned; treat it as untrusted output.
       const cats: string[] = Array.isArray(args.eligibility_categories)
-        ? [...new Set(args.eligibility_categories.filter((c: unknown) => (CATEGORIES as readonly string[]).includes(String(c))))]
+        ? [...new Set<string>(args.eligibility_categories.map((c: unknown) => String(c)).filter((c: string) => (CATEGORIES as readonly string[]).includes(c)))]
         : [];
       const deadline = typeof args.deadline === "string" && /^\d{4}-\d{2}-\d{2}$/.test(args.deadline) ? args.deadline : null;
 
@@ -273,7 +278,7 @@ Deno.serve(async (req) => {
         await new Promise((r) => setTimeout(r, 2000)); // cooldown
         fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/grants-extract`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-cron-secret": req.headers.get("x-cron-secret") ?? "" },
           body: JSON.stringify({ trigger: "chain", depth: depth + 1 }),
         }).catch((err) => console.error("chain hop failed", String(err)));
       }
