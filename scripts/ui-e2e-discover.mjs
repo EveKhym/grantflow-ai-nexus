@@ -80,6 +80,17 @@ if (!up) { server.kill(); throw new Error("vite preview did not start"); }
 
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`); };
+// Fails a page that is wider than the screen and names the elements that stick out.
+const noSideScroll = async (page, label) => {
+  const r = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    const wide = [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > vw + 1 && !e.closest("[data-radix-portal],[role=dialog]"))
+      .filter((e) => ![...e.children].some((c) => c.getBoundingClientRect().right > vw + 1))
+      .slice(0, 4).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(" ").slice(0, 4).join(".")} → ${Math.round(e.getBoundingClientRect().right)}px`);
+    return { doc: document.documentElement.scrollWidth, vw, wide };
+  });
+  check(`${label} fits the screen width`, r.doc <= r.vw + 1, `${r.doc}px content in a ${r.vw}px viewport${r.wide.length ? "; " + r.wide.join(" | ") : ""}`);
+};
 
 const browser = await chromium.launch();
 try {
@@ -104,6 +115,7 @@ try {
   check("Discover loads confirmed listings by default", /^\d[\d,]* opportunit/.test(defaultTotal), defaultTotal);
   check("Coverage notice does not claim nationwide coverage", await page.getByText(/not every US program is listed yet/).isVisible());
   await page.screenshot({ path: `${OUT}/01-discover-default.png`, fullPage: false });
+  await noSideScroll(page, "Discover");
 
   // 2. Acceptance #1: Washington small business by ZIP 98004 (King County).
   await page.getByLabel("ZIP code").fill("98004");
@@ -139,6 +151,7 @@ try {
   check("Detail links to the official listing", (await page.getByRole("link", { name: /View official listing/ }).getAttribute("href"))?.startsWith("https://") === true);
   check("Detail shows provenance and last confirmation", await page.getByText(/checked against the provider's official page/).isVisible());
   await page.screenshot({ path: `${OUT}/03-detail-amber-grant.png`, fullPage: true });
+  await noSideScroll(page, "Opportunity detail");
 
   // 5. Federal record: registrations, completeness, official source.
   const fed = asUser(`SELECT id FROM public.funding_opportunities WHERE verification_status = 'verified_open' AND 'sam' = ANY(registrations_required)
@@ -175,12 +188,14 @@ try {
   const kinds = await contractCards.locator(".chip-amethyst").allInnerTexts();
   check("Contracts tab lists WA solicitations", contractCount > 0 && kinds.length === contractCount, `${contractCount} cards; types ${[...new Set(kinds)].join(", ")}`);
   await page.screenshot({ path: `${OUT}/06-contracts-tab-wa.png`, fullPage: false });
+  await noSideScroll(page, "Contracts tab");
   await contractCards.first().click();
   await page.getByRole("heading", { level: 1 }).waitFor();
   const issuerLink = await page.getByRole("link", { name: /Go to the issuer's solicitation/ }).getAttribute("href");
   check("Contract detail links to the issuer's own system (WEBS)", issuerLink?.startsWith("https://pr-webs-vendor.des.wa.gov/") === true, issuerLink ?? "");
   check("Contract detail shows the Solicitation section", await page.getByText("Solicitation", { exact: true }).isVisible());
   await page.screenshot({ path: `${OUT}/07-contract-detail.png`, fullPage: true });
+  await noSideScroll(page, "Contract detail");
   await page.goto(`${BASE}/discover?tab=grants&state=WA`);
   await resultsReady();
   check("Grants tab shows no contracts", (await page.locator("a[href^='/discover/'] .chip-amethyst").count()) === 0);

@@ -136,6 +136,17 @@ if (!up) { server.kill(); throw new Error("vite preview did not start"); }
 
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`); };
+// Fails a page that is wider than the screen and names the elements that stick out.
+const noSideScroll = async (page, label) => {
+  const r = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    const wide = [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > vw + 1 && !e.closest("[data-radix-portal],[role=dialog]"))
+      .filter((e) => ![...e.children].some((c) => c.getBoundingClientRect().right > vw + 1))
+      .slice(0, 4).map((e) => `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}.${String(e.className).split(" ").slice(0, 4).join(".")} → ${Math.round(e.getBoundingClientRect().right)}px`);
+    return { doc: document.documentElement.scrollWidth, vw, wide };
+  });
+  check(`${label} fits the screen width`, r.doc <= r.vw + 1, `${r.doc}px content in a ${r.vw}px viewport${r.wide.length ? "; " + r.wide.join(" | ") : ""}`);
+};
 const dbProfile = () => JSON.parse(psql(`SELECT coalesce(to_jsonb(p), 'null') FROM public.applicant_profiles p WHERE company_id = '${COMPANY_ID}'`) || "null");
 
 const browser = await chromium.launch();
@@ -154,6 +165,7 @@ try {
   await page.goto(`${BASE}/companies/${COMPANY_ID}`);
   await page.getByTestId("funding-profile").waitFor({ timeout: 20000 });
   check("Funding profile opens for the organization", await page.getByRole("tab", { name: "Funding profile" }).getAttribute("data-state") === "active");
+  await noSideScroll(page, "Funding profile page");
   check("Readiness starts at 0% for an empty profile", (await page.getByTestId("readiness-score").innerText()) === "0%");
   await page.screenshot({ path: `${OUT}/p01-empty-profile.png` });
 
@@ -299,7 +311,7 @@ try {
   const order = await page.getByTestId("match").evaluateAll((els) => els.map((e) => e.getAttribute("data-tier")));
   const firstPartner = order.indexOf("partner");
   const aiIndex = await page.getByTestId("match").evaluateAll((els) => els.findIndex((e) => e.querySelector("[data-testid=ai-review]")));
-  check("AI nudge moves the match up within its tier only", aiIndex >= firstPartner && order[aiIndex] === "partner" && order.slice(0, firstPartner).every((t) => t === "go" || t === "prepare"), `position ${aiIndex}, first partner ${firstPartner}`);
+  check("AI nudge moves the match up within its tier only", aiIndex >= firstPartner && order[aiIndex] === "partner" && order.slice(0, firstPartner).every((t) => t === "go" || t === "prepare"), `position ${aiIndex}, first partner ${firstPartner}, order ${order.join(",")}`);
   await aiCard.screenshot({ path: `${OUT}/p05b-ai-review.png` });
 
   // 9. Daily briefing schedule: founder default 06:00 Pacific; the subscriber changes it; DST-aware next delivery.
