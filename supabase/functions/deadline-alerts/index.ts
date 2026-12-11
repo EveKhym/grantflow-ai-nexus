@@ -137,11 +137,11 @@ Deno.serve(async (req) => {
         const subject = `${item.entityType === "grant" ? "Grant deadline" : "Task due"}: ${item.title} ${when}`;
         const html = `
           <div style="font-family:${BRAND.bodyFont};background:${BRAND.colors.bg};color:${BRAND.colors.text};padding:28px">
-            <h1 style="font-family:${BRAND.headingFont};color:${BRAND.colors.gold};font-size:20px;margin:0 0 12px">${esc(BRAND.product)}</h1>
+            <img src="${esc(BRAND.appUrl)}/brand/synara-logo-email.png" width="240" alt="${esc(BRAND.product)}" style="display:block;border:0;margin:0 0 16px;color:${BRAND.colors.gold};font-family:${BRAND.headingFont};font-size:20px">
             <p style="margin:0 0 6px;font-size:16px"><strong>${esc(item.title)}</strong> ${esc(when)}.</p>
             <p style="margin:0 0 4px;color:${BRAND.colors.muted};font-size:14px">${esc(item.subtitle)}</p>
             <p style="margin:0 0 18px;color:${BRAND.colors.muted};font-size:14px">Deadline: ${esc(item.date)}</p>
-            <a href="${esc(item.link)}" style="background:${BRAND.colors.gold};color:${BRAND.colors.bg};padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open in ${esc(BRAND.shortName)}</a>
+            <a href="${esc(item.link)}" style="background:${BRAND.colors.gold};color:${BRAND.colors.bg};border:0;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open in ${esc(BRAND.shortName)}</a>
           </div>`;
 
         try {

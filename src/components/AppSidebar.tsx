@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard, Building2, Compass, FileLock2, Search, Workflow, CheckSquare, Users, Settings, ShieldCheck, Sparkles, BarChart3, ArrowUpRight, FileInput, Database, CreditCard, Map,
+  LayoutDashboard, Building2, Compass, FileLock2, Search, Workflow, CheckSquare, Users, Settings, Sparkles, BarChart3, ArrowUpRight, FileInput, Database, CreditCard, Map,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -12,6 +12,7 @@ import { usePlatformAdmin } from "@/hooks/usePlatformAdmin";
 import { PLANS_URL } from "@/lib/plans";
 import { BRAND } from "@/lib/brand";
 import { PlanLink } from "@/components/PlanLink";
+import { BrandEmblem, BrandLogo } from "@/components/BrandLogo";
 
 const mainItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
@@ -40,16 +41,8 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-3 px-2 py-3">
-          <div className="h-9 w-9 rounded-lg gradient-brand flex items-center justify-center shrink-0 shadow-brand">
-            <ShieldCheck className="h-5 w-5 text-primary-foreground" />
-          </div>
-          {!collapsed && (
-            <div className="leading-tight">
-              <div className="font-serif text-base font-semibold gradient-text-brand">{BRAND.product}</div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{BRAND.productLine}</div>
-            </div>
-          )}
+        <div className="flex items-center px-1 py-2.5">
+          {collapsed ? <BrandEmblem tone="dark" className="mx-auto h-8 w-[38px]" title={BRAND.product} /> : <BrandLogo tone="dark" variant="full" />}
         </div>
       </SidebarHeader>
 
@@ -133,12 +126,12 @@ export function AppSidebar() {
         )}
 
         {!collapsed && (
-          <div className="mx-3 mt-4 rounded-lg border border-primary/40 p-3 bg-gradient-to-br from-primary/5 to-transparent">
-            <div className="flex items-center gap-2 text-xs font-medium text-primary">
-              <Sparkles className="h-3.5 w-3.5" /> AI-Powered
+          <div className="mx-3 mt-4 rounded-lg border border-sidebar-primary/40 bg-sidebar-accent/40 p-3">
+            <div className="flex items-center gap-2 text-xs font-medium text-sidebar-primary">
+              <Sparkles className="h-3.5 w-3.5" /> Funding intelligence
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Auto-match grants and draft proposals with built-in AI.
+            <p className="mt-1 text-xs text-sidebar-foreground/80">
+              Ranked recommendations, eligibility checks and AI-assisted drafting from your own facts.
             </p>
           </div>
         )}
@@ -147,13 +140,13 @@ export function AppSidebar() {
       <SidebarFooter className="border-t border-sidebar-border">
         {!collapsed && (
           <div className="px-2 py-2 space-y-2">
-            <Button asChild variant="ghost" size="sm" className="w-full justify-start text-xs text-primary">
+            <Button asChild variant="ghost" size="sm" className="w-full justify-start text-xs text-sidebar-primary hover:bg-sidebar-accent hover:text-sidebar-primary">
               <PlanLink href={PLANS_URL}>
                 <ArrowUpRight className="mr-1.5 h-3.5 w-3.5" /> Manage plan
               </PlanLink>
             </Button>
-            <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
-            <Button variant="outline" size="sm" className="w-full" onClick={signOut}>Sign out</Button>
+            <div className="text-xs text-sidebar-foreground/70 truncate">{user?.email}</div>
+            <Button variant="outline" size="sm" className="w-full border-sidebar-border bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={signOut}>Sign out</Button>
           </div>
         )}
       </SidebarFooter>

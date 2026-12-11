@@ -194,7 +194,7 @@ export default function ApplicationPackage() {
           {plan.email && <div>Submission email (stated in the official source): {plan.email}</div>}
           {plan.instructions && <p className="whitespace-pre-wrap mt-1">{plan.instructions}</p>}
         </section>
-        <footer className="text-xs text-muted-foreground border-t pt-3">Prepared with SYNARA AI. Review every section against the official instructions before submitting. Text in [brackets] needs your information. Funders decide eligibility and awards; no outcome is guaranteed.</footer>
+        <footer className="text-xs text-muted-foreground border-t pt-3"><img src="/brand/synara-logo-light.png" alt="SYNARA AI" className="mb-2 h-6 w-auto" />Prepared with SYNARA AI. Review every section against the official instructions before submitting. Text in [brackets] needs your information. Funders decide eligibility and awards; no outcome is guaranteed.</footer>
       </article>
     </div>
   );

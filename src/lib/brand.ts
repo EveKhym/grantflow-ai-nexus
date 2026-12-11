@@ -14,9 +14,11 @@ export const BRAND = {
   tagline: "Intelligent Funding. Limitless Possibilities.",
   /** One-sentence description of what the product does (no coverage or outcome claims). */
   description:
-    "Synara helps individuals, businesses and nonprofit organizations discover, evaluate, prepare and pursue grants, contracts and funding opportunities.",
+    "Discover relevant grants and government contracts, understand your eligibility, prepare stronger applications and manage funding opportunities across your organizations, all in one intelligent platform.",
   /** Public support address — empty until the founder confirms one (FOUNDER_ACTION_CHECKLIST). */
   supportEmail: (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined) ?? "",
+  /** Enterprise enquiries ("Contact us"). Falls back to the support address; hidden until one is configured. */
+  salesEmail: ((import.meta.env.VITE_SALES_EMAIL as string | undefined) || (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined)) ?? "",
 } as const;
 
 export const fullTitle = `${BRAND.product} — ${BRAND.productLine}`;

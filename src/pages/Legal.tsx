@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BRAND } from "@/lib/brand";
@@ -10,10 +11,7 @@ function LegalShell({ title, updated, children }: { title: string; updated: stri
       <header className="border-b border-border/70 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-3.5 sm:px-6">
           <Link to="/" className="flex items-center gap-2">
-            <span className="gradient-brand flex h-8 w-8 items-center justify-center rounded-lg">
-              <ShieldCheck className="h-4 w-4 text-primary-foreground" />
-            </span>
-            <span className="font-display text-lg">{BRAND.product}</span>
+            <BrandLogo tone="auto" variant="compact" />
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />

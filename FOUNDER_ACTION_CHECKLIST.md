@@ -40,6 +40,8 @@ Do these top to bottom. Each one has a safe test that touches only your own test
 
 ## 2. Optional, after launch
 
+- **Public contact addresses** (Vercel → project → Settings → Environment Variables, then redeploy): `VITE_SUPPORT_EMAIL` (footer) and `VITE_SALES_EMAIL` (Enterprise "Contact us"; falls back to the support address). Until one is set, the Enterprise card says contact details are coming soon. Safe test: the landing page shows the address. Doesn't block launch.
+
 - **Email forwarding of notices** (B2). Keep it off until its safe test passes.
 - **C1** attach your two founder organizations to your account; **C6–C8** organization facts and vendor registrations.
 - **A3** plan limits: the defaults below apply until you change them.

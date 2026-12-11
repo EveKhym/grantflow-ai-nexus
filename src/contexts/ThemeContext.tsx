@@ -3,23 +3,26 @@ import { createContext, useContext, useEffect, useState } from "react";
 export type Theme = "light" | "dark" | "slate";
 
 export const THEMES: { value: Theme; label: string; description: string }[] = [
-  { value: "light", label: "Ivory", description: "Bright ivory and gold for daytime work" },
-  { value: "dark", label: "Black", description: "Black and gold, the signature Synara look" },
-  { value: "slate", label: "Charcoal", description: "Soft charcoal, easy on the eyes for long sessions" },
+  { value: "light", label: "Daylight", description: "White and sky blue with navy navigation, the signature Synara look" },
+  { value: "dark", label: "Navy", description: "Deep navy for low-light work" },
+  { value: "slate", label: "Midnight", description: "Soft mid-navy, easy on the eyes for long sessions" },
 ];
 
+const THEME_KEY = "synara-theme-v2";
+
 const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void; toggleTheme: () => void }>({
-  theme: "dark",
+  theme: "light",
   setTheme: () => {},
   toggleTheme: () => {},
 });
 
 function initialTheme(): Theme {
-  if (typeof window === "undefined") return "dark";
-  // "grantflow-theme" is the key used before the rebrand; read it once so returning users keep their choice.
-  const stored = localStorage.getItem("synara-theme") ?? localStorage.getItem("grantflow-theme");
+  if (typeof window === "undefined") return "light";
+  // New key for the final navy/blue identity: the old black-and-gold default was saved for every visitor, so the old
+  // keys ("synara-theme", "grantflow-theme") are ignored and everyone starts on Daylight once.
+  const stored = localStorage.getItem(THEME_KEY);
   if (stored === "light" || stored === "dark" || stored === "slate") return stored;
-  return "dark";   // black and gold is the signature look; users can switch in the header or Settings
+  return "light";   // white and blue is the signature look; users can switch in the header or Settings
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -32,7 +35,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.classList.toggle("slate", theme === "slate");
     root.classList.remove("light");
     root.style.colorScheme = theme === "light" ? "light" : "dark";
-    localStorage.setItem("synara-theme", theme);
+    localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
   const toggleTheme = () =>

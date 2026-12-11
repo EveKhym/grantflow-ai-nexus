@@ -57,7 +57,7 @@ function daysLeft(close: string | null | undefined, today: string): string {
 
 // Approved palette and fonts (kept here, not imported from brand.ts, so this module stays pure: brand.ts reads env).
 const STYLE = {
-  bg: "#141414", gold: "#C9AB75", platinum: "#E5E4E2", ivory: "#F8F5EF",
+  navy: "#0B1F3A", royal: "#174A8B", sky: "#E8F2FC", gold: "#C9AB75", platinum: "#E5E4E2", white: "#FFFFFF",
   headingFont: "'Playfair Display',Georgia,serif", bodyFont: "Inter,Arial,Helvetica,sans-serif",
   tagline: "Intelligent Funding. Limitless Possibilities.", endorsement: "Powered by SynthBridge",
 } as const;
@@ -73,8 +73,8 @@ export function renderBriefingEmail(d: Delivery, appUrl: string, product = "SYNA
   const subject = `Your ${product} briefing for ${d.briefing_date}: ${totals.ready} ready to apply, ${totals.closing} closing within 14 days`;
   const html: string[] = [];
   const text: string[] = [];
-  html.push(`<div style="font-family:${STYLE.bodyFont};max-width:640px;margin:0 auto;color:#141414;background:${STYLE.ivory}">`);
-  html.push(`<div style="background:${STYLE.bg};padding:16px 20px"><span style="font-family:${STYLE.headingFont};color:${STYLE.gold};font-size:20px;letter-spacing:0.04em">${esc(product)}</span><br><span style="color:${STYLE.platinum};font-size:12px">${esc(STYLE.tagline)}</span></div><div style="padding:4px 20px 20px">`);
+  html.push(`<div style="font-family:${STYLE.bodyFont};max-width:640px;margin:0 auto;color:${STYLE.navy};background:${STYLE.white};border:1px solid ${STYLE.sky}">`);
+  html.push(`<div style="background:${STYLE.navy};padding:16px 20px;border-bottom:3px solid ${STYLE.gold}"><img src="${esc(app)}/brand/synara-logo-email.png" width="280" alt="${esc(product)} · Funding &amp; Opportunity OS" style="display:block;border:0;max-width:100%;height:auto;color:${STYLE.white};font-family:${STYLE.headingFont};font-size:20px"></div><div style="padding:4px 20px 20px">`);
   html.push(`<h1 style="font-size:20px">Good morning${d.display_name ? `, ${esc(d.display_name)}` : ""}</h1>`);
   html.push(`<p>Your daily briefing for ${esc(d.briefing_date)}: ${totals.ready} ready to apply, ${totals.closing} closing within 14 days, ${totals.fresh} new.</p>`);
   text.push(`Your daily briefing for ${d.briefing_date}: ${totals.ready} ready to apply, ${totals.closing} closing within 14 days, ${totals.fresh} new.`, "");
@@ -86,7 +86,7 @@ export function renderBriefingEmail(d: Delivery, appUrl: string, product = "SYNA
     for (const i of items.slice(0, 8)) {
       const link = `${app}/discover/${encodeURIComponent(i.opportunity_id)}`;
       const meta = [i.tier ? TIER_LABEL[i.tier] ?? i.tier : null, i.provider_name, daysLeft(i.close_date, today)].filter(Boolean).join(" · ");
-      html.push(`<li style="margin:4px 0"><a href="${esc(link)}">${esc(i.title)}</a><br><span style="color:#666;font-size:12px">${esc(meta)}</span></li>`);
+      html.push(`<li style="margin:4px 0"><a style="color:${STYLE.royal}" href="${esc(link)}">${esc(i.title)}</a><br><span style="color:#666;font-size:12px">${esc(meta)}</span></li>`);
       text.push(`- ${i.title} (${meta}) ${link}`);
     }
     html.push(`</ul>`);
@@ -123,7 +123,7 @@ export function renderBriefingEmail(d: Delivery, appUrl: string, product = "SYNA
   }
   const note = d.briefings[0]?.content.note ?? "Recommendations are suggestions based on your profile and published requirements. Funders decide eligibility and awards.";
   html.push(`<p style="font-size:12px;color:#666;margin-top:24px">${esc(note)} Always confirm details on the official listing before applying.</p>`);
-  html.push(`<p style="font-size:12px;color:#666"><a href="${esc(app)}/recommendations">Open recommendations</a> · <a href="${esc(app)}/settings">Change briefing time or turn off these emails</a></p><p style="font-size:11px;color:#6b5a3a">${esc(product)} · ${esc(STYLE.endorsement)}</p></div></div>`);
+  html.push(`<p style="font-size:12px;color:#435469"><a style="color:${STYLE.royal}" href="${esc(app)}/recommendations">Open recommendations</a> · <a style="color:${STYLE.royal}" href="${esc(app)}/settings">Change briefing time or turn off these emails</a></p><p style="font-size:11px;color:#435469">${esc(product)} · ${esc(STYLE.tagline)} · ${esc(STYLE.endorsement)}</p></div></div>`);
   text.push(note, "", `Open recommendations: ${app}/recommendations`, `Change briefing time or turn off these emails: ${app}/settings`);
   return { subject, html: html.join(""), text: text.join("\n") };
 }

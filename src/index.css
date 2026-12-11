@@ -1,49 +1,50 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* SYNARA AI — approved identity: black/charcoal #141414, champagne gold #C9AB75, platinum #E5E4E2,
-   warm ivory #F8F5EF, optional muted lavender #B9AEC9. Playfair Display (premium headings) + Inter.
-   Light = ivory surfaces with dark-gold actions; Dark = black with gold; Slate = charcoal with gold.
-   Every value is HSL and defined for each theme. Never hardcode colors in components.
-   Contrast: text tokens meet WCAG AA (4.5:1) on their surfaces; primary-on-primary-foreground meets AA for buttons. */
+/* SYNARA AI — approved identity (11 Dec 2026, final): deep navy #0B1F3A, royal blue #174A8B, medium blue #3276B5,
+   soft sky #E8F2FC, champagne gold #C9AB75 (accents only), platinum #E5E4E2, white, warm ivory #F8F5EF.
+   Light (default) = white and sky surfaces, navy text and navigation, royal-blue actions. Dark = navy. Slate = mid navy.
+   Playfair Display for premium headings, Inter for everything else, Cinzel only inside the logo wordmark.
+   Text tokens meet WCAG AA on their surfaces. Never hardcode colors in components (landing sections use the fixed
+   brand colors from tailwind.config.ts: navy, royal, azure, sky, champagne, platinum, ivory). */
 
 @layer base {
   :root {
-    /* Ivory (light) */
-    --background: 40 39% 95%;          /* #F8F5EF warm ivory */
-    --foreground: 0 0% 8%;             /* #141414 black/charcoal */
+    /* Daylight (light, default): white and sky blue */
+    --background: 212 67% 98%;          /* #F5F9FE: white with a hint of sky, so pages never look bare */
+    --foreground: 215 68% 14%;          /* #0B1F3A deep navy */
 
-    --card: 40 45% 98%;
-    --card-foreground: 0 0% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 68% 14%;
 
-    --popover: 40 45% 98%;
-    --popover-foreground: 0 0% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 68% 14%;
 
-    /* Dark gold brand (white text on it is AA) */
-    --primary: 39 44% 32%;             /* deep champagne: same hue as #C9AB75, dark enough for AA text on ivory */
-    --primary-foreground: 40 39% 97%;
-    --primary-glow: 39 44% 62%;        /* #C9AB75 champagne gold */
+    /* Royal blue actions */
+    --primary: 214 72% 32%;             /* #174A8B royal blue: white text on it is AA */
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 209 57% 45%;        /* #3276B5 medium blue */
 
-    --secondary: 40 5% 89%;           /* #E5E4E2 platinum */
-    --secondary-foreground: 0 0% 10%;
+    --secondary: 211 81% 95%;           /* #E8F2FC soft sky blue */
+    --secondary-foreground: 215 68% 14%;
 
-    --muted: 40 5% 89%;
-    --muted-foreground: 0 0% 32%;     /* AA on ivory and platinum */
+    --muted: 212 45% 95%;
+    --muted-foreground: 215 25% 35%;     /* AA on white and sky */
 
-    /* Charcoal accent */
-    --accent: 0 0% 8%;
-    --accent-foreground: 40 39% 95%;
-    --accent-soft: 0 0% 28%;
+    
+    --accent: 211 81% 94%;
+    --accent-foreground: 215 68% 14%;
+    --accent-soft: 209 57% 45%;
 
     --destructive: 0 66% 40%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 8% 82%;
-    --input: 40 8% 80%;
-    --ring: 39 44% 32%;
+    --border: 213 35% 87%;
+    --input: 213 30% 84%;
+    --ring: 214 72% 32%;
 
     --radius: 0.625rem;
 
@@ -63,67 +64,69 @@
     --info: 214 70% 38%;
 
     --soft-alpha: 0.12;
+    --gold: 39 44% 62%;               /* #C9AB75 champagne: accents only, never body text on white */
+    --gold-deep: 39 50% 34%;          /* gold that passes AA as text on white */
 
-    --gradient-brand: linear-gradient(135deg, hsl(39 44% 28%), hsl(39 44% 40%));
-    --gradient-surface: linear-gradient(180deg, hsl(40 45% 98%), hsl(40 39% 95%));
-    --gradient-card: linear-gradient(160deg, hsl(40 45% 98%), hsl(40 30% 95%));
-    --shadow-brand: 0 10px 30px -12px hsl(39 44% 32% / 0.35);
-    --shadow-elegant: 0 24px 60px -24px hsl(30 20% 10% / 0.25);
-    --shadow-card: 0 2px 12px -4px hsl(30 20% 10% / 0.10);
+    --gradient-brand: linear-gradient(135deg, hsl(214 72% 32%), hsl(209 57% 45%));
+    --gradient-surface: linear-gradient(180deg, hsl(0 0% 100%), hsl(212 67% 98%));
+    --gradient-card: linear-gradient(160deg, hsl(0 0% 100%), hsl(211 81% 97%));
+    --shadow-brand: 0 10px 30px -12px hsl(214 72% 32% / 0.40);
+    --shadow-elegant: 0 24px 60px -24px hsl(215 68% 14% / 0.25);
+    --shadow-card: 0 2px 12px -4px hsl(215 68% 14% / 0.10);
 
-    --sidebar-background: 40 45% 98%;
-    --sidebar-foreground: 0 0% 24%;
-    --sidebar-primary: 39 44% 32%;
-    --sidebar-primary-foreground: 40 39% 97%;
-    --sidebar-accent: 40 5% 89%;
-    --sidebar-accent-foreground: 0 0% 10%;
-    --sidebar-border: 40 8% 85%;
-    --sidebar-ring: 39 44% 32%;
+    --sidebar-background: 215 68% 14%;   /* navy navigation */
+    --sidebar-foreground: 213 30% 84%;
+    --sidebar-primary: 39 44% 62%;
+    --sidebar-primary-foreground: 215 68% 14%;
+    --sidebar-accent: 214 55% 22%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 215 45% 22%;
+    --sidebar-ring: 39 44% 62%;
   }
 
-  /* Black (dark) */
+  /* Navy (dark) */
   .dark {
-    --background: 0 0% 8%;             /* #141414 black/charcoal */
-    --foreground: 40 39% 95%;          /* #F8F5EF warm ivory */
+    --background: 215 70% 8%;             /* night navy */
+    --foreground: 210 40% 97%;
 
-    --card: 0 0% 11%;
-    --card-foreground: 40 39% 95%;
+    --card: 215 58% 12%;
+    --card-foreground: 210 40% 97%;
 
-    --popover: 0 0% 11%;
-    --popover-foreground: 40 39% 95%;
+    --popover: 215 58% 12%;
+    --popover-foreground: 210 40% 97%;
 
-    --primary: 39 44% 62%;             /* #C9AB75 champagne gold */
-    --primary-foreground: 0 0% 8%;
-    --primary-glow: 39 50% 74%;
+    --primary: 209 62% 64%;             /* light royal blue, AA on navy */
+    --primary-foreground: 215 68% 10%;
+    --primary-glow: 209 70% 74%;
 
-    --secondary: 0 0% 16%;
-    --secondary-foreground: 40 39% 95%;
+    --secondary: 215 45% 17%;
+    --secondary-foreground: 210 40% 97%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 40 5% 72%;     /* AA on black */
+    --muted: 215 45% 15%;
+    --muted-foreground: 213 25% 74%;     /* AA on navy */
 
-    /* Platinum accent */
-    --accent: 40 5% 89%;              /* #E5E4E2 platinum */
-    --accent-foreground: 0 0% 8%;
-    --accent-soft: 40 4% 70%;
+    
+    --accent: 215 45% 19%;
+    --accent-foreground: 210 40% 97%;
+    --accent-soft: 39 44% 62%;
 
     --destructive: 0 72% 64%;
-    --destructive-foreground: 0 0% 8%;
+    --destructive-foreground: 215 68% 10%;
 
-    --border: 0 0% 21%;
-    --input: 0 0% 23%;
-    --ring: 39 44% 62%;
+    --border: 215 40% 21%;
+    --input: 215 40% 23%;
+    --ring: 209 62% 64%;
 
     --emerald: 156 55% 55%;
-    --emerald-foreground: 0 0% 8%;
+    --emerald-foreground: 215 68% 10%;
     --sapphire: 210 80% 70%;
-    --sapphire-foreground: 0 0% 8%;
+    --sapphire-foreground: 215 68% 10%;
     --ruby: 344 75% 68%;
-    --ruby-foreground: 0 0% 8%;
+    --ruby-foreground: 215 68% 10%;
     --amethyst: 264 20% 74%;            /* #B9AEC9 muted lavender */
-    --amethyst-foreground: 0 0% 8%;
+    --amethyst-foreground: 215 68% 10%;
     --bronze: 36 20% 64%;
-    --bronze-foreground: 0 0% 8%;
+    --bronze-foreground: 215 68% 10%;
 
     --success: 156 55% 55%;
     --warning: 38 88% 62%;
@@ -131,54 +134,54 @@
 
     --soft-alpha: 0.18;
 
-    --gradient-brand: linear-gradient(135deg, hsl(39 40% 52%), hsl(39 50% 72%));
-    --gradient-surface: linear-gradient(180deg, hsl(0 0% 11%), hsl(0 0% 8%));
-    --gradient-card: linear-gradient(160deg, hsl(0 0% 12%), hsl(0 0% 9%));
-    --shadow-brand: 0 10px 30px -12px hsl(39 44% 62% / 0.30);
+    --gradient-brand: linear-gradient(135deg, hsl(209 57% 45%), hsl(209 65% 62%));
+    --gradient-surface: linear-gradient(180deg, hsl(215 58% 12%), hsl(215 70% 8%));
+    --gradient-card: linear-gradient(160deg, hsl(215 55% 13%), hsl(215 65% 10%));
+    --shadow-brand: 0 10px 30px -12px hsl(209 62% 50% / 0.35);
     --shadow-elegant: 0 24px 60px -24px hsl(0 0% 0% / 0.75);
     --shadow-card: 0 4px 20px -8px hsl(0 0% 0% / 0.55);
 
-    --sidebar-background: 0 0% 10%;
-    --sidebar-foreground: 40 6% 74%;
+    --sidebar-background: 215 72% 7%;
+    --sidebar-foreground: 213 25% 78%;
     --sidebar-primary: 39 44% 62%;
-    --sidebar-primary-foreground: 0 0% 8%;
-    --sidebar-accent: 0 0% 15%;
-    --sidebar-accent-foreground: 40 39% 95%;
-    --sidebar-border: 0 0% 17%;
+    --sidebar-primary-foreground: 215 68% 10%;
+    --sidebar-accent: 215 50% 15%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 215 45% 14%;
     --sidebar-ring: 39 44% 62%;
   }
 
-  /* Charcoal (slate) — mid-tone, lower contrast than Black for long sessions */
+  /* Midnight (slate): mid-tone navy, lower contrast for long sessions */
   .dark.slate {
-    --background: 0 0% 16%;
-    --foreground: 40 39% 96%;
+    --background: 215 40% 18%;
+    --foreground: 210 40% 97%;
 
-    --card: 0 0% 20%;
-    --card-foreground: 40 39% 96%;
+    --card: 215 38% 22%;
+    --card-foreground: 210 40% 97%;
 
-    --popover: 0 0% 20%;
-    --popover-foreground: 40 39% 96%;
+    --popover: 215 38% 22%;
+    --popover-foreground: 210 40% 97%;
 
-    --primary: 39 48% 68%;
-    --primary-foreground: 0 0% 8%;
-    --primary-glow: 39 55% 78%;
+    --primary: 209 68% 72%;
+    --primary-foreground: 215 68% 10%;
+    --primary-glow: 209 75% 80%;
 
-    --secondary: 0 0% 27%;
-    --secondary-foreground: 40 39% 96%;
+    --secondary: 215 32% 28%;
+    --secondary-foreground: 210 40% 97%;
 
-    --muted: 0 0% 25%;
-    --muted-foreground: 40 8% 84%;
+    --muted: 215 32% 26%;
+    --muted-foreground: 213 30% 85%;
 
-    --accent: 40 5% 89%;
-    --accent-foreground: 0 0% 8%;
-    --accent-soft: 40 4% 76%;
+    --accent: 215 32% 28%;
+    --accent-foreground: 210 40% 97%;
+    --accent-soft: 39 48% 70%;
 
     --destructive: 2 82% 76%;
-    --destructive-foreground: 0 0% 8%;
+    --destructive-foreground: 215 68% 10%;
 
-    --border: 0 0% 38%;
-    --input: 0 0% 38%;
-    --ring: 39 48% 68%;
+    --border: 215 25% 38%;
+    --input: 215 25% 38%;
+    --ring: 209 68% 72%;
 
     --emerald: 156 55% 70%;
     --sapphire: 210 85% 80%;
@@ -192,20 +195,20 @@
 
     --soft-alpha: 0.24;
 
-    --gradient-brand: linear-gradient(135deg, hsl(39 44% 60%), hsl(39 55% 76%));
-    --gradient-surface: linear-gradient(180deg, hsl(0 0% 20%), hsl(0 0% 20%));
-    --gradient-card: linear-gradient(160deg, hsl(0 0% 20%), hsl(0 0% 20%));
+    --gradient-brand: linear-gradient(135deg, hsl(209 60% 62%), hsl(209 70% 76%));
+    --gradient-surface: linear-gradient(180deg, hsl(215 38% 22%), hsl(215 38% 22%));
+    --gradient-card: linear-gradient(160deg, hsl(215 38% 22%), hsl(215 38% 22%));
     --shadow-brand: 0 8px 20px -12px hsl(0 0% 0% / 0.5);
     --shadow-elegant: 0 16px 36px -22px hsl(0 0% 0% / 0.6);
     --shadow-card: 0 2px 10px -6px hsl(0 0% 0% / 0.5);
 
-    --sidebar-background: 0 0% 18%;
-    --sidebar-foreground: 40 10% 90%;
+    --sidebar-background: 215 45% 14%;
+    --sidebar-foreground: 213 30% 88%;
     --sidebar-primary: 39 48% 68%;
-    --sidebar-primary-foreground: 0 0% 8%;
-    --sidebar-accent: 0 0% 27%;
-    --sidebar-accent-foreground: 40 39% 96%;
-    --sidebar-border: 0 0% 36%;
+    --sidebar-primary-foreground: 215 68% 10%;
+    --sidebar-accent: 215 35% 24%;
+    --sidebar-accent-foreground: 210 40% 97%;
+    --sidebar-border: 215 30% 26%;
     --sidebar-ring: 39 48% 68%;
   }
 
@@ -239,7 +242,8 @@
 
 @layer utilities {
   /* Brand helpers (legacy *-gold names kept as aliases so existing pages stay in-token) */
-  .text-brand, .text-gold { color: hsl(var(--primary)); }
+  .text-brand { color: hsl(var(--primary)); }
+  .text-gold { color: hsl(var(--gold)); }
   .bg-brand, .bg-gold { background: hsl(var(--primary)); }
   .gradient-brand, .gradient-gold { background: var(--gradient-brand); }
   .gradient-text-brand, .gradient-text-gold {

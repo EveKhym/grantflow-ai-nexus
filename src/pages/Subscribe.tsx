@@ -5,12 +5,13 @@ import type { BillingOverview, Interval } from "@/lib/billing";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, RefreshCw, ShieldCheck } from "lucide-react";
+import { Check, RefreshCw } from "lucide-react";
 import { PLANS } from "@/lib/plans";
 import { tierChip } from "@/lib/statusStyles";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { BrandLogo } from "@/components/BrandLogo";
 import { BRAND } from "@/lib/brand";
 import { CheckoutButton } from "@/components/PlanLink";
 
@@ -31,10 +32,7 @@ export default function Subscribe() {
       <header className="border-b border-border/70">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
           <Link to="/" className="flex items-center gap-2">
-            <span className="gradient-brand flex h-8 w-8 items-center justify-center rounded-lg">
-              <ShieldCheck className="h-4 w-4 text-primary-foreground" />
-            </span>
-            <span className="font-display text-lg">{BRAND.product}</span>
+            <BrandLogo tone="auto" variant="full" />
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />

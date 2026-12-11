@@ -84,6 +84,18 @@ export const PLANS: Plan[] = [
   },
 ];
 
+/** Enterprise: custom pricing, sold by conversation; no self-serve checkout and no plan_limits row. */
+export const ENTERPRISE = {
+  name: "Enterprise",
+  price: "Custom pricing",
+  tagline: "For larger organizations, networks and programs that need more organizations, people or support.",
+  features: [
+    "Everything in Agency",
+    "For more than 10 organizations or larger teams",
+    "Pricing and terms agreed with you",
+  ],
+} as const;
+
 /** "See all plans" destination: external page if configured, else the in-app /plans page. */
 export const PLANS_URL: string = safeHttpUrl(env.VITE_PLANS_URL) ?? "/plans";
 
