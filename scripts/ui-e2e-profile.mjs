@@ -296,7 +296,7 @@ try {
   const order = await page.getByTestId("match").evaluateAll((els) => els.map((e) => e.getAttribute("data-tier")));
   const firstPartner = order.indexOf("partner");
   const aiIndex = await page.getByTestId("match").evaluateAll((els) => els.findIndex((e) => e.querySelector("[data-testid=ai-review]")));
-  check("AI nudge moves the match up within its tier only", aiIndex >= firstPartner && order.slice(0, firstPartner).every((t) => t === "go"), `position ${aiIndex}, first partner ${firstPartner}`);
+  check("AI nudge moves the match up within its tier only", aiIndex >= firstPartner && order[aiIndex] === "partner" && order.slice(0, firstPartner).every((t) => t === "go" || t === "prepare"), `position ${aiIndex}, first partner ${firstPartner}`);
   await aiCard.screenshot({ path: `${OUT}/p05b-ai-review.png` });
 
   // 9. Daily briefing schedule: founder default 06:00 Pacific; the subscriber changes it; DST-aware next delivery.
