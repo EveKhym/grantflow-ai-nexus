@@ -2,12 +2,12 @@
 
 Tasks here require founder access, confirmation, credentials, or a business decision. They are blocked without stopping other development.
 
-## Blocked — founder account access
+## Completed — founder account access
 
-- [ ] Create or sign in to your GrantFlow OS founder account in the preview, then ask for the two permanent organizations to be attached.
-- **Why:** The app currently has no account matching the founder's sign-in identity. The organizations must not be attached to another user's workspace.
-- **Blocked work:** Creating SynthBridge AI & Consulting and CelluRae Health LLC in the founder workspace, signed-in visual verification, and real per-organization matching.
-- **Do not provide:** Passwords, session cookies, or other credentials.
+- [x] Signed in with the verified founder account and granted internal platform-admin access.
+- [x] Confirmed that the founder and platform admins bypass client checkout while all other users remain paid-only.
+- [x] Created SynthBridge AI & Consulting and CelluRae Health LLC as permanent organizations in the founder workspace.
+- [x] Ran real matching for both organizations and verified their profiles in the signed-in app.
 
 ## Blocked — CelluRae business verification
 
@@ -25,3 +25,5 @@ Tasks here require founder access, confirmation, credentials, or a business deci
 ## Founder profile facts still requiring confirmation
 
 For both organizations, confirm the legal name and entity type, EIN, state registration/UBI, UEI/CAGE status, address, service geography, revenue/employee range, certifications, licenses, insurance, past performance, primary NAICS, active services, capacity, fulfillment model, funding needs, and target award range. No values have been invented.
+
+Open **Companies**, select each organization, and complete its founder-confirmation checklist. Review each match explanation before treating an opportunity as a recommendation; the first runs produced no automatic pipeline additions at the 70+ threshold.
