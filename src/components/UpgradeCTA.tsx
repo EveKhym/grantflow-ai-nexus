@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { PLANS_URL, planById } from "@/lib/plans";
+import { usePlatformAdmin } from "@/hooks/usePlatformAdmin";
 
 type Props = {
   title?: string;
@@ -23,9 +24,12 @@ export function UpgradeCTA({
   cta,
   className = "",
 }: Props) {
+  const { isAdmin } = usePlatformAdmin();
   const plan = planById(suggestPlan);
   const href = plan?.checkoutUrl ?? PLANS_URL;
   const label = cta ?? (plan ? `Upgrade to ${plan.name}` : "See plans");
+
+  if (isAdmin) return null;
 
   return (
     <Card className={`flex flex-col items-start justify-between gap-4 border-primary/40 bg-gradient-to-br from-primary/5 to-transparent p-5 sm:flex-row sm:items-center ${className}`}>

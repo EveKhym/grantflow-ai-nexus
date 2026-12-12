@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -8,20 +8,24 @@ export function usePlatformAdmin() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let cancelled = false;
-    const run = async () => {
-      if (!user) { setIsAdmin(false); setLoading(false); return; }
-      const { data } = await supabase
-        .from("platform_admins")
-        .select("user_id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (!cancelled) { setIsAdmin(!!data); setLoading(false); }
-    };
-    run();
-    return () => { cancelled = true; };
+  const refresh = useCallback(async (showLoading = true) => {
+    if (!user) { setIsAdmin(false); setLoading(false); return; }
+    if (showLoading) setLoading(true);
+    const { data } = await supabase
+      .from("platform_admins")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    setIsAdmin(!!data);
+    setLoading(false);
   }, [user?.id]);
 
-  return { isAdmin, loading };
+  useEffect(() => {
+    void refresh();
+    const handleFocus = () => { void refresh(false); };
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, [refresh]);
+
+  return { isAdmin, loading, refresh };
 }

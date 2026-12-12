@@ -118,11 +118,13 @@ export function AppSidebar() {
       <SidebarFooter className="border-t border-sidebar-border">
         {!collapsed && (
           <div className="px-2 py-2 space-y-2">
-            <Button asChild variant="ghost" size="sm" className="w-full justify-start text-xs text-primary">
-              <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
-                <ArrowUpRight className="mr-1.5 h-3.5 w-3.5" /> Manage plan
-              </a>
-            </Button>
+            {!isAdmin && (
+              <Button asChild variant="ghost" size="sm" className="w-full justify-start text-xs text-primary">
+                <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
+                  <ArrowUpRight className="mr-1.5 h-3.5 w-3.5" /> Manage plan
+                </a>
+              </Button>
+            )}
             <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
             <Button variant="outline" size="sm" className="w-full" onClick={signOut}>Sign out</Button>
           </div>

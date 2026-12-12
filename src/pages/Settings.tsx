@@ -7,6 +7,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { THEMES, useTheme } from "@/contexts/ThemeContext";
 import { useSubscription } from "@/hooks/useSubscription";
+import { usePlatformAdmin } from "@/hooks/usePlatformAdmin";
 import { tierChip } from "@/lib/statusStyles";
 import { PLANS_URL } from "@/lib/plans";
 
@@ -18,6 +19,7 @@ export default function Settings() {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
   const { planTier, status, loading, refresh } = useSubscription();
+  const { isAdmin } = usePlatformAdmin();
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -57,23 +59,25 @@ export default function Settings() {
       <Card>
         <CardHeader>
           <CardTitle className="font-serif text-lg">Subscription</CardTitle>
-          <CardDescription>Billing, invoices, and plan changes are managed by our checkout partner.</CardDescription>
+          <CardDescription>{isAdmin ? "Your internal admin access does not require a client subscription." : "Billing, invoices, and plan changes are managed by our checkout partner."}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">Plan</span>
-            <Badge variant="outline" className={tierChip(planTier)}>{planTier === "none" ? "No plan" : planTier}</Badge>
+            <Badge variant="outline" className={tierChip(planTier)}>{isAdmin ? "Internal admin" : planTier === "none" ? "No plan" : planTier}</Badge>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">Status</span>
-            <span className="capitalize">{loading ? "Checking…" : status}</span>
+            <span className="capitalize">{isAdmin ? "Access included" : loading ? "Checking…" : status}</span>
           </div>
           <div className="flex flex-wrap gap-2 pt-1">
-            <Button asChild size="sm" variant="outline">
-              <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
-                Manage or change plan <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
-              </a>
-            </Button>
+            {!isAdmin && (
+              <Button asChild size="sm" variant="outline">
+                <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
+                  Manage or change plan <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
+                </a>
+              </Button>
+            )}
             <Button size="sm" variant="ghost" onClick={refresh} disabled={loading}>Refresh status</Button>
           </div>
         </CardContent>

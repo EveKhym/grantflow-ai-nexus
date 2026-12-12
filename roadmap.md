@@ -5,6 +5,7 @@
 - [x] Include organization niche in real grant matching.
 - [x] Keep client access paid-only while allowing the verified founder and platform admins to bypass client checkout.
 - [x] Assign the verified founder account internal platform-admin access and verify dashboard entry without checkout.
+- [x] Refresh stale admin access on focus or manual refresh and remove client purchase prompts from admin screens.
 - [x] Add SynthBridge AI & Consulting and CelluRae Health LLC as permanent organizations owned by the founder.
 - [x] Run real grant matching for both organizations: 8 scored for each, with 0 auto-promoted at the 70+ threshold.
 - [x] Verify both profiles, classifications, eligibility checklists, recommendations, document vaults, and grant tabs in the signed-in app.

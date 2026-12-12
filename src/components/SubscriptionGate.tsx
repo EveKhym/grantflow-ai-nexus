@@ -10,7 +10,7 @@ import Subscribe from "@/pages/Subscribe";
  */
 export function SubscriptionGate({ children }: { children: React.ReactNode }) {
   const { active, loading } = useSubscription();
-  const { isAdmin, loading: adminLoading } = usePlatformAdmin();
+  const { isAdmin, loading: adminLoading, refresh: refreshAdmin } = usePlatformAdmin();
 
   if (loading || adminLoading) {
     return (
@@ -19,6 +19,6 @@ export function SubscriptionGate({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  if (!active && !isAdmin) return <Subscribe />;
+  if (!active && !isAdmin) return <Subscribe onRefreshAccess={refreshAdmin} />;
   return <>{children}</>;
 }

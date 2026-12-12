@@ -18,6 +18,7 @@ The verified founder account now has internal platform-admin access and enters G
 - Preserved both permanent-profile imports in `docs/founder-organization-profiles.json` and generated `docs/FOUNDER_ORGANIZATION_PROFILES.md`, separate from automated tests.
 - Verified company, document, grant, match, and task policies are scoped to organization members, with owner/admin controls for edits and separate platform-admin oversight.
 - Granted the verified founder account internal platform-admin access; the existing access rule lets internal admins bypass checkout while clients remain paid-only.
+- Made admin access refresh on window focus or manual refresh and removed client plan prompts from the admin sidebar, settings, dashboard, and grant discovery.
 - Created SynthBridge AI & Consulting and CelluRae Health LLC as permanent, editable organizations owned by the founder.
 - Ran real matching separately for both organizations: 8 opportunities scored for each, with 0 auto-promoted at the configured 70+ threshold.
 - Verified both organizations and their profile details, NAICS/PSC recommendations, eligibility checklists, personalized recommendations, document vault tabs, and grant tabs in the signed-in app.
@@ -38,8 +39,8 @@ See `FOUNDER_ACTION_CHECKLIST.md` for remaining founder actions. CelluRae's acti
 
 ## Verification notes
 
-- Existing frontend suite: 11 passing across 2 test files from the previous run; no frontend code changed in this update.
-- Signed-in founder dashboard: verified with no subscription-required screen.
+- Complete frontend suite: 15 passing across 4 test files.
+- Signed-in founder dashboard, settings, and grant discovery: verified with no subscription or upgrade prompts for the internal admin.
 - Companies page: both permanent organizations visible under the founder account.
 - Profile review: registration fields intentionally blank; classifications, eligibility checklists, recommendations, vault tabs, and grant tabs verified for both organizations.
 - Deployed `grants-automatch`: HTTP 200 for each organization; 8 scored and 0 promoted per organization.

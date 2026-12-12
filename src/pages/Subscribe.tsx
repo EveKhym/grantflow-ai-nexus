@@ -10,9 +10,13 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 /** Shown when an account has no active subscription. Checkout is hosted by GoHighLevel. */
-export default function Subscribe() {
+export default function Subscribe({ onRefreshAccess }: { onRefreshAccess?: () => Promise<void> }) {
   const { user, signOut } = useAuth();
   const { status, loading, refresh } = useSubscription();
+
+  const refreshAccess = async () => {
+    await Promise.all([refresh(), onRefreshAccess?.()]);
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -71,9 +75,9 @@ export default function Subscribe() {
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-3">
-          <Button variant="outline" onClick={refresh} disabled={loading}>
+          <Button variant="outline" onClick={refreshAccess} disabled={loading}>
             <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            I've paid — refresh my access
+            Refresh my access
           </Button>
           <p className="max-w-xl text-center text-xs text-muted-foreground">
             Checkout is handled by our billing partner. Activation can take a moment after payment; refresh

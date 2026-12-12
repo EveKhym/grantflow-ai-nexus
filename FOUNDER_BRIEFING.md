@@ -9,6 +9,7 @@
 - Added editable registration fields, organization-specific eligibility checklists, and personalized grant, contract, and project search recommendations.
 - Added persistent founder confirmations with owner/admin permission checks and included each organization's required niche in grant matching.
 - Granted the verified founder account internal platform-admin access. The founder and platform admins now bypass client checkout; all other users remain subject to the paid-only rule.
+- Made admin access refresh on window focus or manual refresh and removed client purchase prompts from the admin sidebar, settings, dashboard, and grant discovery.
 - Created SynthBridge AI & Consulting and CelluRae Health LLC as permanent, editable organizations owned by the founder, not temporary demonstration records.
 - Ran real grant matching separately for both organizations and verified their profiles in the signed-in app.
 - Maintained `FOUNDER_ACTION_CHECKLIST.md`, `PROJECT_PROGRESS.md`, and `roadmap.md`.
@@ -29,8 +30,8 @@ Real imported opportunities were scored against each organization's profile and 
 
 ## Test and verification results
 
-- Existing frontend suite: **11 tests passing across 2 files** from the previous run; no frontend code changed in this update.
-- Signed-in founder dashboard: **verified without the subscription-required screen**.
+- Complete frontend suite: **15 tests passing across 4 files**.
+- Signed-in founder dashboard, settings, and grant discovery: **verified without subscription or upgrade prompts** for the internal admin.
 - Companies page: **both permanent organizations visible** under the founder account.
 - Profile reviews: **verified** registration blanks, NAICS/PSC classifications, eligibility checklists, personalized recommendations, document vault tabs, and grant tabs for both organizations.
 - SynthBridge matching: **8 scored, 0 promoted**; all 8 are Not Recommended in this run.
